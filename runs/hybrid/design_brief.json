@@ -1,0 +1,70 @@
+{
+  "game": "PRISM VAULT",
+  "chapters": [
+    { "id": 1, "name": "Spatial Vaults", "accent": "#22d3ee" },
+    { "id": 2, "name": "Optics & Portals", "accent": "#a855f7" },
+    { "id": 3, "name": "Patrol Synthesis", "accent": "#f43f5e" }
+  ],
+  "levels": [
+    {
+      "id": 1, "chapter": 1, "title": "First Contact",
+      "concept": "Intro spatial puzzle: push 1 crate onto a pressure plate in a small vault with a dividing wall so you must loop around and walk through the unlocked energy gate to the exit. Keep compact (9x6)."
+    },
+    {
+      "id": 2, "chapter": 1, "title": "Double Lock",
+      "concept": "Two crates and two pressure plates in separate alcoves; both plates must be weighted simultaneously to open the gate guarding the vault exit."
+    },
+    {
+      "id": 3, "chapter": 1, "title": "Corridor Pivot",
+      "concept": "A single crate and a Data Key in a narrow two-room vault where pushing the crate carelessly into a corner deadlocks you; you must stage the push cleanly onto P, grab K, and reach E."
+    },
+    {
+      "id": 4, "chapter": 1, "title": "Keystone Switch",
+      "concept": "Two crates, two pressure plates, and one Data Key tucked behind a side corridor; player must park both crates without blocking their return path to the gate and exit."
+    },
+    {
+      "id": 5, "chapter": 1, "title": "Vault Labyrinth",
+      "concept": "Chapter 1 finale: 2 crates, 2 plates, 2 gates (or 1 gate + 2 keys) in a clever interlocking 10x8 room requiring careful push ordering and routing."
+    },
+    {
+      "id": 6, "chapter": 2, "title": "Prism Redirect",
+      "concept": "Intro optics puzzle: a laser emitter fires toward a rotatable mirror blocking/missing a receiver R. Walk safely around a wall to bump-rotate the mirror so the beam hits R and opens G."
+    },
+    {
+      "id": 7, "chapter": 2, "title": "Shield Bearer",
+      "concept": "A laser beam guards a corridor. Push a crate into the beam to shield yourself, or rotate a mirror while using a crate on a plate + receiver R to unlock G."
+    },
+    {
+      "id": 8, "chapter": 2, "title": "Phase Jump",
+      "concept": "Paired portal '1' lets the player hop into an otherwise sealed optics alcove, flip a mirror to energize receiver R, and jump back out through the portal to reach G and E."
+    },
+    {
+      "id": 9, "chapter": 2, "title": "Twin Refraction",
+      "concept": "Two rotatable mirrors bounce a single emitter beam around a corner into receiver R while a Data Key sits in a side chamber; requires rotating both mirrors in safe order without walking into the beam."
+    },
+    {
+      "id": 10, "chapter": 2, "title": "Optic Vault",
+      "concept": "Chapter 2 finale: combine a paired portal '1', a laser emitter + rotatable mirror -> receiver R, and a crate/plate (or key) so both optics and teleportation are essential to unlock the exit."
+    },
+    {
+      "id": 11, "chapter": 3, "title": "Sentry Rhythm",
+      "concept": "Intro stealth-tactics puzzle: one ping-pong patrol drone guards the hall between a crate/plate and the exit gate. Time your approach (using Wait if needed) to weight P and slip past to E."
+    },
+    {
+      "id": 12, "chapter": 3, "title": "Roadblock",
+      "concept": "Use a crate to physically jam a patrol drone on its path (or push a crate onto P right under a drone's patrol timing), grab a Data Key, and exit through G."
+    },
+    {
+      "id": 13, "chapter": 3, "title": "Crossfire Patrol",
+      "concept": "Combine a patrol drone with a laser emitter and rotatable mirror -> receiver R. Navigate around the drone to flip the mirror and open the vault gate to E."
+    },
+    {
+      "id": 14, "chapter": 3, "title": "Quantum Ambush",
+      "concept": "Combine a patrol drone, a paired portal '1', a Data Key, and either a crate/plate or mirror/receiver so the player teleports past the sentry's flank to unlock G and escape."
+    },
+    {
+      "id": 15, "chapter": 3, "title": "The Prism Core",
+      "concept": "Grand finale synthesizing all three chapters: a patrol drone, a laser emitter + mirror -> receiver R, a crate + pressure plate P (or portal '1'), and a Data Key K in a tight 11x8 vault."
+    }
+  ]
+}

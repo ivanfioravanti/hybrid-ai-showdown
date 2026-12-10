@@ -1,0 +1,21 @@
+{
+  "project": "hybrid-ai-showdown",
+  "game": "PRISM VAULT",
+  "local": {
+    "base_url": "http://localhost:8000/v1",
+    "api_key": "not-needed",
+    "model": "deepseek-v4.1-flash",
+    "thinking_level": "max",
+    "temperature": 0.6,
+    "max_tokens": 32768,
+    "timeout_seconds": 600,
+    "max_concurrency": 5
+  },
+  "frontier_pricing_usd_per_1m": {
+    "gemini-4-neon": { "input": 2.50, "output": 15.00, "cached": 0.625 },
+    "claude-sonnet-4": { "input": 3.00, "output": 15.00, "cached": 0.30 },
+    "claude-opus-4": { "input": 15.00, "output": 75.00, "cached": 1.50 },
+    "gpt-5": { "input": 2.50, "output": 15.00, "cached": 0.625 },
+    "default": { "input": 3.00, "output": 15.00, "cached": 0.30 }
+  }
+}

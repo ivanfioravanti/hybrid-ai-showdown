@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=1600, initial-scale=1" />
+  <title>PRISM VAULT — Hybrid AI X Scorecard (1600×900)</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --card: rgba(13, 20, 38, 0.88);
+      --card-solid: #0d1426;
+      --card-2: #121c34;
+      --border: rgba(130, 160, 220, 0.18);
+      --border-hi: rgba(168, 85, 247, 0.42);
+      --text: #f1f5ff;
+      --muted: #8da2cb;
+      --local: #22d3ee;
+      --local-dim: rgba(34, 211, 238, 0.14);
+      --frontier: #a855f7;
+      --frontier-dim: rgba(168, 85, 247, 0.18);
+      --pass: #34d399;
+      --pass-dim: rgba(52, 211, 153, 0.15);
+      --fail: #f43f5e;
+      --fail-dim: rgba(244, 63, 94, 0.16);
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1600px;
+      height: 900px;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .canvas-frame {
+      position: relative;
+      width: 1600px;
+      height: 900px;
+      padding: 36px 42px 28px;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 18px;
+      background:
+        radial-gradient(ellipse 700px 420px at 14% 4%, rgba(34, 211, 238, 0.13), transparent 70%),
+        radial-gradient(ellipse 760px 460px at 88% 92%, rgba(168, 85, 247, 0.16), transparent 70%),
+        linear-gradient(180deg, #080d1c 0%, #050811 100%);
+    }
+    /* Subtle tactical grid backdrop */
+    .canvas-frame::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(130, 160, 220, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(130, 160, 220, 0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+    .canvas-frame > * { position: relative; z-index: 1; }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--local);
+      margin-bottom: 8px;
+    }
+    .eyebrow .sep { opacity: 0.4; }
+    h1 {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+      color: #ffffff;
+    }
+    h1 .accent {
+      background: linear-gradient(90deg, var(--local) 0%, #c084fc 55%, var(--frontier) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .pills {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 7px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(13, 20, 38, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    /* Hero KPI Strip */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      backdrop-filter: blur(8px);
+    }
+    .kpi.highlight {
+      border-color: var(--border-hi);
+      background: linear-gradient(135deg, rgba(19, 28, 54, 0.94), rgba(45, 22, 74, 0.42));
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .kpi-num {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .kpi-num .dim { font-size: 18px; font-weight: 600; color: var(--muted); }
+    .kpi-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .kpi-sub strong { color: var(--text); font-weight: 600; }
+
+    /* Main Bento */
+    .bento {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 18px;
+      min-height: 0;
+    }
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 0;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .panel-title h2 {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .panel-title .tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      opacity: 0.85;
+    }
+
+    /* 15-Level Matrix */
+    .track-row { margin-bottom: 14px; }
+    .track-row:last-child { margin-bottom: 0; }
+    .track-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .track-name {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .score-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .score-pill.local { background: rgba(251, 191, 36, 0.16); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.45); }
+    .score-pill.hybrid { background: var(--pass-dim); color: var(--pass); border: 1px solid rgba(52, 211, 153, 0.55); }
+    .ui-status { font-size: 12px; font-weight: 600; }
+    .ui-status.bad { color: #fda4af; }
+    .ui-status.good { color: #6ee7b7; }
+
+    .matrix {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 6px;
+    }
+    .tile {
+      height: 46px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .tile small { font-size: 10px; font-weight: 500; opacity: 0.85; margin-top: 1px; }
+    .tile.pass-local {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+    }
+    .tile.pass-frontier {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.34), rgba(217, 70, 239, 0.24));
+      border-color: #c084fc;
+      color: #f3e8ff;
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.45);
+    }
+    .tile.fail {
+      background: var(--fail-dim);
+      border-color: rgba(244, 63, 94, 0.48);
+      color: #fda4af;
+    }
+    .chapter-labels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .chapter-labels span {
+      border-top: 1px solid rgba(130, 160, 220, 0.18);
+      padding-top: 5px;
+    }
+
+    /* Paradox Token Bars */
+    .bar-block { margin-bottom: 14px; }
+    .bar-block:last-child { margin-bottom: 0; }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 7px;
+      font-size: 13px;
+    }
+    .bar-meta strong { font-size: 14px; }
+    .bar-meta .right { font-family: "SF Mono", "JetBrains Mono", monospace; font-size: 12px; color: var(--muted); }
+    .bar-track {
+      height: 30px;
+      border-radius: 9px;
+      background: #070c18;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: stretch;
+    }
+    .seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      font-variant-numeric: tabular-nums;
+    }
+    .seg-local {
+      background: linear-gradient(90deg, #0891b2, var(--local));
+      color: #031520;
+    }
+    .seg-timeout {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(244, 63, 94, 0.28),
+        rgba(244, 63, 94, 0.28) 7px,
+        rgba(244, 63, 94, 0.1) 7px,
+        rgba(244, 63, 94, 0.1) 14px
+      );
+      border-left: 1px dashed rgba(244, 63, 94, 0.7);
+      color: #fda4af;
+      font-size: 11px;
+    }
+    .seg-frontier {
+      background: linear-gradient(90deg, #7c3aed, var(--frontier));
+      color: #ffffff;
+    }
+    .bar-legend {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .bar-legend .items { display: flex; gap: 16px; }
+    .swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    /* Right Column Proof Cards */
+    .brief-compare {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .quote-box {
+      border-radius: 11px;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      background: rgba(7, 12, 24, 0.85);
+    }
+    .quote-box.bad { border-left: 3px solid var(--fail); }
+    .quote-box.good { border-left: 3px solid var(--pass); }
+    .quote-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 5px;
+    }
+    .quote-text {
+      font-size: 13px;
+      line-height: 1.42;
+      color: #cbd5f0;
+    }
+    .quote-text strong { color: #ffffff; }
+
+    /* Escalation + Live Board Preview */
+    .proof-split {
+      display: grid;
+      grid-template-columns: 1fr 252px;
+      gap: 14px;
+      align-items: center;
+    }
+    .diff-box {
+      background: #070b16;
+      border: 1px solid var(--border-hi);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+      margin-top: 8px;
+    }
+    .diff-del { color: #fda4af; background: rgba(244, 63, 94, 0.14); padding: 1px 6px; border-radius: 4px; display: block; }
+    .diff-add { color: #6ee7b7; background: rgba(52, 211, 153, 0.14); padding: 1px 6px; border-radius: 4px; display: block; margin-top: 3px; }
+    .diff-caption { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+    .diff-caption strong { color: var(--text); }
+
+    .mini-board-wrap {
+      background: #060a14;
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.1);
+    }
+    .mini-board-wrap canvas { display: block; margin: 0 auto; border-radius: 6px; }
+    .mini-board-cap {
+      font-size: 10px;
+      color: var(--local);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      margin-top: 6px;
+    }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+    .footer strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="canvas-frame">
+    <!-- HEADER -->
+    <div class="header">
+      <div>
+        <div class="eyebrow">
+          <span>PRISM VAULT BENCHMARK</span>
+          <span class="sep">•</span>
+          <span>SAME DGX</span>
+          <span class="sep">•</span>
+          <span>SAME 3-PHASE HARNESS</span>
+          <span class="sep">•</span>
+          <span>DETERMINISTIC BFS VERIFIER</span>
+        </div>
+        <h1>Hybrid AI Used <span class="accent">Fewer Total Tokens</span> — and Scored 100/100</h1>
+      </div>
+      <div class="pills">
+        <div class="pill"><span class="dot" style="background:var(--local)"></span>Local Swarm: DeepSeek V4.1 Flash (thinking_level=max)</div>
+        <div class="pill"><span class="dot" style="background:var(--frontier)"></span>Hybrid Orchestrator: Gemini 4 Neon (11.9% active tokens)</div>
+      </div>
+    </div>
+
+    <!-- HERO KPI ROW -->
+    <div class="kpis">
+      <div class="kpi highlight">
+        <div class="kpi-label">Verified Campaign Score</div>
+        <div class="kpi-num" style="color:var(--pass)">100 <span class="dim">vs 67</span></div>
+        <div class="kpi-sub"><strong>15/15</strong> passed (+33 pts) · Full playable UI</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Wall-Clock Speed</div>
+        <div class="kpi-num" style="color:var(--local)">2.9× <span class="dim">faster</span></div>
+        <div class="kpi-sub"><strong>~29 min</strong> Hybrid vs <strong>83m 43s</strong> Local-Only</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Active Token Split</div>
+        <div class="kpi-num"><span style="color:var(--local)">88.1%</span> <span class="dim">/</span> <span style="color:var(--frontier)">11.9%</span></div>
+        <div class="kpi-sub"><strong>387.9K</strong> Local + <strong>50.8K</strong> Frontier = <strong>438.7K</strong></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Frontier Cloud Cost</div>
+        <div class="kpi-num" style="color:#e9d5ff">$0.85 <span class="dim">total</span></div>
+        <div class="kpi-sub"><strong>17.9×</strong> output leverage · Local saved <strong>90.6K+</strong> tok</div>
+      </div>
+    </div>
+
+    <!-- MAIN BENTO -->
+    <div class="bento">
+      <!-- LEFT COLUMN -->
+      <div class="col">
+        <!-- 15-Level Matrix -->
+        <div class="panel" style="flex: 1.08;">
+          <div class="panel-title">
+            <h2>15-Level Deterministic BFS + Anti-Cheese Matrix</h2>
+            <span class="tag">Every passing tile = 100/100 score · 0–8% bot cheese</span>
+          </div>
+
+          <div class="track-row">
+            <div class="track-head">
+              <div class="track-name">
+                <span>Local-Only Orchestrator</span>
+                <span class="score-pill local">67 / 100 · 11/15 PASS</span>
+              </div>
+              <span class="ui-status bad">✖ UI: 0 bytes (2×32K thinking loop)</span>
+            </div>
+            <div class="matrix" id="lo-matrix"></div>
+          </div>
+
+          <div class="track-row">
+            <div class="track-head">
+              <div class="track-name">
+                <span>Hybrid (Neon + DeepSeek)</span>
+                <span class="score-pill hybrid">100 / 100 · 15/15 PASS</span>
+              </div>
+              <span class="ui-status good">✓ UI: Full Canvas + Web Audio + AI Replay</span>
+            </div>
+            <div class="matrix" id="hy-matrix"></div>
+          </div>
+
+          <div class="chapter-labels">
+            <span>Ch 1 · Crates, Plates &amp; Gates (L1–L5)</span>
+            <span>Ch 2 · Lasers, Mirrors &amp; Portals (L6–L10)</span>
+            <span>Ch 3 · Patrol Drones Synthesis (L11–L15)</span>
+          </div>
+        </div>
+
+        <!-- Paradox Token Bar -->
+        <div class="panel" style="flex: 0.92;">
+          <div class="panel-title">
+            <h2>The Paradox: Active Compute &amp; Wall-Clock Time</h2>
+            <span class="tag" style="color:var(--pass)">Hybrid bar is shorter AND 100/100</span>
+          </div>
+
+          <div class="bar-block">
+            <div class="bar-meta">
+              <strong>Local-Only · 478.5K logged + ~275K timed-out</strong>
+              <span class="right">100% Local · 83m 43s · $0.00</span>
+            </div>
+            <div class="bar-track">
+              <div class="seg seg-local" style="width: 63.5%;">478.5K Local (logged)</div>
+              <div class="seg seg-timeout" style="width: 36.5%;">+11 timeouts (~275K unlogged)</div>
+            </div>
+          </div>
+
+          <div class="bar-block">
+            <div class="bar-meta">
+              <strong>Hybrid · 438.7K combined active tokens</strong>
+              <span class="right">88.1% Local / 11.9% Frontier · ~29m · $0.85</span>
+            </div>
+            <div class="bar-track">
+              <div class="seg seg-local" style="width: 51.5%;">387.9K Local ($0)</div>
+              <div class="seg seg-frontier" style="width: 6.8%;" title="50.8K active Frontier tokens">50.8K</div>
+            </div>
+          </div>
+
+          <div class="bar-legend">
+            <div class="items">
+              <span><i class="swatch" style="background:var(--local)"></i>Local (DeepSeek V4.1 Flash)</span>
+              <span><i class="swatch" style="background:var(--frontier)"></i>Frontier (Gemini 4 Neon)</span>
+              <span><i class="swatch" style="background:rgba(244,63,94,0.45)"></i>600s Timeouts</span>
+            </div>
+            <span>Hybrid saved <strong>90.6K+</strong> logged local tokens</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="col">
+        <!-- Why Orchestration Won: Scoping -->
+        <div class="panel" style="flex: 0.98;">
+          <div class="panel-title">
+            <h2>Why It Happened #1 · Scoping Intelligence (Level 15)</h2>
+            <span class="tag">Same local worker</span>
+          </div>
+          <div class="brief-compare">
+            <div class="quote-box bad">
+              <div class="quote-head">
+                <span style="color:#fda4af">Local Orchestrator's L15 Brief</span>
+                <span style="color:var(--fail)">3× 600s TIMEOUT</span>
+              </div>
+              <div class="quote-text">
+                “Combine <strong>3 drones, 2 emitters, mirrors, portals, crates, plates, and keys</strong> choreographed into laser-safe windows…” — overloaded its own workers into 32K thinking spirals.
+              </div>
+            </div>
+            <div class="quote-box good">
+              <div class="quote-head">
+                <span style="color:#6ee7b7">Frontier Orchestrator's L15 Brief</span>
+                <span style="color:var(--pass)">LOCAL PASSED TRY 1 · PAR 23</span>
+              </div>
+              <div class="quote-text">
+                Crisp 3-mechanic synthesis (1 looping drone + 1 mirror/receiver + crate/plate + key). <strong>DeepSeek V4.1 Flash nailed 100/100 on Try 1</strong> at 0% bot cheese.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Escalation + Real Level 15 Mini Render -->
+        <div class="panel" style="flex: 1.02;">
+          <div class="panel-title">
+            <h2>Why It Happened #2 · 1-Line Frontier Escalation</h2>
+            <span class="tag" style="color:#d8b4fe">14/15 local + 1 fix</span>
+          </div>
+
+          <div class="proof-split">
+            <div>
+              <div class="diff-caption">
+                Local swarm forged <strong>14/15</strong> levels to 100/100 at $0. Only <strong>L07</strong> escalated (gate had open tiles on both sides → 44% bot cheese). One line sealed it:
+              </div>
+              <div class="diff-box">
+                <span class="diff-del">- "#...G...#"  // 75/100 (44% cheese)</span>
+                <span class="diff-add">+ "####G####"  // 100/100 (par 14, 0%)</span>
+              </div>
+            </div>
+            <div class="mini-board-wrap">
+              <canvas id="l15-mini" width="231" height="168"></canvas>
+              <div class="mini-board-cap">Actual L15 · Local Try 1 (Par 23)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      <span><strong>Thesis:</strong> Frontier judgment (architecture, scoping, surgical escalation) × Local compute abundance (parallel search &amp; verification) &gt; either alone.</span>
+      <span>Portable harness: Antigravity · Claude Code · Codex &nbsp;|&nbsp; Exact JSONL token metering</span>
+    </div>
+  </div>
+
+  <script>
+    // Render 15-level heatmap tiles
+    const LO_PARS = [10, 12, 14, 20, 13, 9, 9, 13, 15, 21, 16, null, null, null, null];
+    const HY_PARS = [10, 9, 12, 16, 16, 10, 14, 18, 13, 16, 9, 18, 17, 22, 23];
+
+    function fillMatrix(id, pars, frontierIdx = -1) {
+      const el = document.getElementById(id);
+      el.innerHTML = "";
+      pars.forEach((p, i) => {
+        const div = document.createElement("div");
+        const num = i + 1;
+        if (p == null) {
+          div.className = "tile fail";
+          div.innerHTML = `L${num}<small>✖</small>`;
+        } else if (i === frontierIdx) {
+          div.className = "tile pass-frontier";
+          div.innerHTML = `L${num}★<small>p${p}</small>`;
+        } else {
+          div.className = "tile pass-local";
+          div.innerHTML = `L${num}<small>p${p}</small>`;
+        }
+        el.appendChild(div);
+      });
+    }
+    fillMatrix("lo-matrix", LO_PARS, -1);
+    fillMatrix("hy-matrix", HY_PARS, 6); // L07
+
+    // Render authentic Level 15 ("The Prism Core") miniature board
+    const L15_GRID = [
+      "###########",
+      "#....#...K#",
+      "#../R#.#..#",
+      "#....#.#..#",
+      "#....G.#..#",
+      "#.PB.#.#..#",
+      "#S...#...E#",
+      "###########"
+    ];
+    function drawL15() {
+      const c = document.getElementById("l15-mini");
+      const ctx = c.getContext("2d");
+      const dpr = 2;
+      const s = 21;
+      c.width = 11 * s * dpr;
+      c.height = 8 * s * dpr;
+      c.style.width = 11 * s + "px";
+      c.style.height = 8 * s + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      for (let y = 0; y < 8; y++) {
+        for (let x = 0; x < 11; x++) {
+          const ch = L15_GRID[y][x];
+          const px = x * s, py = y * s;
+          if (ch === "#") {
+            ctx.fillStyle = "#141f3a";
+            ctx.fillRect(px, py, s, s);
+            ctx.strokeStyle = "rgba(99,134,210,0.22)";
+            ctx.strokeRect(px + 0.5, py + 0.5, s - 1, s - 1);
+          } else {
+            ctx.fillStyle = (x + y) % 2 === 0 ? "#070d1b" : "#0a1124";
+            ctx.fillRect(px, py, s, s);
+          }
+
+          if (ch === "P") {
+            ctx.strokeStyle = "#22d3ee"; ctx.fillStyle = "rgba(34,211,238,0.16)";
+            ctx.fillRect(px + 4, py + 4, s - 8, s - 8);
+            ctx.strokeRect(px + 4, py + 4, s - 8, s - 8);
+          } else if (ch === "B") {
+            ctx.fillStyle = "#1c355c"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.5;
+            ctx.fillRect(px + 3, py + 3, s - 6, s - 6);
+            ctx.strokeRect(px + 3, py + 3, s - 6, s - 6);
+          } else if (ch === "G") {
+            ctx.fillStyle = "rgba(244,63,94,0.28)"; ctx.fillRect(px + 2, py + 2, s - 4, s - 4);
+            ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(px + 3, py + 7); ctx.lineTo(px + s - 3, py + 7);
+            ctx.moveTo(px + 3, py + 14); ctx.lineTo(px + s - 3, py + 14);
+            ctx.stroke();
+          } else if (ch === "R") {
+            ctx.fillStyle = "#16213a"; ctx.strokeStyle = "#34d399"; ctx.lineWidth = 1.5;
+            ctx.fillRect(px + 3, py + 3, s - 6, s - 6);
+            ctx.strokeRect(px + 3, py + 3, s - 6, s - 6);
+            ctx.fillStyle = "#34d399";
+            ctx.beginPath(); ctx.arc(px + s / 2, py + s / 2, 3.2, 0, Math.PI * 2); ctx.fill();
+          } else if (ch === "/") {
+            ctx.strokeStyle = "#67e8f9"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(px + 5, py + 5); ctx.lineTo(px + s - 5, py + s - 5); ctx.stroke();
+          } else if (ch === "K") {
+            ctx.save(); ctx.translate(px + s / 2, py + s / 2); ctx.rotate(Math.PI / 4);
+            ctx.fillStyle = "#fbbf24"; ctx.fillRect(-3.5, -3.5, 7, 7); ctx.restore();
+          } else if (ch === "E") {
+            ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(px + s / 2, py + s / 2, 6.5, 0, Math.PI * 2); ctx.stroke();
+          } else if (ch === "S") {
+            ctx.fillStyle = "#22d3ee";
+            ctx.beginPath(); ctx.arc(px + s / 2, py + s / 2, 5.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#ecfeff";
+            ctx.beginPath(); ctx.arc(px + s / 2, py + s / 2, 2.2, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+
+      // Emitter at (3,0) + reflected laser beam into R at (4,2)
+      ctx.fillStyle = "#f43f5e";
+      ctx.fillRect(3 * s + 4, 4, s - 8, s - 8);
+      ctx.strokeStyle = "rgba(244,63,94,0.4)"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(3.5 * s, 0.5 * s);
+      ctx.lineTo(3.5 * s, 2.5 * s);
+      ctx.lineTo(4.5 * s, 2.5 * s);
+      ctx.stroke();
+      ctx.strokeStyle = "#fda4af"; ctx.lineWidth = 1.6; ctx.stroke();
+
+      // Patrol drone loop hint & drone at (6,1) facing East
+      ctx.strokeStyle = "rgba(244,63,94,0.32)"; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
+      ctx.strokeRect(6.5 * s, 1.5 * s, 2 * s, 5 * s);
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(244,63,94,0.22)";
+      ctx.fillRect(7 * s + 2, 1 * s + 2, s - 4, s - 4);
+      ctx.fillStyle = "#f43f5e";
+      ctx.beginPath();
+      ctx.moveTo(6.82 * s, 1.5 * s);
+      ctx.lineTo(6.25 * s, 1.2 * s);
+      ctx.lineTo(6.25 * s, 1.8 * s);
+      ctx.closePath(); ctx.fill();
+    }
+    drawL15();
+  </script>
+</body>
+</html>
