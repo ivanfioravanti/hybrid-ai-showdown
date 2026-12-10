@@ -3,107 +3,107 @@
   "chapters": [
     {
       "id": 1,
-      "name": "Iron Vestibule"
+      "name": "Cold Storage"
     },
     {
       "id": 2,
-      "name": "Refraction Gallery"
+      "name": "Refraction Wing"
     },
     {
       "id": 3,
-      "name": "Sentinel Lattice"
+      "name": "Patrol Nexus"
     }
   ],
   "levels": [
     {
       "id": 1,
       "chapter": 1,
-      "title": "First Contact",
-      "concept": "A single crate sits between the player and a pressure plate, and the player must push it onto the plate to open the gate to the exit. The intended optimal par is 5-10 moves."
+      "title": "Wake Sequence",
+      "concept": "A 9x5 room where the only crate sits two tiles from a pressure plate and a single energy gate guards the exit corridor. The player must walk around the crate to get behind it, push it right twice onto the plate, then cross the now-open gate to the vault door."
     },
     {
       "id": 2,
       "chapter": 1,
-      "title": "Split Pressure",
-      "concept": "A crate starts in a side pocket, and the player must route it through a one-tile corridor onto a plate so the opened gate reveals a key and the exit beyond. The intended optimal par is 7-13 moves."
+      "title": "Twin Locks",
+      "concept": "Two crates and two pressure plates flank a central gate, with narrow side lanes that force the crates to be pushed in a specific order. Shoving the left crate first jams the lane the right crate needs, so the player must route the right crate onto its plate before finishing the left one."
     },
     {
       "id": 3,
       "chapter": 1,
-      "title": "Corner Wedge",
-      "concept": "Two pressure plates flank a central gate, and the player must wedge one crate into a corner plate before using a second crate to hold the other plate while stepping through the opened gate. The intended optimal par is 9-16 moves."
+      "title": "Key Before Door",
+      "concept": "A data key sits in an alcove sealed by a crate that must first be shoved aside, and that same crate is the only object heavy enough to hold the pressure plate. The player pushes the crate left to open the key nook, collects the key, then re-routes the crate onto the plate to raise the gate."
     },
     {
       "id": 4,
       "chapter": 1,
-      "title": "Key Sequence",
-      "concept": "Three keys are sealed behind two gates controlled by separate plates, and the player must sequence crate pushes so one crate holds a plate open while another is repositioned through a narrow choke to collect the keys in order. The intended optimal par is 11-20 moves."
+      "title": "The Long Push",
+      "concept": "The crate must travel two tiles right and then two tiles down through an L-shaped corridor, forcing the player to loop around via a side passage to get behind it for the second push. A one-tile wall gap and a plate at the corridor's end make the final alignment unforgiving."
     },
     {
       "id": 5,
       "chapter": 1,
-      "title": "Vault Antechamber",
-      "concept": "A vault antechamber uses four plates and three crates, and the player must leave one plate for themselves while arranging crates into a chain that opens a key vault and the final exit gate. The intended optimal par is 13-24 moves."
+      "title": "Three-Lock Vault",
+      "concept": "Two crates, two plates, one key, and a gate form a three-lock vault where both crates share a single-tile-wide zigzag corridor. The first crate must be parked in a side pocket to clear the lane for the second, then both must be pushed onto their plates before the key can be collected and the gate crossed."
     },
     {
       "id": 6,
       "chapter": 2,
-      "title": "Beam Primer",
-      "concept": "A fixed emitter fires across the room, and the player must step into a mirror tile to rotate it so the beam strikes a receiver and opens the gate to the exit. The intended optimal par is 7-14 moves."
+      "title": "First Light",
+      "concept": "An emitter fires a beam east across the room while a single rotatable mirror sits one tile off the beam line and a receiver waits on the north wall. Stepping into the mirror tile rotates it to redirect the beam into the receiver and open the gate, but the new beam path cuts across the only route to the exit."
     },
     {
       "id": 7,
       "chapter": 2,
-      "title": "Shielded Corridor",
-      "concept": "A crate must be pushed into a laser beam to shield a pressure-plate corridor, while paired portals let the player bypass a wall to reach the mirror that redirects the beam into the receiver. The intended optimal par is 9-17 moves."
+      "title": "Beam Shield",
+      "concept": "A laser beam sweeps the main corridor, and the only way past is to push a crate into its path to absorb the light. Once shielded, the player must rotate a mirror to divert a second beam into the receiver that opens the exit gate."
     },
     {
       "id": 8,
       "chapter": 2,
-      "title": "Double Reflection",
-      "concept": "Two mirrors must be oriented in sequence so a single beam bends around a central wall into a receiver, and a portal pair lets the player reach the second mirror without crossing the live beam. The intended optimal par is 11-21 moves."
+      "title": "Portal Refraction",
+      "concept": "A receiver sits in a sealed chamber reachable only through a paired portal, and the beam that feeds it must be aimed by a mirror on the player's side of the wall. The player rotates the mirror, then pushes a crate through the portal onto a pressure plate before following it through to confirm the gate is open."
     },
     {
       "id": 9,
       "chapter": 2,
-      "title": "Portal Optics",
-      "concept": "A key is locked behind a gate that opens only when a laser receiver is lit, and the player must rotate a mirror, push a crate to block a second lethal beam, and use a portal to collect the key while keeping a plate depressed. The intended optimal par is 13-25 moves."
+      "title": "Double Bounce",
+      "concept": "Two mirrors must be rotated in the correct order to route a single beam through both and into a receiver, because the first mirror's beam path is blocked by a crate until that crate is pushed onto a plate. The plate and the receiver must be satisfied simultaneously for the gate to open."
     },
     {
       "id": 10,
       "chapter": 2,
-      "title": "Dual Emitter Vault",
-      "concept": "A dual-emitter chamber requires the player to route one beam through two rotated mirrors into a receiver while using a crate to block the other beam, then step through a portal to reach the key vault and exit gate. The intended optimal par is 15-28 moves."
+      "title": "Refraction Gauntlet",
+      "concept": "A 13x9 gauntlet chains an emitter, two mirrors, a receiver, a portal pair, a crate, a plate, and a key into one continuous sequence. The crate must first shield the player from the beam, then be pushed through the portal onto the plate, while both mirrors are rotated to light the receiver before the exit gate opens."
     },
     {
       "id": 11,
       "chapter": 3,
-      "title": "Loop Sentinel",
-      "concept": "A single drone loops around a central pillar, and the player must time crate pushes onto a pressure plate so the crate blocks the drone's path and opens the gate to the exit. The intended optimal par is 9-17 moves."
+      "title": "First Patrol",
+      "concept": "A single drone loops a three-tile corridor the player must cross, and its one-tile frontal vision makes standing in its path instantly fatal. The player pushes a crate into the chokepoint to block the drone's advance, then slips past to the pressure plate and gate."
     },
     {
       "id": 12,
       "chapter": 3,
-      "title": "Laser Lane",
-      "concept": "A drone patrols the only safe lane across a laser grid, and the player must rotate a mirror to light a receiver and use the drone's blocked turn to dash through the beam-free gap to a key. The intended optimal par is 11-21 moves."
+      "title": "Watcher's Corridor",
+      "concept": "A pingpong drone sweeps a long corridor while a laser beam crosses it at the midpoint, so the player must time movement between the drone's turns and the beam's fixed line. A single crate serves as both drone-blocker and beam shield, and a mirror must be rotated to open the exit gate."
     },
     {
       "id": 13,
       "chapter": 3,
-      "title": "Portal Patrol",
-      "concept": "Two drones ping-pong through a portal corridor, and the player must push a crate into one drone's path to freeze it before using the paired portal to reach a plate that opens the exit gate. The intended optimal par is 13-25 moves."
+      "title": "Drone and Beam",
+      "concept": "A drone patrols the only corridor to the receiver-side chamber while the beam that opens the gate runs parallel to its path. The player must rotate the mirror to light the receiver, then jam the drone with a crate at exactly the right turn so it stalls long enough to reach the exit."
     },
     {
       "id": 14,
       "chapter": 3,
-      "title": "Drone Bait",
-      "concept": "A drone sweeps a key alcove while a second drone guards the exit, and the player must rotate a mirror to open a gate, bait one drone behind a crate, and cross a portal to collect all keys before the patrols reset. The intended optimal par is 16-30 moves."
+      "title": "Portal Pursuit",
+      "concept": "A drone's patrol path threads through a portal pair, vanishing into portal 1 and reappearing at portal 2 on the far side of a wall. The player must push a crate through the same portal to jam the drone's reappearance tile, then rotate a mirror to open the gate while the drone is stalled."
     },
     {
       "id": 15,
       "chapter": 3,
-      "title": "Prism Vault Core",
-      "concept": "The final vault combines three drones, two emitters, mirrors, portals, crates, plates, and keys, and the player must choreograph crate blocks and mirror rotations so the drones' blocked turns align with laser-safe windows while opening the gate and reaching the exit with all keys. The intended optimal par is 18-36 moves."
+      "title": "The Prism Vault",
+      "concept": "The finale stacks two drones, an emitter with two mirrors, a receiver, a portal pair, two crates, two plates, and a key across a 13x11 vault. The player must shield against the beam, jam one drone with a crate pushed through a portal, rotate both mirrors in order, and hold both plates to open the final gate."
     }
   ]
 }

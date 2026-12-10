@@ -347,24 +347,35 @@
       if (runSummary.has_game_html) {
         el.innerHTML = `<iframe class="game-frame" src="../runs/${runSummary.run}/index.html"></iframe>`;
       } else if (runSummary.tokens && runSummary.tokens.total > 0) {
-        const eng = (runSummary.tokens.local.by_role || {})["local-orchestrator-engine"];
+        const roles = runSummary.tokens.local.by_role || {};
+        const eng = roles["local-orchestrator-engine"];
+        const esc = roles["local-orchestrator-escalation"];
         const v = runSummary.verify || {};
         const secs = runSummary.meta && runSummary.meta.elapsed_seconds;
-        const durStr = secs ? `${Math.floor(secs / 60)}m ${Math.round(secs % 60)}s` : "completed";
+        const maxTok = (runSummary.meta && runSummary.meta.max_tokens) || 65536;
+        const capLabel = `${Math.round(maxTok / 1024)}K`;
+        const hrs = secs ? Math.floor(secs / 3600) : 0;
+        const mins = secs ? Math.floor((secs % 3600) / 60) : 0;
+        const remS = secs ? Math.round(secs % 60) : 0;
+        const durStr = secs ? (hrs > 0 ? `${hrs}h ${mins}m ${remS}s` : `${mins}m ${remS}s`) : "completed";
         const engLine = eng
           ? `Phase 1B (index.html): ${eng.calls} tries · ${fmt(eng.total_tokens)} tokens (${fmt(eng.reasoning_tokens)} / ${fmt(eng.completion_tokens)} output spent on reasoning → 0 bytes HTML)`
           : `UI build did not emit index.html before stopping.`;
+        const failedIds = (v.levels || []).filter((l) => !l.passed).map((l) => "L" + l.id).join(", ");
+        const escLine = esc
+          ? `Phase 3 Escalation (${failedIds || "hard levels"}): ${esc.calls} tries · ${fmt(esc.total_tokens)} tokens → ${v.passedCount || 0}/15 passed (${v.campaignScore || 0}/100)`
+          : `Remaining failures: ${failedIds || "none"}`;
         el.innerHTML = `<div class="postmortem">
-          <span class="pm-badge">✖ UI Build Failed · 0 Bytes Emitted</span>
+          <span class="pm-badge">✖ UI Build Failed · 0 Bytes Emitted (${capLabel} Cap)</span>
           <h3 class="pm-title">Local-Only ran for ${durStr} — could not emit playable HTML</h3>
           <p class="pm-desc">
-            The Local Orchestrator cleared <strong>${v.passedCount || 0}/15 verified levels (${v.campaignScore || 0}/100)</strong>,
-            but both <strong>32K-token</strong> attempts to build <code>index.html</code> exhausted the entire output budget on internal reasoning (<code>finish_reason: length</code>) without outputting HTML.
+            With a full <strong>${capLabel} (${fmt(maxTok)}) token cap</strong> and zero timeouts, Local-Only cleared <strong>${v.passedCount || 0}/15 verified levels (${v.campaignScore || 0}/100)</strong>,
+            but both attempts to build <code>index.html</code> exhausted the entire ${capLabel} output budget on internal reasoning (<code>finish_reason: length</code>).
           </p>
           <div class="pm-box">
             <div class="err">✖ ${engLine}</div>
-            <div class="ok">✓ Phase 2–3 Levels: ${v.passedCount || 0}/15 passed (${fmt(runSummary.tokens.local.total_tokens)} logged local tokens)</div>
-            <div class="err">✖ Chapter 3 (L12–L15): 11 × 600s timeouts under overloaded local design brief</div>
+            <div class="ok">✓ Phase 2 Forge: ${v.solvableCount || 0}/15 solvable · ${v.passedCount || 0}/15 passed (${fmt(runSummary.tokens.local.total_tokens)} total local tokens)</div>
+            <div class="${(v.passedCount || 0) < 15 ? "err" : "ok"}">${(v.passedCount || 0) < 15 ? "✖" : "✓"} ${escLine}</div>
           </div>
           <div class="pm-links">
             <a href="../runs/${runSummary.run}/design_brief.json" target="_blank">Inspect design_brief.json ↗</a>
@@ -517,7 +528,7 @@
         const loLink = document.getElementById("lo-open-link");
         if (loLink) loLink.style.display = "none";
       }
-      renderStage(document.getElementById("lo-stage"), lo, "python3 tools/local_orchestrator.py --reset --max-tokens 32768");
+      renderStage(document.getElementById("lo-stage"), lo, "python3 tools/local_orchestrator.py --reset --max-tokens 65536");
       renderStage(document.getElementById("hy-stage"), hy, "Follow HYBRID_PLAYBOOK.md with Antigravity / Claude Code / Codex");
       renderCells(document.getElementById("lo-cells"), loV);
       renderCells(document.getElementById("hy-cells"), hyV);

@@ -14,20 +14,22 @@ Every single LLM call is metered to JSONL with **separate Local vs. Frontier tok
 
 ## Reference Run Results (`DeepSeek V4.1 Flash`, `thinking_level=max` on DGX)
 
-| Metric | Track A: **Local-Only Orchestrator** (`32K` cap) | Track B: **Hybrid** *(Gemini 4 Neon + Local)* |
-| :--- | :---: | :---: |
-| **Campaign Score** | **67 / 100** | **100 / 100 (`+33 pts`)** |
-| **Verified Levels Passed** | **11 / 15** *(Ch1–2 + L11; L12–15 timed out)* | **15 / 15** *(14/15 local + 1-line Frontier fix on L07)* |
-| **Playable Game UI (`index.html`)** | Failed *(2 × 32K thinking loops, 0 bytes HTML)* | **Complete** *(neon Canvas, Web Audio SFX, AI Replay)* |
-| **Wall-Clock Time** | **83m 43s** (`5,023s`) | **~29m** (`1,686s` forge + ~1m Frontier) — **2.9× faster** |
-| **Local Tokens (Logged)** | **`478,542`** *(+11 timed-out 600s calls ≈ 275K+)* | **`387,935`** (`in 20.4K` / `out 367.5K` / `reason 364.8K`) |
-| **Frontier Tokens (Active)** | `0` | **`50,807`** (`uncached_in 30.2K` / `out 20.6K` + `753.1K` cache) |
-| **Combined Active Tokens** | **`478,542+`** | **`438,742`** *(**88.1% Local / 11.9% Frontier**)* |
-| **Estimated Cloud Cost** | `$0.00` | **`$0.85`** |
+We tested Local-Only at both **32K** and **64K (`65,536`, zero timeouts)** `max_tokens` against the same 3-phase orchestrator + parallel forge harness:
 
-### Why Frontier Orchestration Won
-1. **Scoping Intelligence:** Local-Only wasn't weak — it cleared **11/15 levels at 100/100** (including repairing L10 & L11 on Try 1 in Phase 3!). Where it broke down was over-scoping Chapters 2 & 3 in `runs/local-only/design_brief.json` (*e.g., asking for 3 drones + 2 emitters + mirrors + portals + crates + plates + keys all in Level 15*), trapping its own workers in 600s timeout spirals. Under Neon's crisp 3-mechanic brief, the **exact same local model nailed Level 15 at 100/100 on Try 1 (`par=23`)**.
-2. **Surgical Escalation:** The local swarm forged **14 / 15** levels to `100/100` at `$0.00`. Only `L07` escalated (`75/100`, gate had open floor on both sides allowing 44% greedy-bot cheese). Frontier fixed it with a single line (`#...G...#` → `####G####`), bringing the campaign to **15/15 (100/100)**.
+| Metric | Track A: **Local-Only (32K)** | Track A: **Local-Only (64K, 0 timeouts)** | Track B: **Hybrid** *(Neon + Local 24K)* |
+| :--- | :---: | :---: | :---: |
+| **Campaign Score** | 67 / 100 | **87 / 100** | **100 / 100 (`+13 pts`)** |
+| **Verified Levels Passed** | 11 / 15 *(4 timeouts)* | **13 / 15** *(15/15 solvable; L14/15 failed)* | **15 / 15** *(14/15 local + 1-line fix L07)* |
+| **Playable Game UI (`index.html`)** | Failed *(2×32K reasoning)* | **Failed** *(2×64K = 131K reasoning, 0 bytes)* | **Complete** *(Canvas + Web Audio + AI Replay)* |
+| **Wall-Clock Time** | 83m 43s | **1h 53m 34s** (`6,814s`) | **~29m** — **3.9× faster** |
+| **Active Local Tokens** | 478.5K *(+11 timeouts)* | **`1,144,571`** (`1,177,083` total) | **`375,391`** (`387,935` total) |
+| **Active Frontier Tokens** | `0` | `0` | **`50,807`** *(+753.1K cache)* |
+| **Combined Active Tokens** | `478.5K+` | **`1,144,571`** | **`426,198`** (**2.7× fewer total!**) |
+| **Estimated Cloud Cost** | `$0.00` | `$0.00` | **`$0.85`** |
+
+### Why Frontier Orchestration Won (Even Against a 64K Local Cap)
+1. **Brute-Force 64K Helped Puzzles, Not Orchestration:** Giving `DeepSeek V4.1 Flash` a full 64K budget with zero timeouts lifted its puzzle score from `67 → 87/100` (`13/15` passed), proving the local model is genuinely strong on scoped puzzles. **However**, doubling `max_tokens` to 64K simply doubled its overthinking loop on open-ended frontend engineering (`2 × 65,536` pure reasoning tokens → `0` bytes of `index.html`) and burned **173.9K tokens** failing all 4 Phase-3 escalations on `L14` & `L15`.
+2. **2.7× Fewer Active Tokens & 3.9× Faster:** Spending just **`50.8K` active Frontier tokens (`11.9%`)** on clean architecture, crisp level scoping, and a **1-line escalation fix** on `L07` (`#...G...#` → `####G####`) saved **`769.2K` local tokens**, ran **3.9× faster**, shipped a complete playable UI, and hit **100/100**.
 
 ---
 

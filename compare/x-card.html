@@ -438,7 +438,7 @@
           <span class="sep">•</span>
           <span>DETERMINISTIC BFS VERIFIER</span>
         </div>
-        <h1>Hybrid AI Used <span class="accent">Fewer Total Tokens</span> — and Scored 100/100</h1>
+        <h1>Hybrid AI Used <span class="accent">2.7× Fewer Tokens</span> — and Scored 100/100</h1>
       </div>
       <div class="pills">
         <div class="pill"><span class="dot" style="background:var(--local)"></span>Local Swarm: DeepSeek V4.1 Flash (thinking_level=max)</div>
@@ -450,23 +450,23 @@
     <div class="kpis">
       <div class="kpi highlight">
         <div class="kpi-label">Verified Campaign Score</div>
-        <div class="kpi-num" style="color:var(--pass)">100 <span class="dim">vs 67</span></div>
-        <div class="kpi-sub"><strong>15/15</strong> passed (+33 pts) · Full playable UI</div>
+        <div class="kpi-num" style="color:var(--pass)">100 <span class="dim">vs 87</span></div>
+        <div class="kpi-sub"><strong>15/15</strong> passed (+13 pts) · Full UI vs 0 bytes</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Wall-Clock Speed</div>
-        <div class="kpi-num" style="color:var(--local)">2.9× <span class="dim">faster</span></div>
-        <div class="kpi-sub"><strong>~29 min</strong> Hybrid vs <strong>83m 43s</strong> Local-Only</div>
+        <div class="kpi-num" style="color:var(--local)">3.9× <span class="dim">faster</span></div>
+        <div class="kpi-sub"><strong>~29 min</strong> Hybrid vs <strong>1h 53m</strong> Local-Only (64K)</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Active Token Split</div>
         <div class="kpi-num"><span style="color:var(--local)">88.1%</span> <span class="dim">/</span> <span style="color:var(--frontier)">11.9%</span></div>
-        <div class="kpi-sub"><strong>387.9K</strong> Local + <strong>50.8K</strong> Frontier = <strong>438.7K</strong></div>
+        <div class="kpi-sub"><strong>375.4K</strong> Local + <strong>50.8K</strong> Frontier = <strong>426.2K</strong></div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Frontier Cloud Cost</div>
         <div class="kpi-num" style="color:#e9d5ff">$0.85 <span class="dim">total</span></div>
-        <div class="kpi-sub"><strong>17.9×</strong> output leverage · Local saved <strong>90.6K+</strong> tok</div>
+        <div class="kpi-sub">Saved <strong>769K</strong> local tokens (<strong>2.7×</strong> less total)</div>
       </div>
     </div>
 
@@ -484,10 +484,10 @@
           <div class="track-row">
             <div class="track-head">
               <div class="track-name">
-                <span>Local-Only Orchestrator</span>
-                <span class="score-pill local">67 / 100 · 11/15 PASS</span>
+                <span>Local-Only Orchestrator (64K Cap)</span>
+                <span class="score-pill local">87 / 100 · 13/15 PASS</span>
               </div>
-              <span class="ui-status bad">✖ UI: 0 bytes (2×32K thinking loop)</span>
+              <span class="ui-status bad">✖ UI: 0 bytes (2×64K thinking loop)</span>
             </div>
             <div class="matrix" id="lo-matrix"></div>
           </div>
@@ -513,68 +513,69 @@
         <!-- Paradox Token Bar -->
         <div class="panel" style="flex: 0.92;">
           <div class="panel-title">
-            <h2>The Paradox: Active Compute &amp; Wall-Clock Time</h2>
-            <span class="tag" style="color:var(--pass)">Hybrid bar is shorter AND 100/100</span>
+            <h2>The Paradox: Active Compute (Zero Timeouts)</h2>
+            <span class="tag" style="color:var(--pass)">2.7× fewer tokens · 100/100</span>
           </div>
 
           <div class="bar-block">
             <div class="bar-meta">
-              <strong>Local-Only · 478.5K logged + ~275K timed-out</strong>
-              <span class="right">100% Local · 83m 43s · $0.00</span>
+              <strong>Local-Only (64K) · 1,144.6K active tokens</strong>
+              <span class="right">100% Local · 1h 53m 34s · $0.00</span>
             </div>
             <div class="bar-track">
-              <div class="seg seg-local" style="width: 63.5%;">478.5K Local (logged)</div>
-              <div class="seg seg-timeout" style="width: 36.5%;">+11 timeouts (~275K unlogged)</div>
+              <div class="seg seg-local" style="width: 72%;">849.5K Forge + Brief</div>
+              <div class="seg seg-timeout" style="width: 13%;">147K UI✖</div>
+              <div class="seg seg-timeout" style="width: 15%;">174K Esc✖</div>
             </div>
           </div>
 
           <div class="bar-block">
             <div class="bar-meta">
-              <strong>Hybrid · 438.7K combined active tokens</strong>
+              <strong>Hybrid (24K Local + Neon) · 426.2K combined active tokens</strong>
               <span class="right">88.1% Local / 11.9% Frontier · ~29m · $0.85</span>
             </div>
             <div class="bar-track">
-              <div class="seg seg-local" style="width: 51.5%;">387.9K Local ($0)</div>
-              <div class="seg seg-frontier" style="width: 6.8%;" title="50.8K active Frontier tokens">50.8K</div>
+              <div class="seg seg-local" style="width: 32.8%;">375.4K Local ($0)</div>
+              <div class="seg seg-frontier" style="width: 4.5%;" title="50.8K active Frontier tokens">51K</div>
             </div>
           </div>
 
           <div class="bar-legend">
             <div class="items">
-              <span><i class="swatch" style="background:var(--local)"></i>Local (DeepSeek V4.1 Flash)</span>
-              <span><i class="swatch" style="background:var(--frontier)"></i>Frontier (Gemini 4 Neon)</span>
-              <span><i class="swatch" style="background:rgba(244,63,94,0.45)"></i>600s Timeouts</span>
+              <span><i class="swatch" style="background:var(--local)"></i>Local Productive</span>
+              <span><i class="swatch" style="background:rgba(244,63,94,0.45)"></i>Local Wasted (0-byte UI / Failed Esc)</span>
+              <span><i class="swatch" style="background:var(--frontier)"></i>Frontier (Neon)</span>
             </div>
-            <span>Hybrid saved <strong>90.6K+</strong> logged local tokens</span>
+            <span>Hybrid saved <strong>769.2K</strong> local tokens</span>
           </div>
         </div>
       </div>
 
       <!-- RIGHT COLUMN -->
       <div class="col">
-        <!-- Why Orchestration Won: Scoping -->
+        <!-- Why Orchestration Won: Scoping & Reasoning Ceiling -->
         <div class="panel" style="flex: 0.98;">
           <div class="panel-title">
-            <h2>Why It Happened #1 · Scoping Intelligence (Level 15)</h2>
-            <span class="tag">Same local worker</span>
+            <h2>Why It Happened #1 · Orchestration vs. Brute-Force 64K</h2>
+            <span class="tag">Zero timeouts</span>
           </div>
           <div class="brief-compare">
             <div class="quote-box bad">
               <div class="quote-head">
-                <span style="color:#fda4af">Local Orchestrator's L15 Brief</span>
-                <span style="color:var(--fail)">3× 600s TIMEOUT</span>
+                <span style="color:#fda4af">Local-Only at 64K Cap (Zero Timeouts)</span>
+                <span style="color:var(--fail)">1.14M TOK · 0 BYTES UI</span>
               </div>
               <div class="quote-text">
-                “Combine <strong>3 drones, 2 emitters, mirrors, portals, crates, plates, and keys</strong> choreographed into laser-safe windows…” — overloaded its own workers into 32K thinking spirals.
+                Burned <strong>147.4K</strong> tokens (2×65,536 pure reasoning) failing to emit <code>index.html</code>, plus <strong>173.9K</strong> tokens across 4 failed escalations on L14 (74% cheese) &amp; L15 (26% cheese).
               </div>
             </div>
             <div class="quote-box good">
               <div class="quote-head">
-                <span style="color:#6ee7b7">Frontier Orchestrator's L15 Brief</span>
-                <span style="color:var(--pass)">LOCAL PASSED TRY 1 · PAR 23</span>
+                <span style="color:#6ee7b7">Hybrid (Gemini 4 Neon + DeepSeek 24K)</span>
+                <span style="color:var(--pass)">100/100 · 3.9× FASTER</span>
               </div>
               <div class="quote-text">
-                Crisp 3-mechanic synthesis (1 looping drone + 1 mirror/receiver + crate/plate + key). <strong>DeepSeek V4.1 Flash nailed 100/100 on Try 1</strong> at 0% bot cheese.
+                Crisp scoping let the <strong>exact same local model</strong> forge <strong>14/15 at 100/100</strong> (including L15 Par 23 on Try 1!) in <strong>375K</strong> local tokens — while Neon shipped the full playable UI on Try 1.
               </div>
             </div>
           </div>
@@ -614,8 +615,8 @@
   </div>
 
   <script>
-    // Render 15-level heatmap tiles
-    const LO_PARS = [10, 12, 14, 20, 13, 9, 9, 13, 15, 21, 16, null, null, null, null];
+    // Render 15-level heatmap tiles (64K Local-Only vs Hybrid)
+    const LO_PARS = [8, 12, 10, 14, 20, 13, 12, 14, 14, 23, 9, 19, 17, "53%", "60%"];
     const HY_PARS = [10, 9, 12, 16, 16, 10, 14, 18, 13, 16, 9, 18, 17, 22, 23];
 
     function fillMatrix(id, pars, frontierIdx = -1) {
@@ -624,9 +625,9 @@
       pars.forEach((p, i) => {
         const div = document.createElement("div");
         const num = i + 1;
-        if (p == null) {
+        if (p == null || typeof p === "string") {
           div.className = "tile fail";
-          div.innerHTML = `L${num}<small>✖</small>`;
+          div.innerHTML = `L${num}<small>${p ? p.replace("%", "pt") : "✖"}</small>`;
         } else if (i === frontierIdx) {
           div.className = "tile pass-frontier";
           div.innerHTML = `L${num}★<small>p${p}</small>`;
