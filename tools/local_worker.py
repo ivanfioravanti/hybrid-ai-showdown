@@ -46,6 +46,12 @@ def load_config() -> dict[str, Any]:
         lcfg["api_key"] = os.environ["LOCAL_API_KEY"]
     if os.environ.get("LOCAL_MODEL"):
         lcfg["model"] = os.environ["LOCAL_MODEL"]
+    if os.environ.get("LOCAL_MAX_TOKENS"):
+        lcfg["max_tokens"] = int(os.environ["LOCAL_MAX_TOKENS"])
+    if os.environ.get("LOCAL_TIMEOUT_SECONDS"):
+        lcfg["timeout_seconds"] = int(os.environ["LOCAL_TIMEOUT_SECONDS"])
+    if os.environ.get("LOCAL_PROVIDER_LABEL"):
+        lcfg["provider_label"] = os.environ["LOCAL_PROVIDER_LABEL"]
     if "LOCAL_THINKING_LEVEL" in os.environ:
         val = os.environ["LOCAL_THINKING_LEVEL"].strip()
         lcfg["thinking_level"] = val if val else None
@@ -102,19 +108,21 @@ def call_local_chat(
     cfg: dict[str, Any] | None = None,
     temperature: float | None = None,
     max_tokens: int | None = None,
+    timeout_seconds: int | None = None,
     tools: list[dict[str, Any]] | None = None,
     meta: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     cfg = cfg or load_config()
     lcfg = cfg["local"]
     base_url = lcfg["base_url"].rstrip("/")
+    provider_label = lcfg.get("provider_label") or base_url
     url = f"{base_url}/chat/completions"
 
     payload: dict[str, Any] = {
         "model": lcfg["model"],
         "messages": messages,
         "temperature": temperature if temperature is not None else lcfg.get("temperature", 0.6),
-        "max_tokens": max_tokens if max_tokens is not None else lcfg.get("max_tokens", 16384),
+        "max_tokens": max_tokens if max_tokens is not None else lcfg.get("max_tokens", 32768),
     }
     thinking_level = lcfg.get("thinking_level")
     if thinking_level:
@@ -128,7 +136,7 @@ def call_local_chat(
         "Authorization": f"Bearer {lcfg.get('api_key', 'not-needed')}",
     }
 
-    timeout = lcfg.get("timeout_seconds", 300)
+    timeout = timeout_seconds if timeout_seconds is not None else lcfg.get("timeout_seconds", 600)
     t0 = time.perf_counter()
 
     def _post(body: dict[str, Any]) -> dict[str, Any]:
@@ -169,7 +177,7 @@ def call_local_chat(
         "ts": now_iso(),
         "run": run_name,
         "tier": "local",
-        "provider": base_url,
+        "provider": provider_label,
         "model": raw_resp.get("model") or lcfg["model"],
         "thinking_level": thinking_level,
         "thinking_param": used_thinking_param,
@@ -464,6 +472,8 @@ def cmd_ask(args: argparse.Namespace) -> int:
         role=args.role,
         cfg=cfg,
         temperature=args.temperature,
+        max_tokens=args.max_tokens,
+        timeout_seconds=args.timeout,
     )
     out = strip_thinking(res["content"])
     if args.out:
@@ -504,8 +514,11 @@ def cmd_forge(args: argparse.Namespace) -> int:
             pass
 
     concurrency = args.concurrency or cfg["local"].get("max_concurrency", 4)
+    max_tokens = args.max_tokens or cfg["local"].get("max_tokens", 32768)
+    if args.timeout:
+        cfg["local"]["timeout_seconds"] = args.timeout
     print(
-        f"Starting Local Level Forge ({cfg['local']['model']}, thinking_level={cfg['local'].get('thinking_level')}) "
+        f"Starting Local Level Forge ({cfg['local']['model']}, thinking_level={cfg['local'].get('thinking_level')}, max_tokens={max_tokens}) "
         f"for levels {target_ids} | max_attempts={args.max_attempts} | concurrency={concurrency}",
         flush=True,
     )
@@ -529,7 +542,7 @@ def cmd_forge(args: argparse.Namespace) -> int:
                 brief_map.get(lid, {}),
                 run_name=args.run,
                 max_attempts=args.max_attempts,
-                max_tokens=args.max_tokens,
+                max_tokens=max_tokens,
                 cfg=cfg,
             ): lid
             for lid in target_ids
@@ -571,6 +584,8 @@ def main() -> int:
     p_ask.add_argument("--file", default=None)
     p_ask.add_argument("--out", default=None)
     p_ask.add_argument("--temperature", type=float, default=None)
+    p_ask.add_argument("--max-tokens", type=int, default=None, help="Override max_tokens for this call")
+    p_ask.add_argument("--timeout", type=int, default=None, help="HTTP timeout in seconds")
     p_ask.set_defaults(func=cmd_ask)
 
     p_forge = sub.add_parser("forge", help="Generate, verify, and mutate levels in parallel locally")
@@ -579,7 +594,8 @@ def main() -> int:
     p_forge.add_argument("--out", default="runs/hybrid/levels.json")
     p_forge.add_argument("--levels", default=None, help="Comma-separated level IDs (default 1..15)")
     p_forge.add_argument("--max-attempts", type=int, default=6)
-    p_forge.add_argument("--max-tokens", type=int, default=32768)
+    p_forge.add_argument("--max-tokens", type=int, default=None, help="Max output+reasoning tokens per call (default: config.json)")
+    p_forge.add_argument("--timeout", type=int, default=None, help="HTTP timeout in seconds per call")
     p_forge.add_argument("--concurrency", type=int, default=None)
     p_forge.set_defaults(func=cmd_forge)
 

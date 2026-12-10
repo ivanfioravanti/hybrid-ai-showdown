@@ -236,6 +236,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Run Local-Only agentic coding loop for PRISM VAULT")
     parser.add_argument("--max-turns", type=int, default=35)
     parser.add_argument("--max-minutes", type=float, default=12.0, help="Wall-clock budget in minutes")
+    parser.add_argument("--max-tokens", type=int, default=None, help="Max output+reasoning tokens per turn (default: config.json)")
+    parser.add_argument("--timeout", type=int, default=None, help="HTTP timeout in seconds per call")
     parser.add_argument("--reset", action="store_true", help="Clean runs/local-only/ before starting")
     args = parser.parse_args()
 
@@ -245,6 +247,9 @@ def main() -> int:
     (RUN_DIR / "metrics").mkdir(parents=True, exist_ok=True)
 
     cfg = load_config()
+    max_tokens = args.max_tokens or cfg["local"].get("max_tokens", 32768)
+    if args.timeout:
+        cfg["local"]["timeout_seconds"] = args.timeout
     spec_text = (ROOT_DIR / "SPEC.md").read_text(encoding="utf-8")
 
     system_prompt = (
@@ -301,7 +306,7 @@ def main() -> int:
                 role="local-agent",
                 cfg=cfg,
                 tools=AGENT_TOOLS,
-                max_tokens=16384,
+                max_tokens=max_tokens,
                 meta={"turn": turn},
             )
         except Exception as exc:

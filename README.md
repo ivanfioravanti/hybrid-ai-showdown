@@ -65,10 +65,12 @@ export LOCAL_THINKING_LEVEL=""   # leave empty if your server doesn't use thinki
 export LOCAL_BASE_URL="http://localhost:1234/v1"
 export LOCAL_MODEL="deepseek-v4.1-flash"
 
-# Example: vLLM / SGLang / DGX
+# Example: vLLM / SGLang / DGX (with custom max_tokens & timeout)
 export LOCAL_BASE_URL="http://localhost:8000/v1"
 export LOCAL_MODEL="deepseek-v4.1-flash"
 export LOCAL_THINKING_LEVEL="max"
+export LOCAL_MAX_TOKENS="65536"
+export LOCAL_TIMEOUT_SECONDS="2100"
 ```
 
 Verify connectivity and exact token usage reporting:
@@ -77,10 +79,10 @@ python3 tools/local_worker.py ping
 ```
 
 ### 2. Run Track A — Local-Only Orchestrator (Zero Frontier Tokens)
-Runs the exact same 3-phase pipeline (Phase 1: brief + `index.html`, Phase 2: parallel 15-level forge, Phase 3: local escalation) using **only your local model**:
+Runs the exact same 3-phase pipeline (Phase 1: brief + `index.html`, Phase 2: parallel 15-level forge, Phase 3: local escalation) using **only your local model**. Pass `--max-tokens` (e.g. `32768` or `65536`) directly on the CLI:
 
 ```bash
-python3 tools/local_orchestrator.py --reset --concurrency 5 --max-attempts 3 --max-tokens 32768
+python3 tools/local_orchestrator.py --reset --concurrency 5 --max-attempts 3 --max-tokens 65536
 ```
 
 *(There is also an autonomous tool-calling single-agent runner at `tools/local_agent_runner.py` if you want to compare against a monolithic local coding loop.)*

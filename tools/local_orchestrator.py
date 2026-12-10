@@ -177,7 +177,7 @@ def phase1_engine(spec_text: str, verifier_text: str, cfg: dict[str, Any], max_t
     return html_path
 
 
-def phase2_forge(brief_path: Path, concurrency: int, max_attempts: int, max_tokens: int) -> Path:
+def phase2_forge(brief_path: Path, concurrency: int, max_attempts: int, max_tokens: int, timeout_seconds: int) -> Path:
     print("\n=== PHASE 2: Parallel Local Level Forge (15 levels) ===", flush=True)
     levels_path = RUN_DIR / "levels.json"
     cmd = [
@@ -194,6 +194,8 @@ def phase2_forge(brief_path: Path, concurrency: int, max_attempts: int, max_toke
         str(max_attempts),
         "--max-tokens",
         str(max_tokens),
+        "--timeout",
+        str(timeout_seconds),
         "--concurrency",
         str(concurrency),
     ]
@@ -313,7 +315,8 @@ def main() -> int:
     parser.add_argument("--reset", action="store_true", help="Clean runs/local-only/ before starting")
     parser.add_argument("--concurrency", type=int, default=5)
     parser.add_argument("--max-attempts", type=int, default=3)
-    parser.add_argument("--max-tokens", type=int, default=32768)
+    parser.add_argument("--max-tokens", type=int, default=None, help="Max output+reasoning tokens per call (default: config.json)")
+    parser.add_argument("--timeout", type=int, default=None, help="HTTP timeout in seconds per call (auto-scaled with max-tokens)")
     args = parser.parse_args()
 
     if args.reset and RUN_DIR.exists():
@@ -322,25 +325,35 @@ def main() -> int:
     (RUN_DIR / "metrics").mkdir(parents=True, exist_ok=True)
 
     cfg = load_config()
+    max_tokens = args.max_tokens or cfg["local"].get("max_tokens", 32768)
+    timeout_seconds = args.timeout or max(cfg["local"].get("timeout_seconds", 600), max_tokens // 30)
+    cfg["local"]["max_tokens"] = max_tokens
+    cfg["local"]["timeout_seconds"] = timeout_seconds
+
     spec_text = (ROOT_DIR / "SPEC.md").read_text(encoding="utf-8")
     verifier_text = VERIFIER_PATH.read_text(encoding="utf-8")
 
     started_at = now_iso()
     t0 = time.perf_counter()
+    print(
+        f"Local-Only Orchestrator | model={cfg['local']['model']} | thinking={cfg['local'].get('thinking_level')} "
+        f"| max_tokens={max_tokens} | timeout={timeout_seconds}s | concurrency={args.concurrency}",
+        flush=True,
+    )
 
-    brief_path = phase1_brief(spec_text, cfg, args.max_tokens)
+    brief_path = phase1_brief(spec_text, cfg, max_tokens)
     t_brief = round(time.perf_counter() - t0, 1)
 
     t1 = time.perf_counter()
-    html_path = phase1_engine(spec_text, verifier_text, cfg, args.max_tokens)
+    html_path = phase1_engine(spec_text, verifier_text, cfg, max_tokens)
     t_engine = round(time.perf_counter() - t1, 1)
 
     t2 = time.perf_counter()
-    levels_path = phase2_forge(brief_path, args.concurrency, args.max_attempts, args.max_tokens)
+    levels_path = phase2_forge(brief_path, args.concurrency, args.max_attempts, max_tokens, timeout_seconds)
     t_forge = round(time.perf_counter() - t2, 1)
 
     t3 = time.perf_counter()
-    final_report = phase3_escalation(levels_path, cfg, args.max_tokens)
+    final_report = phase3_escalation(levels_path, cfg, max_tokens)
     t_esc = round(time.perf_counter() - t3, 1)
 
     total_s = round(time.perf_counter() - t0, 1)
@@ -358,7 +371,8 @@ def main() -> int:
         },
         "model": cfg["local"]["model"],
         "thinking_level": cfg["local"].get("thinking_level"),
-        "max_tokens": args.max_tokens,
+        "max_tokens": max_tokens,
+        "timeout_seconds": timeout_seconds,
         "has_html": html_path.exists(),
     }
     (RUN_DIR / "metrics" / "run_meta.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
