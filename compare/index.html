@@ -296,6 +296,82 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
     th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+    /* All-at-once Sweep Overview */
+    .sweep-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 22px;
+    }
+    .sweep-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .sweep-head .section-title { margin: 0; }
+    .sweep-sub { font-size: 12px; color: var(--muted); }
+    .sweep-charts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 960px) { .sweep-charts { grid-template-columns: 1fr; } }
+    .chart-box {
+      background: #0a1020;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .chart-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .sweep-table tbody tr {
+      cursor: pointer;
+      transition: background 0.14s;
+    }
+    .sweep-table tbody tr:hover { background: rgba(34, 211, 238, 0.06); }
+    .sweep-table tbody tr.active-row {
+      background: rgba(168, 85, 247, 0.13);
+      box-shadow: inset 3px 0 0 var(--frontier);
+    }
+    .pill-mini {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-pass { background: rgba(52, 211, 153, 0.15); color: var(--pass); }
+    .pill-fail { background: rgba(248, 113, 113, 0.15); color: var(--fail); }
+    .pill-star { background: rgba(168, 85, 247, 0.22); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.5); margin-left: 6px; font-size: 10px; }
+    .detail-divider {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 26px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-divider h3 {
+      margin: 0;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--local);
+    }
   </style>
 </head>
 <body>
@@ -311,6 +387,35 @@
   </header>
 
   <main>
+    <section class="sweep-panel" id="sweep-panel" style="display:none">
+      <div class="sweep-head">
+        <h3 class="section-title">All-in-One Reasoning-Effort Sweep (none → low → high → max)</h3>
+        <span class="sweep-sub">Click any row below to inspect its playable games &amp; per-level breakdown</span>
+      </div>
+      <div class="sweep-charts">
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>Campaign Score (0–100) by Reasoning Effort</span>
+            <span style="color:var(--pass)">Hybrid hits 100/100 at low</span>
+          </div>
+          <div id="chart-score"></div>
+        </div>
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>Combined Active Tokens (Local + Frontier)</span>
+            <span style="color:var(--local)">Lower bar = less compute</span>
+          </div>
+          <div id="chart-tokens"></div>
+        </div>
+      </div>
+      <div id="sweep-table-wrap"></div>
+    </section>
+
+    <div class="detail-divider" id="detail-divider" style="display:none">
+      <h3 id="detail-heading">Selected Preset Detail</h3>
+      <span class="sweep-sub">Interactive playable builds + 15-level BFS verification matrix</span>
+    </div>
+
     <section class="kpi-grid" id="kpis"></section>
 
     <section class="token-panel">
@@ -429,8 +534,147 @@
     let globalReport = null;
     let currentPresetKey = null;
 
+    function fmtK(n) {
+      if (!n) return "0";
+      if (n >= 1000000) return (n / 1000000).toFixed(2) + "M";
+      if (n >= 1000) return (n / 1000).toFixed(1) + "K";
+      return String(n);
+    }
+
+    function renderAllSweep() {
+      const presets = globalReport.presets || {};
+      const order = ["none", "low", "high", "max"].filter((k) => presets[k]);
+      const panel = document.getElementById("sweep-panel");
+      const divider = document.getElementById("detail-divider");
+      if (order.length < 2) {
+        panel.style.display = "none";
+        divider.style.display = "none";
+        return;
+      }
+      panel.style.display = "block";
+      divider.style.display = "flex";
+
+      const rows = order.map((k) => {
+        const p = presets[k];
+        const lo = p.runs["local-only"];
+        const hy = p.runs["hybrid"];
+        const loS = (lo.verify || {}).campaignScore || 0;
+        const hyS = (hy.verify || {}).campaignScore || 0;
+        const loP = (lo.verify || {}).passedCount || 0;
+        const hyP = (hy.verify || {}).passedCount || 0;
+        const loTok = lo.tokens.active_total || 0;
+        const hyLoc = hy.tokens.local.active_tokens || 0;
+        const hyFro = hy.tokens.frontier.active_tokens || 0;
+        const hyTok = hy.tokens.active_total || 0;
+        const ratio = hyTok > 0 ? loTok / hyTok : 0;
+        return { key: k, lo, hy, loS, hyS, loP, hyP, loTok, hyLoc, hyFro, hyTok, ratio };
+      });
+
+      // SVG 1: Grouped Score Bar Chart (0..100)
+      const W = 540, H = 190, padL = 46, padR = 14, padT = 22, padB = 30;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const groupW = plotW / rows.length;
+      let svg1 = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+      [0, 50, 100].forEach((val) => {
+        const y = padT + plotH - (val / 100) * plotH;
+        svg1 += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(143,162,201,0.16)" stroke-dasharray="3,3"/>`;
+        svg1 += `<text x="${padL - 6}" y="${y + 4}" fill="#8fa2c9" font-size="10" text-anchor="end">${val}</text>`;
+      });
+      rows.forEach((r, idx) => {
+        const cx = padL + idx * groupW + groupW / 2;
+        const bw = 28, gap = 6;
+        const loH = (r.loS / 100) * plotH;
+        const hyH = (r.hyS / 100) * plotH;
+        const loY = padT + plotH - loH;
+        const hyY = padT + plotH - hyH;
+        const x1 = cx - bw - gap / 2;
+        const x2 = cx + gap / 2;
+        svg1 += `<rect x="${x1}" y="${loY}" width="${bw}" height="${loH}" rx="4" fill="#22d3ee" opacity="0.88"/>`;
+        svg1 += `<text x="${x1 + bw / 2}" y="${loY - 5}" fill="#67e8f9" font-size="10.5" font-weight="700" text-anchor="middle">${r.loS}</text>`;
+        svg1 += `<rect x="${x2}" y="${hyY}" width="${bw}" height="${hyH}" rx="4" fill="#a855f7" opacity="0.95"/>`;
+        svg1 += `<text x="${x2 + bw / 2}" y="${hyY - 5}" fill="#e9d5ff" font-size="10.5" font-weight="700" text-anchor="middle">${r.hyS}</text>`;
+        const lbl = r.key === "low" ? "low ★" : r.key;
+        svg1 += `<text x="${cx}" y="${H - 10}" fill="${r.key === currentPresetKey ? "#ffffff" : "#8fa2c9"}" font-size="11.5" font-weight="${r.key === currentPresetKey ? "700" : "500"}" text-anchor="middle">${lbl}</text>`;
+      });
+      svg1 += `</svg>`;
+      document.getElementById("chart-score").innerHTML = svg1;
+
+      // SVG 2: Grouped Stacked Active Tokens Chart
+      const maxT = Math.max(1, ...rows.map((r) => Math.max(r.loTok, r.hyTok)));
+      const niceMax = Math.ceil(maxT / 200000) * 200000;
+      let svg2 = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+      [0, niceMax / 2, niceMax].forEach((val) => {
+        const y = padT + plotH - (val / niceMax) * plotH;
+        svg2 += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(143,162,201,0.16)" stroke-dasharray="3,3"/>`;
+        svg2 += `<text x="${padL - 6}" y="${y + 4}" fill="#8fa2c9" font-size="10" text-anchor="end">${fmtK(val)}</text>`;
+      });
+      rows.forEach((r, idx) => {
+        const cx = padL + idx * groupW + groupW / 2;
+        const bw = 28, gap = 6;
+        const loH = (r.loTok / niceMax) * plotH;
+        const hyLocH = (r.hyLoc / niceMax) * plotH;
+        const hyFroH = (r.hyFro / niceMax) * plotH;
+        const loY = padT + plotH - loH;
+        const hyLocY = padT + plotH - hyLocH;
+        const hyFroY = hyLocY - hyFroH;
+        const x1 = cx - bw - gap / 2;
+        const x2 = cx + gap / 2;
+        // Local-Only bar
+        svg2 += `<rect x="${x1}" y="${loY}" width="${bw}" height="${loH}" rx="4" fill="#0891b2" opacity="0.9"/>`;
+        svg2 += `<text x="${x1 + bw / 2}" y="${loY - 5}" fill="#67e8f9" font-size="9.5" font-weight="700" text-anchor="middle">${fmtK(r.loTok)}</text>`;
+        // Hybrid stacked bar (Local cyan bottom + Frontier violet top)
+        svg2 += `<rect x="${x2}" y="${hyLocY}" width="${bw}" height="${hyLocH}" rx="2" fill="#22d3ee" opacity="0.95"/>`;
+        svg2 += `<rect x="${x2}" y="${hyFroY}" width="${bw}" height="${Math.max(2, hyFroH)}" rx="2" fill="#a855f7"/>`;
+        svg2 += `<text x="${x2 + bw / 2}" y="${hyFroY - 5}" fill="#e9d5ff" font-size="9.5" font-weight="700" text-anchor="middle">${fmtK(r.hyTok)}</text>`;
+        const lbl = r.key === "low" ? "low ★" : r.key;
+        svg2 += `<text x="${cx}" y="${H - 10}" fill="${r.key === currentPresetKey ? "#ffffff" : "#8fa2c9"}" font-size="11.5" font-weight="${r.key === currentPresetKey ? "700" : "500"}" text-anchor="middle">${lbl}</text>`;
+      });
+      svg2 += `</svg>`;
+      document.getElementById("chart-tokens").innerHTML = svg2;
+
+      // Interactive All-Runs Comparison Table
+      let tbl = `<table class="sweep-table">
+        <thead>
+          <tr>
+            <th>Reasoning Effort</th>
+            <th>Local-Only Score</th>
+            <th>Hybrid Score</th>
+            <th>UI Built (Local / Hybrid)</th>
+            <th>Local-Only Active Tok</th>
+            <th>Hybrid Active Tok (Local + Frontier)</th>
+            <th>Token Savings</th>
+          </tr>
+        </thead>
+        <tbody>`;
+      rows.forEach((r) => {
+        const isCur = r.key === currentPresetKey;
+        const star = r.key === "low" ? `<span class="pill-star">SWEET SPOT</span>` : "";
+        const loUi = r.lo.has_game_html ? `<span class="pill-mini pill-pass">✓ UI</span>` : `<span class="pill-mini pill-fail">✖ 0B</span>`;
+        const hyUi = r.hy.has_game_html ? `<span class="pill-mini pill-pass">✓ UI</span>` : `<span class="pill-mini pill-fail">✖ 0B</span>`;
+        const effStr = r.key === "none"
+          ? `<span style="color:var(--muted)">both fail puzzles</span>`
+          : `<strong style="color:var(--pass)">${r.ratio.toFixed(1)}× fewer</strong>`;
+        tbl += `<tr class="${isCur ? "active-row" : ""}" data-preset="${r.key}">
+          <td><strong>${r.key}</strong>${star}</td>
+          <td><strong>${r.loS}/100</strong> <span style="color:var(--muted)">(${r.loP}/15)</span></td>
+          <td><strong style="color:${r.hyS === 100 ? "var(--pass)" : "var(--warn)"}">${r.hyS}/100</strong> <span style="color:var(--muted)">(${r.hyP}/15)</span></td>
+          <td>${loUi} &nbsp;/&nbsp; ${hyUi}</td>
+          <td>${fmt(r.loTok)}</td>
+          <td><strong>${fmt(r.hyTok)}</strong> <span style="color:var(--muted)">(${fmtK(r.hyLoc)} + ${fmtK(r.hyFro)})</span></td>
+          <td>${effStr}</td>
+        </tr>`;
+      });
+      tbl += `</tbody></table>`;
+      const wrap = document.getElementById("sweep-table-wrap");
+      wrap.innerHTML = tbl;
+      wrap.querySelectorAll("tr[data-preset]").forEach((tr) => {
+        tr.onclick = () => renderPreset(tr.dataset.preset);
+      });
+    }
+
     function renderPreset(pkey) {
       currentPresetKey = pkey;
+      renderAllSweep();
       const report = globalReport;
       const preset = (report.presets && report.presets[pkey]) || {
         label: "Default",
@@ -445,6 +689,8 @@
       document.querySelectorAll(".preset-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.key === pkey);
       });
+      const dh = document.getElementById("detail-heading");
+      if (dh) dh.textContent = `Selected Preset: ${preset.label}`;
 
       document.getElementById("subline").textContent =
         `${preset.label} • Deterministic BFS + Anti-Cheese Verifier`;
