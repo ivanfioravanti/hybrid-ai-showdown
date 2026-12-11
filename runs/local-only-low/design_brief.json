@@ -1,0 +1,109 @@
+{
+  "game": "PRISM VAULT",
+  "chapters": [
+    {
+      "id": 1,
+      "name": "Spatial Vaults \u2014 Cold Storage"
+    },
+    {
+      "id": 2,
+      "name": "Optics Wing \u2014 Refraction Gallery"
+    },
+    {
+      "id": 3,
+      "name": "Patrol Synthesis \u2014 Sentinel Core"
+    }
+  ],
+  "levels": [
+    {
+      "id": 1,
+      "chapter": 1,
+      "title": "First Contact",
+      "concept": "A single crate sits between the player and a pressure plate, with the vault gate directly behind it. The player must push the crate one tile onto the plate to open the gate, then walk through to the exit \u2014 teaching push, plate, and gate in one breath."
+    },
+    {
+      "id": 2,
+      "chapter": 1,
+      "title": "Twin Latches",
+      "concept": "Two pressure plates flank a narrow gate corridor, and only one crate is available, so the player must park the crate on one plate and stand on the other themselves. The exit lies past the gate, forcing the player to solve the plate pair before stepping off."
+    },
+    {
+      "id": 3,
+      "chapter": 1,
+      "title": "Key Before the Door",
+      "concept": "The only Data Key is tucked into a dead-end alcove that costs extra moves to reach, and the vault exit will not open until it is collected. A crate-and-plate gate blocks the shortcut back, so the player must plan the key detour before committing to the push."
+    },
+    {
+      "id": 4,
+      "chapter": 1,
+      "title": "Forklift",
+      "concept": "A crate must be pushed twice along one axis, then twice along a perpendicular axis, to land on a plate around a corner pillar. The player has to walk around the crate between pushes, making this the first level where push order and player positioning genuinely matter."
+    },
+    {
+      "id": 5,
+      "chapter": 1,
+      "title": "Vault of Three Seals",
+      "concept": "Two plates and one Data Key must all be satisfied before the gate opens, but only one crate exists and the second plate sits across a one-tile gap the crate cannot cross. The player must route the crate to the reachable plate, stand on the far plate, and still detour for the key without un-solving the crate."
+    },
+    {
+      "id": 6,
+      "chapter": 2,
+      "title": "Refraction 101",
+      "concept": "A wall-mounted emitter fires a beam down a corridor that ends in a dark laser receiver, with a single rotatable mirror sitting in the beam's path. Stepping into the mirror rotates it 90 degrees, redirecting the beam into the receiver and opening the vault gate \u2014 the level's whole puzzle is choosing the right rotation turn."
+    },
+    {
+      "id": 7,
+      "chapter": 2,
+      "title": "Shielded Corridor",
+      "concept": "The only walkable corridor to the exit is swept by an emitter beam, so the player must shove a crate into the beam line to create a safe shadow. With the corridor shielded, a mirror further along must still be rotated to strike the receiver that opens the gate."
+    },
+    {
+      "id": 8,
+      "chapter": 2,
+      "title": "Portal Relay",
+      "concept": "A pressure plate sits in a sealed chamber reachable only through a paired portal, and the crate must be pushed through the portal to land on it. The player then follows through the twin portal, opens the gate, and reaches the exit on the far side of the vault."
+    },
+    {
+      "id": 9,
+      "chapter": 2,
+      "title": "Split Beam",
+      "concept": "One emitter beam must ultimately strike a receiver to open the gate, but its natural path crosses the player's only route and would zap them. The player must place a crate to absorb the lethal segment and rotate a mirror to bounce the surviving beam into the receiver."
+    },
+    {
+      "id": 10,
+      "chapter": 2,
+      "title": "Prism Gauntlet",
+      "concept": "Two emitters, two receivers, and two mirrors form a crossed-beam lattice, with a pressure plate and a portal pair layered on top. The player must rotate both mirrors into the correct orientations, park the crate on the plate, and use the portal to bypass a wall \u2014 all without stepping into a live beam."
+    },
+    {
+      "id": 11,
+      "chapter": 3,
+      "title": "Sentry Sweep",
+      "concept": "A single drone ping-pongs along a narrow corridor that the player must cross twice, and its frontal one-tile zap zone punishes standing still. The player learns to read the patrol indicator and slip through on the drone's turn, using a crate to block the drone's path when timing alone is not enough."
+    },
+    {
+      "id": 12,
+      "chapter": 3,
+      "title": "Blind Spot",
+      "concept": "A looping drone patrols the plate room, and the crate the player needs for the pressure plate is also the only object that can break the drone's line of sight. The player must push the crate as a mobile shield, park it on the plate, and cross the gate while the drone is facing away."
+    },
+    {
+      "id": 13,
+      "chapter": 3,
+      "title": "Laser & Lurker",
+      "concept": "A live emitter beam sweeps the mirror chamber while a drone circles the same tiles, so every mirror rotation must be timed against the patrol. The player must rotate the mirror to strike the receiver and open the gate, then dash through the beam's new safe angle before the drone returns."
+    },
+    {
+      "id": 14,
+      "chapter": 3,
+      "title": "Portal Pursuit",
+      "concept": "A drone guards the only portal entrance, and the crate must be pushed through the twin portal to depress a plate in the sealed exit chamber. The player has to bait the drone into blocking itself on the crate, then follow the crate through the portal and reach the exit before the patrol resets."
+    },
+    {
+      "id": 15,
+      "chapter": 3,
+      "title": "The Prism Vault",
+      "concept": "The final vault stacks two drones, a crossed laser lattice with two mirrors, a portal pair, two Data Keys, and a pressure plate into one 13x11 chamber. The player must sequence crate pushes to shield beams and block patrols, rotate both mirrors into the receivers, collect both keys, and thread the portal shortcut to the exit in a single unbroken plan."
+    }
+  ]
+}

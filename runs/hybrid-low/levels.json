@@ -1,0 +1,709 @@
+{
+  "game": "PRISM VAULT",
+  "version": 1,
+  "levels": [
+    {
+      "id": 1,
+      "chapter": 1,
+      "title": "First Contact",
+      "hint": "Push the crate onto the plate to open the gate, then loop back through it.",
+      "grid": [
+        "#########",
+        "#S.G.E..#",
+        "#.#.#.#.#",
+        "#.BP#...#",
+        "#.#.#.#.#",
+        "#########"
+      ],
+      "emitters": [],
+      "drones": [],
+      "par": 10,
+      "solution": [
+        "D",
+        "D",
+        "R",
+        "L",
+        "U",
+        "U",
+        "R",
+        "R",
+        "R",
+        "R"
+      ]
+    },
+    {
+      "id": 2,
+      "chapter": 1,
+      "title": "Double Lock",
+      "hint": "Push each crate down onto its plate to weight both simultaneously, opening the gate to the vault.",
+      "grid": [
+        "###########",
+        "#S........#",
+        "#.B.B.....#",
+        "#.P.P.....#",
+        "#....G....#",
+        "#...#E#...#",
+        "###########"
+      ],
+      "emitters": [],
+      "drones": [],
+      "par": 10,
+      "solution": [
+        "R",
+        "D",
+        "U",
+        "R",
+        "R",
+        "D",
+        "R",
+        "D",
+        "D",
+        "D"
+      ]
+    },
+    {
+      "id": 3,
+      "chapter": 1,
+      "title": "Corridor Pivot",
+      "hint": "Push the crate down onto the plate first; the gate stays open only while the crate holds it.",
+      "grid": [
+        "#########",
+        "#S..#..K#",
+        "#...G...#",
+        "#.B.#...#",
+        "#.P.#..E#",
+        "#########"
+      ],
+      "emitters": [],
+      "drones": [],
+      "par": 13,
+      "solution": [
+        "D",
+        "R",
+        "D",
+        "U",
+        "R",
+        "R",
+        "R",
+        "U",
+        "R",
+        "R",
+        "D",
+        "D",
+        "D"
+      ]
+    },
+    {
+      "id": 4,
+      "chapter": 1,
+      "title": "Keystone Switch",
+      "hint": "Both plates must stay weighted by crates; open the gate, fetch the key from the lower side corridor, and return through the gate to the exit.",
+      "grid": [
+        "#########",
+        "#S......#",
+        "#.#####.#",
+        "#.B.P####",
+        "#.B.P#K##",
+        "#...G...#",
+        "####E####"
+      ],
+      "emitters": [],
+      "drones": [],
+      "par": 18,
+      "solution": [
+        "D",
+        "D",
+        "R",
+        "R",
+        "L",
+        "L",
+        "D",
+        "R",
+        "R",
+        "D",
+        "R",
+        "R",
+        "R",
+        "U",
+        "D",
+        "L",
+        "L",
+        "D"
+      ]
+    },
+    {
+      "id": 5,
+      "chapter": 1,
+      "title": "Vault Labyrinth",
+      "hint": "Place both crates on the plates—left first to clear the route—then slip through the twin gates.",
+      "grid": [
+        "##########",
+        "#S.......#",
+        "#.B....B.#",
+        "#...#....#",
+        "#...#..P.#",
+        "#.P.#..###",
+        "#....GG.E#",
+        "##########"
+      ],
+      "emitters": [],
+      "drones": [],
+      "par": 20,
+      "solution": [
+        "R",
+        "D",
+        "D",
+        "D",
+        "U",
+        "U",
+        "U",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "D",
+        "D",
+        "L",
+        "D",
+        "D",
+        "D",
+        "R",
+        "R"
+      ]
+    },
+    {
+      "id": 6,
+      "chapter": 2,
+      "title": "Prism Redirect",
+      "hint": "Bump the mirror to flip it, then let the redirected beam open the gate.",
+      "grid": [
+        "#########",
+        "#.....#E#",
+        "#..../.G#",
+        "#..##...#",
+        "#.......#",
+        "#S.#KR..#",
+        "#########"
+      ],
+      "emitters": [
+        {
+          "x": 0,
+          "y": 2,
+          "dir": "E"
+        }
+      ],
+      "drones": [],
+      "par": 13,
+      "solution": [
+        "U",
+        "R",
+        "R",
+        "R",
+        "D",
+        "U",
+        "R",
+        "U",
+        "R",
+        "U",
+        "L",
+        "R",
+        "U"
+      ]
+    },
+    {
+      "id": 7,
+      "chapter": 2,
+      "title": "Shield Bearer",
+      "hint": "Rotate the mirror to light the receiver, and pin the plate with the crate before the gate opens.",
+      "grid": [
+        "#########",
+        "#.......#",
+        "#.......#",
+        "#.../.R##",
+        "#SPB..GE#",
+        "#......##",
+        "#########"
+      ],
+      "emitters": [
+        {
+          "x": 4,
+          "y": 0,
+          "dir": "S"
+        }
+      ],
+      "drones": [],
+      "par": 11,
+      "solution": [
+        "D",
+        "R",
+        "R",
+        "R",
+        "U",
+        "U",
+        "L",
+        "R",
+        "R",
+        "R",
+        "R"
+      ]
+    },
+    {
+      "id": 8,
+      "chapter": 2,
+      "title": "Phase Jump",
+      "hint": "Use the paired portal to reach the sealed mirror, align the beam into R, then return to open G.",
+      "grid": [
+        "##########",
+        "#.....#/.#",
+        "#.....#..#",
+        "#.1...#R1#",
+        "#.....####",
+        "#S...GE###",
+        "##########"
+      ],
+      "emitters": [
+        {
+          "x": 6,
+          "y": 1,
+          "dir": "E"
+        }
+      ],
+      "drones": [],
+      "par": 14,
+      "solution": [
+        "U",
+        "U",
+        "R",
+        "U",
+        "U",
+        "L",
+        "D",
+        "D",
+        "D",
+        "D",
+        "R",
+        "R",
+        "R",
+        "R"
+      ]
+    },
+    {
+      "id": 9,
+      "chapter": 2,
+      "title": "Twin Refraction",
+      "hint": "Flip the lower mirror before the upper one, or the beam will turn your own reflection lethal.",
+      "grid": [
+        "#########",
+        "#.......#",
+        "#.../...#",
+        "#.......#",
+        "#.K#/.RG#",
+        "#.S.#.#E#",
+        "#########"
+      ],
+      "emitters": [
+        {
+          "x": 0,
+          "y": 2,
+          "dir": "E"
+        }
+      ],
+      "drones": [],
+      "par": 13,
+      "solution": [
+        "U",
+        "U",
+        "R",
+        "R",
+        "D",
+        "R",
+        "U",
+        "L",
+        "D",
+        "R",
+        "R",
+        "D",
+        "D"
+      ]
+    },
+    {
+      "id": 10,
+      "chapter": 2,
+      "title": "Optic Vault",
+      "hint": "Push the crate onto the plate, portal across, then flip the mirror from its safe side to light the receiver.",
+      "grid": [
+        "###########",
+        "#S...#....#",
+        "#....#../.#",
+        "#.B..#....#",
+        "#....#....#",
+        "#.P.1#1.R.#",
+        "#....#.G..#",
+        "#....##E###",
+        "###########"
+      ],
+      "emitters": [
+        {
+          "x": 5,
+          "y": 2,
+          "dir": "E"
+        }
+      ],
+      "drones": [],
+      "par": 21,
+      "solution": [
+        "D",
+        "R",
+        "D",
+        "D",
+        "R",
+        "D",
+        "R",
+        "U",
+        "U",
+        "R",
+        "R",
+        "R",
+        "U",
+        "L",
+        "D",
+        "D",
+        "D",
+        "D",
+        "L",
+        "L",
+        "D"
+      ]
+    },
+    {
+      "id": 11,
+      "chapter": 3,
+      "title": "Sentry Rhythm",
+      "hint": "Hold one beat in the corridor so the sentry's sweep clears the gap, then cross behind it.",
+      "grid": [
+        "#########",
+        "#S..#...#",
+        "#.B.#...#",
+        "#...#..E#",
+        "#.P.G...#",
+        "#...#...#",
+        "#########"
+      ],
+      "emitters": [],
+      "drones": [
+        {
+          "path": [
+            [
+              6,
+              3
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              6,
+              5
+            ]
+          ],
+          "mode": "pingpong"
+        }
+      ],
+      "par": 10,
+      "solution": [
+        "R",
+        "D",
+        "D",
+        "R",
+        "D",
+        "R",
+        "R",
+        "U",
+        "R",
+        "R"
+      ]
+    },
+    {
+      "id": 12,
+      "chapter": 3,
+      "title": "Roadblock",
+      "hint": "Push the crate onto the plate to jam the patrol and open the gate, then grab the key before exiting.",
+      "grid": [
+        "#########",
+        "#......K#",
+        "#...B...#",
+        "#.......#",
+        "#...P...#",
+        "#......G#",
+        "#S....#E#",
+        "#########"
+      ],
+      "emitters": [],
+      "drones": [
+        {
+          "path": [
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ]
+          ],
+          "mode": "pingpong"
+        }
+      ],
+      "par": 20,
+      "solution": [
+        "U",
+        "U",
+        "U",
+        "U",
+        "U",
+        "R",
+        "R",
+        "R",
+        "D",
+        "D",
+        "U",
+        "U",
+        "R",
+        "R",
+        "R",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D"
+      ]
+    },
+    {
+      "id": 13,
+      "chapter": 3,
+      "title": "Crossfire Patrol",
+      "hint": "Push the crate onto the plate, then time the patrol to flip the mirror from the east and open the gate.",
+      "grid": [
+        "###########",
+        "#.......###",
+        "#..../..###",
+        "#.......GE#",
+        "#....R..###",
+        "#..PB...###",
+        "#S......###",
+        "###########"
+      ],
+      "emitters": [
+        {
+          "x": 0,
+          "y": 2,
+          "dir": "E"
+        }
+      ],
+      "drones": [
+        {
+          "path": [
+            [
+              6,
+              1
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              7,
+              2
+            ],
+            [
+              6,
+              2
+            ]
+          ],
+          "mode": "loop"
+        }
+      ],
+      "par": 17,
+      "solution": [
+        "R",
+        "R",
+        "R",
+        "R",
+        "U",
+        "L",
+        "U",
+        "U",
+        "R",
+        "R",
+        "W",
+        "U",
+        "L",
+        "D",
+        "R",
+        "R",
+        "R"
+      ]
+    },
+    {
+      "id": 14,
+      "chapter": 3,
+      "title": "Quantum Ambush",
+      "hint": "Push the crate onto the plate, grab the key, then time the sentry's loop after the portal to slip through the opened gate.",
+      "grid": [
+        "###########",
+        "#S..1#..GE#",
+        "#.B..#...##",
+        "#...P#....#",
+        "#K...#1...#",
+        "#....#....#",
+        "###########"
+      ],
+      "emitters": [],
+      "drones": [
+        {
+          "path": [
+            [
+              6,
+              2
+            ],
+            [
+              7,
+              2
+            ],
+            [
+              8,
+              2
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              7,
+              3
+            ],
+            [
+              6,
+              3
+            ]
+          ],
+          "mode": "loop"
+        }
+      ],
+      "par": 17,
+      "solution": [
+        "R",
+        "D",
+        "L",
+        "D",
+        "D",
+        "U",
+        "R",
+        "R",
+        "U",
+        "U",
+        "R",
+        "U",
+        "U",
+        "U",
+        "R",
+        "R",
+        "R"
+      ]
+    },
+    {
+      "id": 15,
+      "chapter": 3,
+      "title": "The Prism Core",
+      "hint": "Trap the patrol with the crate on the plate, then rotate the mirror to route the beam into the receiver and unlock the core gate.",
+      "grid": [
+        "###########",
+        "#S.....G.K#",
+        "#......#..#",
+        "#.BP.R.#..#",
+        "#......#..#",
+        "#....\\.#..#",
+        "#......#.E#",
+        "###########"
+      ],
+      "emitters": [
+        {
+          "x": 0,
+          "y": 5,
+          "dir": "E"
+        }
+      ],
+      "drones": [
+        {
+          "path": [
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          "mode": "loop"
+        }
+      ],
+      "par": 24,
+      "solution": [
+        "D",
+        "D",
+        "R",
+        "U",
+        "R",
+        "R",
+        "D",
+        "D",
+        "R",
+        "R",
+        "D",
+        "L",
+        "U",
+        "U",
+        "U",
+        "U",
+        "R",
+        "R",
+        "R",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D"
+      ]
+    }
+  ]
+}

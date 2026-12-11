@@ -1,0 +1,109 @@
+{
+  "game": "PRISM VAULT",
+  "chapters": [
+    {
+      "id": 1,
+      "name": "Spatial Vaults"
+    },
+    {
+      "id": 2,
+      "name": "Optics & Portals"
+    },
+    {
+      "id": 3,
+      "name": "Patrol Synthesis"
+    }
+  ],
+  "levels": [
+    {
+      "id": 1,
+      "chapter": 1,
+      "title": "First Contact",
+      "concept": "A single crate must be pushed onto a lone pressure plate to open the gate blocking the vault exit. Teaches the push-plate-gate loop with a straight corridor and no distractions."
+    },
+    {
+      "id": 2,
+      "chapter": 1,
+      "title": "Twin Plates",
+      "concept": "Two pressure plates must both be depressed, so the player must shove one crate onto a plate and then stand on the second plate themselves to open the gate. Introduces the idea that the player can be a plate weight."
+    },
+    {
+      "id": 3,
+      "chapter": 1,
+      "title": "Key Before Gate",
+      "concept": "A data key sits behind a crate-blocked alcove while the exit gate needs a plate depressed; the player must route the crate to collect the key and then park it on the plate. Combines key collection with crate logistics in a compact room."
+    },
+    {
+      "id": 4,
+      "chapter": 1,
+      "title": "Split Vault",
+      "concept": "Two crates and two plates are separated by a wall with a single gap, forcing the player to push each crate through the gap in sequence without trapping either. The exit gate only opens when both plates are weighted simultaneously."
+    },
+    {
+      "id": 5,
+      "chapter": 1,
+      "title": "The Long Haul",
+      "concept": "A long serpentine corridor requires pushing a crate around two corners to reach a distant plate while dodging a second crate that can block the path. The exit is behind a gate that needs the plate plus a key tucked in a dead-end."
+    },
+    {
+      "id": 6,
+      "chapter": 2,
+      "title": "First Light",
+      "concept": "A laser emitter fires across the room and must be redirected with a single rotatable mirror into a receiver to open the gate. Introduces mirror rotation as the core new verb with a clean straight-line beam."
+    },
+    {
+      "id": 7,
+      "chapter": 2,
+      "title": "Portal Hop",
+      "concept": "A pair of portals lets the player bypass a wall to reach a mirror that redirects the laser into the receiver, while a crate must be pushed through the portal to weight a plate. Combines portal traversal with optics in one flow."
+    },
+    {
+      "id": 8,
+      "chapter": 2,
+      "title": "Shield and Switch",
+      "concept": "The laser beam crosses the only corridor to the exit, so the player must rotate a mirror to deflect it away while also pushing a crate onto a plate to open the gate. Teaches laser shielding as a survival requirement."
+    },
+    {
+      "id": 9,
+      "chapter": 2,
+      "title": "Mirror Maze",
+      "concept": "Two mirrors must be rotated in the correct order to bounce the beam through a zigzag into a receiver, and a portal is the only way to reach the second mirror. The gate needs both the receiver lit and a plate pressed by a crate."
+    },
+    {
+      "id": 10,
+      "chapter": 2,
+      "title": "Prism Vault",
+      "concept": "A three-mirror beam path must be assembled while a crate is portaled across the room to a plate, and the player must time crossing the beam's original path before deflecting it. The exit gate requires all receivers lit and all plates pressed."
+    },
+    {
+      "id": 11,
+      "chapter": 3,
+      "title": "First Patrol",
+      "concept": "A single drone loops a corridor that the player must cross, so the player must push a crate into the drone's path to block it and then use the pause to reach the exit gate. Introduces drone timing with a simple blocker solution."
+    },
+    {
+      "id": 12,
+      "chapter": 3,
+      "title": "Laser Watch",
+      "concept": "A drone patrols past a laser emitter, and the player must rotate a mirror to light a receiver only after the drone passes, using the beam as a moving hazard. A crate must also be pushed onto a plate to open the gate."
+    },
+    {
+      "id": 13,
+      "chapter": 3,
+      "title": "Portal Pursuit",
+      "concept": "Two drones patrol opposite sides of a portal pair, and the player must use the portals to dodge their frontal vision while pushing a crate through to a plate. The exit gate needs the plate plus a mirror aimed at a receiver."
+    },
+    {
+      "id": 14,
+      "chapter": 3,
+      "title": "Crossfire",
+      "concept": "Two emitters and two drones create crossing hazards, requiring the player to rotate mirrors to shield a corridor while timing crate pushes to block a drone's loop. Both receivers and both plates must be satisfied to open the exit."
+    },
+    {
+      "id": 15,
+      "chapter": 3,
+      "title": "Vault Synthesis",
+      "concept": "The final vault combines a three-mirror beam network, a portal-linked crate delivery to two plates, and two pingpong drones whose paths must be blocked in sequence. The player must orchestrate every mechanic in one long, precise route to the exit."
+    }
+  ]
+}

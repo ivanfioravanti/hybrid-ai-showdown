@@ -408,24 +408,19 @@ def build_preset(local_run: str, hybrid_run: str, label: str, local_cap_label: s
 def cmd_report(_args: argparse.Namespace) -> int:
     cfg = load_config()
     presets: dict[str, Any] = {}
-    has_high = (ROOT_DIR / "runs" / "local-only-high" / "metrics" / "tokens.jsonl").exists() and (
-        ROOT_DIR / "runs" / "hybrid-high" / "metrics" / "tokens.jsonl"
-    ).exists()
-    if has_high:
-        presets["high"] = build_preset(
-            "local-only-high",
-            "hybrid-high",
-            "reasoning_effort: high (Both Playable · 93 vs 100)",
-            "64K",
-        )
-    presets["max"] = build_preset(
-        "local-only",
-        "hybrid",
-        "default / max (64K · 87 vs 100)",
-        "64K",
-    )
+    preset_defs = [
+        ("high", "local-only-high", "hybrid-high", "reasoning_effort: high (Both Playable · 93 vs 100)", "64K"),
+        ("low", "local-only-low", "hybrid-low", "reasoning_effort: low (Hybrid Sweet Spot · 92 vs 100)", "64K"),
+        ("max", "local-only", "hybrid", "default / max (64K · 87 vs 100)", "64K"),
+        ("none", "local-only-none", "hybrid-none", "reasoning_effort: none (No Thinking · 42 vs 41)", "32K"),
+    ]
+    for pkey, lo_run, hy_run, plabel, cap_lbl in preset_defs:
+        lo_exists = (ROOT_DIR / "runs" / lo_run / "metrics" / "tokens.jsonl").exists()
+        hy_exists = (ROOT_DIR / "runs" / hy_run / "metrics" / "tokens.jsonl").exists()
+        if lo_exists or hy_exists or pkey == "max":
+            presets[pkey] = build_preset(lo_run, hy_run, plabel, cap_lbl)
 
-    default_key = "high" if has_high else "max"
+    default_key = "high" if "high" in presets else ("low" if "low" in presets else "max")
     primary = presets[default_key]
 
     report = {

@@ -1,0 +1,524 @@
+{
+  "totalLevels": 15,
+  "expectedLevels": 15,
+  "solvableCount": 7,
+  "passedCount": 2,
+  "avgScore": 41.5,
+  "avgPar": 23.9,
+  "chapterAvgPar": {
+    "1": 21.5,
+    "2": 26,
+    "3": 23
+  },
+  "smoothRamp": false,
+  "campaignScore": 38,
+  "levels": [
+    {
+      "id": 1,
+      "chapter": 1,
+      "title": "First Contact",
+      "passed": false,
+      "solvable": false,
+      "score": 10,
+      "visitedStates": 52,
+      "failures": [
+        "Exhausted all 52 reachable states \u2014 no path to exit"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 2,
+      "chapter": 1,
+      "title": "Double Lock",
+      "passed": false,
+      "solvable": false,
+      "score": 0,
+      "failures": [
+        "Portal '1' must appear 0 or 2 times (got 1)"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 3,
+      "chapter": 1,
+      "title": "Corridor Pivot",
+      "passed": false,
+      "solvable": false,
+      "score": 10,
+      "visitedStates": 251,
+      "failures": [
+        "Exhausted all 251 reachable states \u2014 no path to exit"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 4,
+      "chapter": 1,
+      "title": "Keystone Switch",
+      "passed": false,
+      "solvable": true,
+      "score": 77,
+      "minMoves": 30,
+      "targetPar": [
+        11,
+        20
+      ],
+      "directDist": 16,
+      "botWinRate": 0,
+      "visitedStates": 21069,
+      "stats": {
+        "cratePushes": 0,
+        "mirrorRotations": 0,
+        "portalUses": 0,
+        "waitTurns": 0,
+        "gatesOpened": false,
+        "receiversLit": false,
+        "laserShieldedSteps": 0,
+        "droneBlocks": 0,
+        "droneMinDist": null
+      },
+      "solution": [
+        "D",
+        "D",
+        "D",
+        "R",
+        "R",
+        "D",
+        "D",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "U",
+        "U",
+        "U",
+        "U",
+        "L",
+        "L",
+        "L",
+        "D",
+        "D",
+        "R",
+        "R",
+        "R",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D"
+      ],
+      "failures": [
+        "Chapter 1 mechanic check failed: optimal solution must push a crate (0) and open a gate (false) using plates (2) & gates (1)"
+      ],
+      "warnings": [
+        "Longer than target par: 30 > 20"
+      ]
+    },
+    {
+      "id": 5,
+      "chapter": 1,
+      "title": "Vault Labyrinth",
+      "passed": false,
+      "solvable": true,
+      "score": 65,
+      "minMoves": 13,
+      "targetPar": [
+        13,
+        24
+      ],
+      "directDist": 13,
+      "botWinRate": 0.84,
+      "visitedStates": 975,
+      "stats": {
+        "cratePushes": 0,
+        "mirrorRotations": 0,
+        "portalUses": 0,
+        "waitTurns": 0,
+        "gatesOpened": false,
+        "receiversLit": false,
+        "laserShieldedSteps": 0,
+        "droneBlocks": 0,
+        "droneMinDist": null
+      },
+      "solution": [
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R"
+      ],
+      "failures": [
+        "Direct-walk cheese: optimal par 13 is too close to Manhattan distance 13 (need >= 15)",
+        "Anti-cheese failed: greedy/random bots won 84% of runs (limit 25%)",
+        "Chapter 1 mechanic check failed: optimal solution must push a crate (0) and open a gate (false) using plates (2) & gates (2)"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 6,
+      "chapter": 2,
+      "title": "Prism Redirect",
+      "passed": false,
+      "solvable": true,
+      "score": 77,
+      "minMoves": 22,
+      "targetPar": [
+        7,
+        14
+      ],
+      "directDist": 14,
+      "botWinRate": 0,
+      "visitedStates": 40,
+      "stats": {
+        "cratePushes": 0,
+        "mirrorRotations": 0,
+        "portalUses": 0,
+        "waitTurns": 0,
+        "gatesOpened": false,
+        "receiversLit": false,
+        "laserShieldedSteps": 0,
+        "droneBlocks": 0,
+        "droneMinDist": null
+      },
+      "solution": [
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "R",
+        "R",
+        "U",
+        "U",
+        "U",
+        "U",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "D",
+        "D",
+        "D",
+        "D"
+      ],
+      "failures": [
+        "Chapter 2 mechanic check failed: need laser optics used (emitters=1, receiversLit=false, shieldedSteps=0) AND mirror rotation (0) or portal traversal (0)"
+      ],
+      "warnings": [
+        "Longer than target par: 22 > 14"
+      ]
+    },
+    {
+      "id": 7,
+      "chapter": 2,
+      "title": "Shield Bearer",
+      "passed": false,
+      "solvable": false,
+      "score": 10,
+      "visitedStates": 267,
+      "failures": [
+        "Exhausted all 267 reachable states \u2014 no path to exit"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 8,
+      "chapter": 2,
+      "title": "Phase Jump",
+      "passed": false,
+      "solvable": true,
+      "score": 75,
+      "minMoves": 17,
+      "targetPar": [
+        11,
+        21
+      ],
+      "directDist": 15,
+      "botWinRate": 0.44,
+      "visitedStates": 28,
+      "stats": {
+        "cratePushes": 0,
+        "mirrorRotations": 0,
+        "portalUses": 2,
+        "waitTurns": 0,
+        "gatesOpened": false,
+        "receiversLit": false,
+        "laserShieldedSteps": 0,
+        "droneBlocks": 0,
+        "droneMinDist": null
+      },
+      "solution": [
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "R",
+        "R",
+        "R",
+        "R",
+        "D",
+        "U",
+        "R",
+        "R",
+        "R"
+      ],
+      "failures": [
+        "Anti-cheese failed: greedy/random bots won 44% of runs (limit 25%)",
+        "Chapter 2 mechanic check failed: need laser optics used (emitters=1, receiversLit=false, shieldedSteps=0) AND mirror rotation (0) or portal traversal (2)"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 9,
+      "chapter": 2,
+      "title": "Twin Refraction",
+      "passed": false,
+      "solvable": true,
+      "score": 77,
+      "minMoves": 39,
+      "targetPar": [
+        13,
+        25
+      ],
+      "directDist": 17,
+      "botWinRate": 0,
+      "visitedStates": 53,
+      "stats": {
+        "cratePushes": 0,
+        "mirrorRotations": 0,
+        "portalUses": 0,
+        "waitTurns": 0,
+        "gatesOpened": false,
+        "receiversLit": false,
+        "laserShieldedSteps": 0,
+        "droneBlocks": 0,
+        "droneMinDist": null
+      },
+      "solution": [
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "L",
+        "L",
+        "U",
+        "U",
+        "U",
+        "L",
+        "L",
+        "L",
+        "L",
+        "L",
+        "L",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "D",
+        "D",
+        "D",
+        "R",
+        "R",
+        "D",
+        "D"
+      ],
+      "failures": [
+        "Chapter 2 mechanic check failed: need laser optics used (emitters=1, receiversLit=false, shieldedSteps=0) AND mirror rotation (0) or portal traversal (0)"
+      ],
+      "warnings": [
+        "Longer than target par: 39 > 25"
+      ]
+    },
+    {
+      "id": 10,
+      "chapter": 2,
+      "title": "Optic Vault",
+      "passed": false,
+      "solvable": false,
+      "score": 10,
+      "visitedStates": 1,
+      "failures": [
+        "Player starts inside a laser beam"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 11,
+      "chapter": 3,
+      "title": "Sentry Rhythm",
+      "passed": false,
+      "solvable": false,
+      "score": 10,
+      "visitedStates": 1,
+      "failures": [
+        "Player starts inside drone collision/vision"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 12,
+      "chapter": 3,
+      "title": "Roadblock",
+      "passed": true,
+      "solvable": true,
+      "score": 92,
+      "minMoves": 26,
+      "targetPar": [
+        11,
+        21
+      ],
+      "directDist": 15,
+      "botWinRate": 0,
+      "visitedStates": 29155,
+      "stats": {
+        "cratePushes": 3,
+        "mirrorRotations": 0,
+        "portalUses": 0,
+        "waitTurns": 1,
+        "gatesOpened": true,
+        "receiversLit": false,
+        "laserShieldedSteps": 0,
+        "droneBlocks": 0,
+        "droneMinDist": 1
+      },
+      "solution": [
+        "D",
+        "R",
+        "U",
+        "R",
+        "D",
+        "D",
+        "R",
+        "D",
+        "D",
+        "D",
+        "R",
+        "R",
+        "R",
+        "U",
+        "U",
+        "U",
+        "U",
+        "R",
+        "R",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "W",
+        "D"
+      ],
+      "failures": [],
+      "warnings": [
+        "Longer than target par: 26 > 21"
+      ]
+    },
+    {
+      "id": 13,
+      "chapter": 3,
+      "title": "Crossfire Patrol",
+      "passed": true,
+      "solvable": true,
+      "score": 100,
+      "minMoves": 20,
+      "targetPar": [
+        13,
+        25
+      ],
+      "directDist": 8,
+      "botWinRate": 0,
+      "visitedStates": 18365,
+      "stats": {
+        "cratePushes": 3,
+        "mirrorRotations": 0,
+        "portalUses": 0,
+        "waitTurns": 0,
+        "gatesOpened": false,
+        "receiversLit": false,
+        "laserShieldedSteps": 9,
+        "droneBlocks": 0,
+        "droneMinDist": 2
+      },
+      "solution": [
+        "R",
+        "D",
+        "R",
+        "R",
+        "R",
+        "R",
+        "L",
+        "L",
+        "L",
+        "L",
+        "D",
+        "D",
+        "R",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "L",
+        "L"
+      ],
+      "failures": [],
+      "warnings": []
+    },
+    {
+      "id": 14,
+      "chapter": 3,
+      "title": "Quantum Ambush",
+      "passed": false,
+      "solvable": false,
+      "score": 0,
+      "failures": [
+        "Drone 0 path[2] sits on solid tile '#' at (7,4)"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 15,
+      "chapter": 3,
+      "title": "The Prism Core",
+      "passed": false,
+      "solvable": false,
+      "score": 10,
+      "visitedStates": 144,
+      "failures": [
+        "Exhausted all 144 reachable states \u2014 no path to exit"
+      ],
+      "warnings": []
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T08:44:03.957442+00:00",
+  "generated_at": "2026-12-11T10:08:37.118485+00:00",
   "game": "PRISM VAULT",
   "default_preset": "high",
   "local_config": {
@@ -3155,6 +3155,1614 @@
         }
       }
     },
+    "low": {
+      "label": "reasoning_effort: low (Hybrid Sweet Spot \u00b7 92 vs 100)",
+      "local_cap_label": "64K",
+      "comparison": {
+        "quality_delta": 8,
+        "local_only_tokens": 593862,
+        "local_only_active_tokens": 572614,
+        "hybrid_total_tokens": 2095968,
+        "hybrid_active_tokens": 302486,
+        "hybrid_frontier_tokens": 50787,
+        "hybrid_local_tokens": 251699,
+        "hybrid_frontier_share_pct": 16.79,
+        "hybrid_leverage_ratio": 4.96
+      },
+      "runs": {
+        "local-only": {
+          "run": "local-only-low",
+          "has_game_html": false,
+          "has_levels_json": true,
+          "meta": {
+            "run": "local-only-low",
+            "mode": "local-orchestrator-3phase",
+            "started_at": "2026-12-11T08:46:15.055078+00:00",
+            "finished_at": "2026-12-11T09:38:58.643822+00:00",
+            "elapsed_seconds": 3163.6,
+            "phase_seconds": {
+              "brief": 22.4,
+              "engine": 1039.0,
+              "forge": 1972.8,
+              "escalation": 129.3
+            },
+            "model": "deepseek-v4.1-flash",
+            "thinking_level": "low",
+            "max_tokens": 65536,
+            "timeout_seconds": 2100,
+            "has_html": false
+          },
+          "tokens": {
+            "total": 593862,
+            "active_total": 572614,
+            "local": {
+              "calls": 27,
+              "prompt_tokens": 42659,
+              "uncached_prompt_tokens": 21411,
+              "completion_tokens": 551203,
+              "reasoning_tokens": 532664,
+              "cached_tokens": 21248,
+              "active_tokens": 572614,
+              "total_tokens": 593862,
+              "latency_ms": 8842258,
+              "avg_tok_per_sec": 62.0,
+              "cost_usd": 0.0,
+              "models": [
+                "deepseek-v4.1-flash"
+              ],
+              "providers": [
+                "local-dgx-openai-v1"
+              ],
+              "by_role": {
+                "local-orchestrator-brief": {
+                  "calls": 1,
+                  "prompt_tokens": 2251,
+                  "completion_tokens": 2275,
+                  "reasoning_tokens": 781,
+                  "total_tokens": 4526
+                },
+                "local-orchestrator-engine": {
+                  "calls": 2,
+                  "prompt_tokens": 16292,
+                  "completion_tokens": 131072,
+                  "reasoning_tokens": 118429,
+                  "total_tokens": 147364
+                },
+                "level-forge": {
+                  "calls": 23,
+                  "prompt_tokens": 23454,
+                  "completion_tokens": 404685,
+                  "reasoning_tokens": 400727,
+                  "total_tokens": 428139
+                },
+                "local-orchestrator-escalation": {
+                  "calls": 1,
+                  "prompt_tokens": 662,
+                  "completion_tokens": 13171,
+                  "reasoning_tokens": 12727,
+                  "total_tokens": 13833
+                }
+              }
+            },
+            "frontier": {
+              "calls": 0,
+              "prompt_tokens": 0,
+              "uncached_prompt_tokens": 0,
+              "completion_tokens": 0,
+              "reasoning_tokens": 0,
+              "cached_tokens": 0,
+              "active_tokens": 0,
+              "total_tokens": 0,
+              "latency_ms": 0,
+              "avg_tok_per_sec": 0.0,
+              "cost_usd": 0,
+              "models": [],
+              "providers": [],
+              "by_role": {}
+            },
+            "local_share_pct": 100.0,
+            "frontier_share_pct": 0.0,
+            "active_local_share_pct": 100.0,
+            "active_frontier_share_pct": 0.0,
+            "frontier_leverage_ratio": null,
+            "output_leverage_ratio": null,
+            "total_cost_usd": 0.0
+          },
+          "verify": {
+            "totalLevels": 15,
+            "expectedLevels": 15,
+            "solvableCount": 15,
+            "passedCount": 15,
+            "avgScore": 100,
+            "avgPar": 14.9,
+            "chapterAvgPar": {
+              "1": 13.2,
+              "2": 16,
+              "3": 15.6
+            },
+            "smoothRamp": false,
+            "campaignScore": 92,
+            "levels": [
+              {
+                "id": 1,
+                "chapter": 1,
+                "title": "First Contact",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 8,
+                "targetPar": [
+                  5,
+                  10
+                ],
+                "directDist": 6,
+                "botWinRate": 0,
+                "visitedStates": 37,
+                "stats": {
+                  "cratePushes": 1,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "U",
+                  "R",
+                  "R",
+                  "D",
+                  "R",
+                  "R",
+                  "R",
+                  "R"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 2,
+                "chapter": 1,
+                "title": "Twin Latches",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 9,
+                "targetPar": [
+                  7,
+                  13
+                ],
+                "directDist": 5,
+                "botWinRate": 0,
+                "visitedStates": 74,
+                "stats": {
+                  "cratePushes": 1,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "R",
+                  "R",
+                  "R",
+                  "U",
+                  "L",
+                  "L",
+                  "U",
+                  "R",
+                  "U"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 3,
+                "chapter": 1,
+                "title": "Key Before the Door",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 14,
+                "targetPar": [
+                  9,
+                  16
+                ],
+                "directDist": 10,
+                "botWinRate": 0,
+                "visitedStates": 210,
+                "stats": {
+                  "cratePushes": 1,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "R",
+                  "D",
+                  "D",
+                  "L",
+                  "R",
+                  "R",
+                  "D",
+                  "R",
+                  "U",
+                  "R",
+                  "R",
+                  "R",
+                  "D",
+                  "D"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 4,
+                "chapter": 1,
+                "title": "Forklift",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 13,
+                "targetPar": [
+                  11,
+                  20
+                ],
+                "directDist": 7,
+                "botWinRate": 0,
+                "visitedStates": 576,
+                "stats": {
+                  "cratePushes": 4,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "U",
+                  "U",
+                  "R",
+                  "R",
+                  "R",
+                  "U",
+                  "R",
+                  "D",
+                  "D",
+                  "R",
+                  "D",
+                  "D",
+                  "R"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 5,
+                "chapter": 1,
+                "title": "Vault of Three Seals",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 22,
+                "targetPar": [
+                  13,
+                  24
+                ],
+                "directDist": 12,
+                "botWinRate": 0,
+                "visitedStates": 114,
+                "stats": {
+                  "cratePushes": 2,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "U",
+                  "U",
+                  "R",
+                  "R",
+                  "D",
+                  "D",
+                  "L",
+                  "L",
+                  "R",
+                  "R",
+                  "U",
+                  "R",
+                  "R",
+                  "D",
+                  "R",
+                  "R"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 6,
+                "chapter": 2,
+                "title": "Refraction 101",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 13,
+                "targetPar": [
+                  7,
+                  14
+                ],
+                "directDist": 10,
+                "botWinRate": 0,
+                "visitedStates": 90,
+                "stats": {
+                  "cratePushes": 0,
+                  "mirrorRotations": 1,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": true,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "U",
+                  "R",
+                  "R",
+                  "R",
+                  "U",
+                  "L",
+                  "D",
+                  "R",
+                  "R",
+                  "U",
+                  "U",
+                  "R",
+                  "U"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 7,
+                "chapter": 2,
+                "title": "Shielded Corridor",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 12,
+                "targetPar": [
+                  9,
+                  17
+                ],
+                "directDist": 9,
+                "botWinRate": 0,
+                "visitedStates": 97,
+                "stats": {
+                  "cratePushes": 1,
+                  "mirrorRotations": 1,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": true,
+                  "laserShieldedSteps": 10,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "U",
+                  "R",
+                  "D",
+                  "R",
+                  "D",
+                  "R",
+                  "R",
+                  "U",
+                  "R",
+                  "R",
+                  "R",
+                  "R"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 8,
+                "chapter": 2,
+                "title": "Portal Relay",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 19,
+                "targetPar": [
+                  11,
+                  21
+                ],
+                "directDist": 17,
+                "botWinRate": 0,
+                "visitedStates": 757,
+                "stats": {
+                  "cratePushes": 1,
+                  "mirrorRotations": 1,
+                  "portalUses": 1,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": true,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "R",
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "U",
+                  "U",
+                  "R",
+                  "R",
+                  "R",
+                  "D",
+                  "D",
+                  "D",
+                  "L",
+                  "L",
+                  "D",
+                  "R",
+                  "R",
+                  "R"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 9,
+                "chapter": 2,
+                "title": "Split Beam",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 13,
+                "targetPar": [
+                  13,
+                  25
+                ],
+                "directDist": 10,
+                "botWinRate": 0,
+                "visitedStates": 151,
+                "stats": {
+                  "cratePushes": 1,
+                  "mirrorRotations": 1,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": true,
+                  "laserShieldedSteps": 7,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "R",
+                  "R",
+                  "R",
+                  "D",
+                  "R",
+                  "R",
+                  "U",
+                  "U",
+                  "U",
+                  "L",
+                  "U",
+                  "U",
+                  "R"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 10,
+                "chapter": 2,
+                "title": "Prism Gauntlet",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 23,
+                "targetPar": [
+                  15,
+                  28
+                ],
+                "directDist": 11,
+                "botWinRate": 0,
+                "visitedStates": 808,
+                "stats": {
+                  "cratePushes": 1,
+                  "mirrorRotations": 2,
+                  "portalUses": 1,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": true,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "U",
+                  "R",
+                  "R",
+                  "R",
+                  "U",
+                  "U",
+                  "L",
+                  "L",
+                  "D",
+                  "U",
+                  "R",
+                  "R",
+                  "U",
+                  "L",
+                  "D",
+                  "D",
+                  "R",
+                  "U",
+                  "D",
+                  "U",
+                  "U",
+                  "U",
+                  "U"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 11,
+                "chapter": 3,
+                "title": "Sentry Sweep",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 10,
+                "targetPar": [
+                  9,
+                  17
+                ],
+                "directDist": 4,
+                "botWinRate": 0.02,
+                "visitedStates": 235,
+                "stats": {
+                  "cratePushes": 1,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 3,
+                  "droneMinDist": 1
+                },
+                "solution": [
+                  "U",
+                  "U",
+                  "D",
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "U",
+                  "R",
+                  "R"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 12,
+                "chapter": 3,
+                "title": "Blind Spot",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 14,
+                "targetPar": [
+                  11,
+                  21
+                ],
+                "directDist": 12,
+                "botWinRate": 0,
+                "visitedStates": 1399,
+                "stats": {
+                  "cratePushes": 2,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 8,
+                  "droneMinDist": 1
+                },
+                "solution": [
+                  "D",
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "U",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 13,
+                "chapter": 3,
+                "title": "Laser & Lurker",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 16,
+                "targetPar": [
+                  13,
+                  25
+                ],
+                "directDist": 6,
+                "botWinRate": 0.02,
+                "visitedStates": 236,
+                "stats": {
+                  "cratePushes": 0,
+                  "mirrorRotations": 1,
+                  "portalUses": 0,
+                  "waitTurns": 1,
+                  "gatesOpened": true,
+                  "receiversLit": true,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": 1
+                },
+                "solution": [
+                  "U",
+                  "U",
+                  "U",
+                  "U",
+                  "D",
+                  "L",
+                  "W",
+                  "L",
+                  "L",
+                  "L",
+                  "U",
+                  "U",
+                  "U",
+                  "R",
+                  "R",
+                  "R"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 14,
+                "chapter": 3,
+                "title": "Portal Pursuit",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 17,
+                "targetPar": [
+                  16,
+                  30
+                ],
+                "directDist": 12,
+                "botWinRate": 0,
+                "visitedStates": 7173,
+                "stats": {
+                  "cratePushes": 4,
+                  "mirrorRotations": 0,
+                  "portalUses": 2,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": 1
+                },
+                "solution": [
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "D",
+                  "D",
+                  "D",
+                  "L",
+                  "L",
+                  "D",
+                  "D",
+                  "R",
+                  "D",
+                  "D",
+                  "R"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 15,
+                "chapter": 3,
+                "title": "The Prism Vault",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 21,
+                "targetPar": [
+                  18,
+                  36
+                ],
+                "directDist": 18,
+                "botWinRate": 0,
+                "visitedStates": 78263,
+                "stats": {
+                  "cratePushes": 0,
+                  "mirrorRotations": 0,
+                  "portalUses": 1,
+                  "waitTurns": 0,
+                  "gatesOpened": false,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": 2
+                },
+                "solution": [
+                  "U",
+                  "U",
+                  "U",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "U",
+                  "R",
+                  "R",
+                  "D",
+                  "D",
+                  "D",
+                  "L",
+                  "U",
+                  "U",
+                  "R"
+                ],
+                "failures": [],
+                "warnings": []
+              }
+            ]
+          }
+        },
+        "hybrid": {
+          "run": "hybrid-low",
+          "has_game_html": true,
+          "has_levels_json": true,
+          "meta": {},
+          "tokens": {
+            "total": 2095968,
+            "active_total": 302486,
+            "local": {
+              "calls": 18,
+              "prompt_tokens": 16030,
+              "uncached_prompt_tokens": 6046,
+              "completion_tokens": 245653,
+              "reasoning_tokens": 243206,
+              "cached_tokens": 9984,
+              "active_tokens": 251699,
+              "total_tokens": 261683,
+              "latency_ms": 4442645,
+              "avg_tok_per_sec": 56.0,
+              "cost_usd": 0.0,
+              "models": [
+                "deepseek-v4.1-flash"
+              ],
+              "providers": [
+                "local-dgx-openai-v1"
+              ],
+              "by_role": {
+                "level-forge": {
+                  "calls": 18,
+                  "prompt_tokens": 16030,
+                  "completion_tokens": 245653,
+                  "reasoning_tokens": 243206,
+                  "total_tokens": 261683
+                }
+              }
+            },
+            "frontier": {
+              "calls": 6,
+              "prompt_tokens": 1813513,
+              "uncached_prompt_tokens": 30015,
+              "completion_tokens": 20772,
+              "reasoning_tokens": 0,
+              "cached_tokens": 1783498,
+              "active_tokens": 50787,
+              "total_tokens": 1834285,
+              "latency_ms": 0,
+              "avg_tok_per_sec": 0.0,
+              "cost_usd": 1.5013,
+              "models": [
+                "gemini-4-neon"
+              ],
+              "providers": [
+                "antigravity"
+              ],
+              "by_role": {
+                "frontier-orchestrator": {
+                  "calls": 6,
+                  "prompt_tokens": 1813513,
+                  "completion_tokens": 20772,
+                  "reasoning_tokens": 0,
+                  "total_tokens": 1834285
+                }
+              }
+            },
+            "local_share_pct": 12.49,
+            "frontier_share_pct": 87.51,
+            "active_local_share_pct": 83.21,
+            "active_frontier_share_pct": 16.79,
+            "frontier_leverage_ratio": 4.96,
+            "output_leverage_ratio": 11.83,
+            "total_cost_usd": 1.5013
+          },
+          "verify": {
+            "totalLevels": 15,
+            "expectedLevels": 15,
+            "solvableCount": 15,
+            "passedCount": 15,
+            "avgScore": 100,
+            "avgPar": 15.4,
+            "chapterAvgPar": {
+              "1": 14.2,
+              "2": 14.4,
+              "3": 17.6
+            },
+            "smoothRamp": true,
+            "campaignScore": 100,
+            "levels": [
+              {
+                "id": 1,
+                "chapter": 1,
+                "title": "First Contact",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 10,
+                "targetPar": [
+                  5,
+                  10
+                ],
+                "directDist": 4,
+                "botWinRate": 0,
+                "visitedStates": 15,
+                "stats": {
+                  "cratePushes": 1,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "D",
+                  "D",
+                  "R",
+                  "L",
+                  "U",
+                  "U",
+                  "R",
+                  "R",
+                  "R",
+                  "R"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 2,
+                "chapter": 1,
+                "title": "Double Lock",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 10,
+                "targetPar": [
+                  7,
+                  13
+                ],
+                "directDist": 8,
+                "botWinRate": 0,
+                "visitedStates": 1349,
+                "stats": {
+                  "cratePushes": 2,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "R",
+                  "D",
+                  "U",
+                  "R",
+                  "R",
+                  "D",
+                  "R",
+                  "D",
+                  "D",
+                  "D"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 3,
+                "chapter": 1,
+                "title": "Corridor Pivot",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 13,
+                "targetPar": [
+                  9,
+                  16
+                ],
+                "directDist": 9,
+                "botWinRate": 0,
+                "visitedStates": 150,
+                "stats": {
+                  "cratePushes": 1,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "D",
+                  "R",
+                  "D",
+                  "U",
+                  "R",
+                  "R",
+                  "R",
+                  "U",
+                  "R",
+                  "R",
+                  "D",
+                  "D",
+                  "D"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 4,
+                "chapter": 1,
+                "title": "Keystone Switch",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 18,
+                "targetPar": [
+                  11,
+                  20
+                ],
+                "directDist": 8,
+                "botWinRate": 0,
+                "visitedStates": 776,
+                "stats": {
+                  "cratePushes": 4,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "L",
+                  "L",
+                  "D",
+                  "R",
+                  "R",
+                  "D",
+                  "R",
+                  "R",
+                  "R",
+                  "U",
+                  "D",
+                  "L",
+                  "L",
+                  "D"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 5,
+                "chapter": 1,
+                "title": "Vault Labyrinth",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 20,
+                "targetPar": [
+                  13,
+                  24
+                ],
+                "directDist": 12,
+                "botWinRate": 0,
+                "visitedStates": 12047,
+                "stats": {
+                  "cratePushes": 5,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "R",
+                  "D",
+                  "D",
+                  "D",
+                  "U",
+                  "U",
+                  "U",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "D",
+                  "D",
+                  "L",
+                  "D",
+                  "D",
+                  "D",
+                  "R",
+                  "R"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 6,
+                "chapter": 2,
+                "title": "Prism Redirect",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 13,
+                "targetPar": [
+                  7,
+                  14
+                ],
+                "directDist": 10,
+                "botWinRate": 0.16,
+                "visitedStates": 48,
+                "stats": {
+                  "cratePushes": 0,
+                  "mirrorRotations": 1,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": true,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "U",
+                  "R",
+                  "R",
+                  "R",
+                  "D",
+                  "U",
+                  "R",
+                  "U",
+                  "R",
+                  "U",
+                  "L",
+                  "R",
+                  "U"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 7,
+                "chapter": 2,
+                "title": "Shield Bearer",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 11,
+                "targetPar": [
+                  9,
+                  17
+                ],
+                "directDist": 6,
+                "botWinRate": 0,
+                "visitedStates": 242,
+                "stats": {
+                  "cratePushes": 1,
+                  "mirrorRotations": 1,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": true,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "D",
+                  "R",
+                  "R",
+                  "R",
+                  "U",
+                  "U",
+                  "L",
+                  "R",
+                  "R",
+                  "R",
+                  "R"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 8,
+                "chapter": 2,
+                "title": "Phase Jump",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 14,
+                "targetPar": [
+                  11,
+                  21
+                ],
+                "directDist": 5,
+                "botWinRate": 0,
+                "visitedStates": 56,
+                "stats": {
+                  "cratePushes": 0,
+                  "mirrorRotations": 1,
+                  "portalUses": 2,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": true,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "U",
+                  "U",
+                  "R",
+                  "U",
+                  "U",
+                  "L",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "R",
+                  "R"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 9,
+                "chapter": 2,
+                "title": "Twin Refraction",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 13,
+                "targetPar": [
+                  13,
+                  25
+                ],
+                "directDist": 5,
+                "botWinRate": 0,
+                "visitedStates": 126,
+                "stats": {
+                  "cratePushes": 0,
+                  "mirrorRotations": 2,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": true,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "U",
+                  "U",
+                  "R",
+                  "R",
+                  "D",
+                  "R",
+                  "U",
+                  "L",
+                  "D",
+                  "R",
+                  "R",
+                  "D",
+                  "D"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 10,
+                "chapter": 2,
+                "title": "Optic Vault",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 21,
+                "targetPar": [
+                  15,
+                  28
+                ],
+                "directDist": 12,
+                "botWinRate": 0,
+                "visitedStates": 1407,
+                "stats": {
+                  "cratePushes": 2,
+                  "mirrorRotations": 1,
+                  "portalUses": 1,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": true,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "D",
+                  "R",
+                  "D",
+                  "D",
+                  "R",
+                  "D",
+                  "R",
+                  "U",
+                  "U",
+                  "R",
+                  "R",
+                  "R",
+                  "U",
+                  "L",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "L",
+                  "L",
+                  "D"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 11,
+                "chapter": 3,
+                "title": "Sentry Rhythm",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 10,
+                "targetPar": [
+                  9,
+                  17
+                ],
+                "directDist": 8,
+                "botWinRate": 0,
+                "visitedStates": 733,
+                "stats": {
+                  "cratePushes": 2,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": 1
+                },
+                "solution": [
+                  "R",
+                  "D",
+                  "D",
+                  "R",
+                  "D",
+                  "R",
+                  "R",
+                  "U",
+                  "R",
+                  "R"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 12,
+                "chapter": 3,
+                "title": "Roadblock",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 20,
+                "targetPar": [
+                  11,
+                  21
+                ],
+                "directDist": 6,
+                "botWinRate": 0,
+                "visitedStates": 8975,
+                "stats": {
+                  "cratePushes": 2,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 6,
+                  "droneMinDist": 2
+                },
+                "solution": [
+                  "U",
+                  "U",
+                  "U",
+                  "U",
+                  "U",
+                  "R",
+                  "R",
+                  "R",
+                  "D",
+                  "D",
+                  "U",
+                  "U",
+                  "R",
+                  "R",
+                  "R",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 13,
+                "chapter": 3,
+                "title": "Crossfire Patrol",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 17,
+                "targetPar": [
+                  13,
+                  25
+                ],
+                "directDist": 11,
+                "botWinRate": 0,
+                "visitedStates": 3536,
+                "stats": {
+                  "cratePushes": 1,
+                  "mirrorRotations": 1,
+                  "portalUses": 0,
+                  "waitTurns": 1,
+                  "gatesOpened": true,
+                  "receiversLit": true,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": 1
+                },
+                "solution": [
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "U",
+                  "L",
+                  "U",
+                  "U",
+                  "R",
+                  "R",
+                  "W",
+                  "U",
+                  "L",
+                  "D",
+                  "R",
+                  "R",
+                  "R"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 14,
+                "chapter": 3,
+                "title": "Quantum Ambush",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 17,
+                "targetPar": [
+                  16,
+                  30
+                ],
+                "directDist": 8,
+                "botWinRate": 0,
+                "visitedStates": 7009,
+                "stats": {
+                  "cratePushes": 3,
+                  "mirrorRotations": 0,
+                  "portalUses": 1,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": 1
+                },
+                "solution": [
+                  "R",
+                  "D",
+                  "L",
+                  "D",
+                  "D",
+                  "U",
+                  "R",
+                  "R",
+                  "U",
+                  "U",
+                  "R",
+                  "U",
+                  "U",
+                  "U",
+                  "R",
+                  "R",
+                  "R"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 15,
+                "chapter": 3,
+                "title": "The Prism Core",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 24,
+                "targetPar": [
+                  18,
+                  36
+                ],
+                "directDist": 13,
+                "botWinRate": 0,
+                "visitedStates": 3673,
+                "stats": {
+                  "cratePushes": 1,
+                  "mirrorRotations": 1,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": true,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 22,
+                  "droneMinDist": 1
+                },
+                "solution": [
+                  "D",
+                  "D",
+                  "R",
+                  "U",
+                  "R",
+                  "R",
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "D",
+                  "L",
+                  "U",
+                  "U",
+                  "U",
+                  "U",
+                  "R",
+                  "R",
+                  "R",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D"
+                ],
+                "failures": [],
+                "warnings": []
+              }
+            ]
+          }
+        }
+      }
+    },
     "max": {
       "label": "default / max (64K \u00b7 87 vs 100)",
       "local_cap_label": "64K",
@@ -4744,6 +6352,1203 @@
                   "D"
                 ],
                 "failures": [],
+                "warnings": []
+              }
+            ]
+          }
+        }
+      }
+    },
+    "none": {
+      "label": "reasoning_effort: none (No Thinking \u00b7 42 vs 41)",
+      "local_cap_label": "32K",
+      "comparison": {
+        "quality_delta": -4,
+        "local_only_tokens": 118891,
+        "local_only_active_tokens": 83563,
+        "hybrid_total_tokens": 268237,
+        "hybrid_active_tokens": 58990,
+        "hybrid_frontier_tokens": 37742,
+        "hybrid_local_tokens": 21248,
+        "hybrid_frontier_share_pct": 63.98,
+        "hybrid_leverage_ratio": 0.56
+      },
+      "runs": {
+        "local-only": {
+          "run": "local-only-none",
+          "has_game_html": true,
+          "has_levels_json": true,
+          "meta": {
+            "run": "local-only-none",
+            "mode": "local-orchestrator-3phase",
+            "started_at": "2026-12-11T10:01:42.893197+00:00",
+            "finished_at": "2026-12-11T10:06:52.485858+00:00",
+            "elapsed_seconds": 309.6,
+            "phase_seconds": {
+              "brief": 12.4,
+              "engine": 92.5,
+              "forge": 40.1,
+              "escalation": 164.6
+            },
+            "model": "deepseek-v4.1-flash",
+            "thinking_level": "none",
+            "max_tokens": 32768,
+            "timeout_seconds": 600,
+            "has_html": true
+          },
+          "tokens": {
+            "total": 118891,
+            "active_total": 83563,
+            "local": {
+              "calls": 73,
+              "prompt_tokens": 74154,
+              "uncached_prompt_tokens": 38826,
+              "completion_tokens": 44737,
+              "reasoning_tokens": 0,
+              "cached_tokens": 35328,
+              "active_tokens": 83563,
+              "total_tokens": 118891,
+              "latency_ms": 445040,
+              "avg_tok_per_sec": 94.1,
+              "cost_usd": 0.0,
+              "models": [
+                "deepseek-v4.1-flash"
+              ],
+              "providers": [
+                "local-dgx-openai-v1"
+              ],
+              "by_role": {
+                "local-orchestrator-brief": {
+                  "calls": 1,
+                  "prompt_tokens": 2226,
+                  "completion_tokens": 1270,
+                  "reasoning_tokens": 0,
+                  "total_tokens": 3496
+                },
+                "local-orchestrator-engine": {
+                  "calls": 1,
+                  "prompt_tokens": 8106,
+                  "completion_tokens": 13569,
+                  "reasoning_tokens": 0,
+                  "total_tokens": 21675
+                },
+                "level-forge": {
+                  "calls": 43,
+                  "prompt_tokens": 47127,
+                  "completion_tokens": 9475,
+                  "reasoning_tokens": 0,
+                  "total_tokens": 56602
+                },
+                "local-orchestrator-escalation": {
+                  "calls": 28,
+                  "prompt_tokens": 16695,
+                  "completion_tokens": 20423,
+                  "reasoning_tokens": 0,
+                  "total_tokens": 37118
+                }
+              }
+            },
+            "frontier": {
+              "calls": 0,
+              "prompt_tokens": 0,
+              "uncached_prompt_tokens": 0,
+              "completion_tokens": 0,
+              "reasoning_tokens": 0,
+              "cached_tokens": 0,
+              "active_tokens": 0,
+              "total_tokens": 0,
+              "latency_ms": 0,
+              "avg_tok_per_sec": 0.0,
+              "cost_usd": 0,
+              "models": [],
+              "providers": [],
+              "by_role": {}
+            },
+            "local_share_pct": 100.0,
+            "frontier_share_pct": 0.0,
+            "active_local_share_pct": 100.0,
+            "active_frontier_share_pct": 0.0,
+            "frontier_leverage_ratio": null,
+            "output_leverage_ratio": null,
+            "total_cost_usd": 0.0
+          },
+          "verify": {
+            "totalLevels": 15,
+            "expectedLevels": 15,
+            "solvableCount": 8,
+            "passedCount": 1,
+            "avgScore": 42.1,
+            "avgPar": 13,
+            "chapterAvgPar": {
+              "1": 12,
+              "2": 13,
+              "3": 18
+            },
+            "smoothRamp": true,
+            "campaignScore": 42,
+            "levels": [
+              {
+                "id": 1,
+                "chapter": 1,
+                "title": "First Contact",
+                "passed": false,
+                "solvable": true,
+                "score": 65,
+                "minMoves": 9,
+                "targetPar": [
+                  5,
+                  10
+                ],
+                "directDist": 9,
+                "botWinRate": 0.88,
+                "visitedStates": 413,
+                "stats": {
+                  "cratePushes": 0,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": false,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R"
+                ],
+                "failures": [
+                  "Direct-walk cheese: optimal par 9 is too close to Manhattan distance 9 (need >= 11)",
+                  "Anti-cheese failed: greedy/random bots won 88% of runs (limit 45%)",
+                  "Chapter 1 mechanic check failed: optimal solution must push a crate (0) and open a gate (false) using plates (1) & gates (1)"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 2,
+                "chapter": 1,
+                "title": "Twin Plates",
+                "passed": false,
+                "solvable": true,
+                "score": 65,
+                "minMoves": 8,
+                "targetPar": [
+                  7,
+                  13
+                ],
+                "directDist": 8,
+                "botWinRate": 0.98,
+                "visitedStates": 85,
+                "stats": {
+                  "cratePushes": 0,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": false,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "D",
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R"
+                ],
+                "failures": [
+                  "Direct-walk cheese: optimal par 8 is too close to Manhattan distance 8 (need >= 10)",
+                  "Anti-cheese failed: greedy/random bots won 98% of runs (limit 25%)",
+                  "Chapter 1 mechanic check failed: optimal solution must push a crate (0) and open a gate (false) using plates (2) & gates (1)"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 3,
+                "chapter": 1,
+                "title": "Key Before Gate",
+                "passed": false,
+                "solvable": true,
+                "score": 85,
+                "minMoves": 14,
+                "targetPar": [
+                  9,
+                  16
+                ],
+                "directDist": 8,
+                "botWinRate": 0.04,
+                "visitedStates": 59,
+                "stats": {
+                  "cratePushes": 0,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": false,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "R",
+                  "R",
+                  "R",
+                  "L",
+                  "L",
+                  "L",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "R",
+                  "R"
+                ],
+                "failures": [
+                  "Chapter 1 mechanic check failed: optimal solution must push a crate (0) and open a gate (false) using plates (1) & gates (0)"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 4,
+                "chapter": 1,
+                "title": "Split Vault",
+                "passed": false,
+                "solvable": true,
+                "score": 65,
+                "minMoves": 12,
+                "targetPar": [
+                  11,
+                  20
+                ],
+                "directDist": 12,
+                "botWinRate": 0.9,
+                "visitedStates": 222,
+                "stats": {
+                  "cratePushes": 2,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": false,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "R",
+                  "D",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R"
+                ],
+                "failures": [
+                  "Direct-walk cheese: optimal par 12 is too close to Manhattan distance 12 (need >= 14)",
+                  "Anti-cheese failed: greedy/random bots won 90% of runs (limit 25%)",
+                  "Chapter 1 mechanic check failed: optimal solution must push a crate (2) and open a gate (false) using plates (2) & gates (1)"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 5,
+                "chapter": 1,
+                "title": "The Long Haul",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 17,
+                "targetPar": [
+                  13,
+                  24
+                ],
+                "directDist": 13,
+                "botWinRate": 0.02,
+                "visitedStates": 7904,
+                "stats": {
+                  "cratePushes": 4,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": true,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "D",
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "U",
+                  "U",
+                  "R",
+                  "D",
+                  "R",
+                  "R",
+                  "D",
+                  "D",
+                  "D",
+                  "R"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 6,
+                "chapter": 2,
+                "title": "First Light",
+                "passed": false,
+                "solvable": true,
+                "score": 67,
+                "minMoves": 16,
+                "targetPar": [
+                  7,
+                  14
+                ],
+                "directDist": 16,
+                "botWinRate": 0.24,
+                "visitedStates": 18,
+                "stats": {
+                  "cratePushes": 0,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": false,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D"
+                ],
+                "failures": [
+                  "Direct-walk cheese: optimal par 16 is too close to Manhattan distance 16 (need >= 18)",
+                  "Chapter 2 mechanic check failed: need laser optics used (emitters=1, receiversLit=false, shieldedSteps=0) AND mirror rotation (0) or portal traversal (0)"
+                ],
+                "warnings": [
+                  "Longer than target par: 16 > 14"
+                ]
+              },
+              {
+                "id": 7,
+                "chapter": 2,
+                "title": "Portal Hop",
+                "passed": false,
+                "solvable": true,
+                "score": 80,
+                "minMoves": 10,
+                "targetPar": [
+                  9,
+                  17
+                ],
+                "directDist": 17,
+                "botWinRate": 0.86,
+                "visitedStates": 104,
+                "stats": {
+                  "cratePushes": 0,
+                  "mirrorRotations": 0,
+                  "portalUses": 1,
+                  "waitTurns": 0,
+                  "gatesOpened": false,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 10,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "R",
+                  "R",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D"
+                ],
+                "failures": [
+                  "Direct-walk cheese: optimal par 10 is too close to Manhattan distance 17 (need >= 19)",
+                  "Anti-cheese failed: greedy/random bots won 86% of runs (limit 25%)"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 8,
+                "chapter": 2,
+                "title": "Shield and Switch",
+                "passed": false,
+                "solvable": false,
+                "score": 10,
+                "visitedStates": 1,
+                "failures": [
+                  "Player starts inside a laser beam"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 9,
+                "chapter": 2,
+                "title": "Mirror Maze",
+                "passed": false,
+                "solvable": false,
+                "score": 0,
+                "failures": [
+                  "Grid height must be 5..11 (got 13)"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 10,
+                "chapter": 2,
+                "title": "Prism Vault",
+                "passed": false,
+                "solvable": false,
+                "score": 10,
+                "visitedStates": 13,
+                "failures": [
+                  "Exhausted all 13 reachable states \u2014 no path to exit"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 11,
+                "chapter": 3,
+                "title": "First Patrol",
+                "passed": false,
+                "solvable": false,
+                "score": 0,
+                "failures": [
+                  "Drone 0 path[7] sits on solid tile '#' at (8,7)"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 12,
+                "chapter": 3,
+                "title": "Laser Watch",
+                "passed": false,
+                "solvable": false,
+                "score": 0,
+                "failures": [
+                  "Drone 0 path[4] sits on solid tile '#' at (6,5)"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 13,
+                "chapter": 3,
+                "title": "Portal Pursuit",
+                "passed": false,
+                "solvable": true,
+                "score": 85,
+                "minMoves": 18,
+                "targetPar": [
+                  13,
+                  25
+                ],
+                "directDist": 10,
+                "botWinRate": 0,
+                "visitedStates": 453,
+                "stats": {
+                  "cratePushes": 0,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": false,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": 2
+                },
+                "solution": [
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "U",
+                  "U",
+                  "U",
+                  "U",
+                  "R",
+                  "R",
+                  "R",
+                  "R"
+                ],
+                "failures": [
+                  "Chapter 3 mechanic check failed: need active drone interaction (drones=2, minDist=2, blocks=0) AND at least one Ch1/Ch2 mechanic used"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 14,
+                "chapter": 3,
+                "title": "Crossfire",
+                "passed": false,
+                "solvable": false,
+                "score": 0,
+                "failures": [
+                  "Invalid tile '|' at (6,3)",
+                  "Drone 0 path[1] sits on solid tile '#' at (8,2)",
+                  "Drone 1 path[0] sits on solid tile '#' at (3,8)"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 15,
+                "chapter": 3,
+                "title": "Vault Synthesis",
+                "passed": false,
+                "solvable": false,
+                "score": 0,
+                "failures": [
+                  "Portal '1' must appear 0 or 2 times (got 1)",
+                  "Portal '2' must appear 0 or 2 times (got 1)",
+                  "Drone 0 path[1] sits on solid tile '#' at (4,5)",
+                  "Drone 1 path[0] sits on solid tile '#' at (2,7)"
+                ],
+                "warnings": []
+              }
+            ]
+          }
+        },
+        "hybrid": {
+          "run": "hybrid-none",
+          "has_game_html": true,
+          "has_levels_json": true,
+          "meta": {},
+          "tokens": {
+            "total": 268237,
+            "active_total": 58990,
+            "local": {
+              "calls": 41,
+              "prompt_tokens": 41857,
+              "uncached_prompt_tokens": 13953,
+              "completion_tokens": 7295,
+              "reasoning_tokens": 0,
+              "cached_tokens": 27904,
+              "active_tokens": 21248,
+              "total_tokens": 49152,
+              "latency_ms": 147825,
+              "avg_tok_per_sec": 55.3,
+              "cost_usd": 0.0,
+              "models": [
+                "deepseek-v4.1-flash"
+              ],
+              "providers": [
+                "local-dgx-openai-v1"
+              ],
+              "by_role": {
+                "level-forge": {
+                  "calls": 41,
+                  "prompt_tokens": 41857,
+                  "completion_tokens": 7295,
+                  "reasoning_tokens": 0,
+                  "total_tokens": 49152
+                }
+              }
+            },
+            "frontier": {
+              "calls": 2,
+              "prompt_tokens": 201179,
+              "uncached_prompt_tokens": 19836,
+              "completion_tokens": 17906,
+              "reasoning_tokens": 0,
+              "cached_tokens": 181343,
+              "active_tokens": 37742,
+              "total_tokens": 219085,
+              "latency_ms": 0,
+              "avg_tok_per_sec": 0.0,
+              "cost_usd": 0.4315,
+              "models": [
+                "gemini-4-neon"
+              ],
+              "providers": [
+                "antigravity"
+              ],
+              "by_role": {
+                "frontier-orchestrator": {
+                  "calls": 2,
+                  "prompt_tokens": 201179,
+                  "completion_tokens": 17906,
+                  "reasoning_tokens": 0,
+                  "total_tokens": 219085
+                }
+              }
+            },
+            "local_share_pct": 18.32,
+            "frontier_share_pct": 81.68,
+            "active_local_share_pct": 36.02,
+            "active_frontier_share_pct": 63.98,
+            "frontier_leverage_ratio": 0.56,
+            "output_leverage_ratio": 0.41,
+            "total_cost_usd": 0.4315
+          },
+          "verify": {
+            "totalLevels": 15,
+            "expectedLevels": 15,
+            "solvableCount": 7,
+            "passedCount": 2,
+            "avgScore": 41.5,
+            "avgPar": 23.9,
+            "chapterAvgPar": {
+              "1": 21.5,
+              "2": 26,
+              "3": 23
+            },
+            "smoothRamp": false,
+            "campaignScore": 38,
+            "levels": [
+              {
+                "id": 1,
+                "chapter": 1,
+                "title": "First Contact",
+                "passed": false,
+                "solvable": false,
+                "score": 10,
+                "visitedStates": 52,
+                "failures": [
+                  "Exhausted all 52 reachable states \u2014 no path to exit"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 2,
+                "chapter": 1,
+                "title": "Double Lock",
+                "passed": false,
+                "solvable": false,
+                "score": 0,
+                "failures": [
+                  "Portal '1' must appear 0 or 2 times (got 1)"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 3,
+                "chapter": 1,
+                "title": "Corridor Pivot",
+                "passed": false,
+                "solvable": false,
+                "score": 10,
+                "visitedStates": 251,
+                "failures": [
+                  "Exhausted all 251 reachable states \u2014 no path to exit"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 4,
+                "chapter": 1,
+                "title": "Keystone Switch",
+                "passed": false,
+                "solvable": true,
+                "score": 77,
+                "minMoves": 30,
+                "targetPar": [
+                  11,
+                  20
+                ],
+                "directDist": 16,
+                "botWinRate": 0,
+                "visitedStates": 21069,
+                "stats": {
+                  "cratePushes": 0,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": false,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "D",
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "U",
+                  "U",
+                  "U",
+                  "U",
+                  "L",
+                  "L",
+                  "L",
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "R",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D"
+                ],
+                "failures": [
+                  "Chapter 1 mechanic check failed: optimal solution must push a crate (0) and open a gate (false) using plates (2) & gates (1)"
+                ],
+                "warnings": [
+                  "Longer than target par: 30 > 20"
+                ]
+              },
+              {
+                "id": 5,
+                "chapter": 1,
+                "title": "Vault Labyrinth",
+                "passed": false,
+                "solvable": true,
+                "score": 65,
+                "minMoves": 13,
+                "targetPar": [
+                  13,
+                  24
+                ],
+                "directDist": 13,
+                "botWinRate": 0.84,
+                "visitedStates": 975,
+                "stats": {
+                  "cratePushes": 0,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": false,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R"
+                ],
+                "failures": [
+                  "Direct-walk cheese: optimal par 13 is too close to Manhattan distance 13 (need >= 15)",
+                  "Anti-cheese failed: greedy/random bots won 84% of runs (limit 25%)",
+                  "Chapter 1 mechanic check failed: optimal solution must push a crate (0) and open a gate (false) using plates (2) & gates (2)"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 6,
+                "chapter": 2,
+                "title": "Prism Redirect",
+                "passed": false,
+                "solvable": true,
+                "score": 77,
+                "minMoves": 22,
+                "targetPar": [
+                  7,
+                  14
+                ],
+                "directDist": 14,
+                "botWinRate": 0,
+                "visitedStates": 40,
+                "stats": {
+                  "cratePushes": 0,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": false,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "U",
+                  "U",
+                  "U",
+                  "U",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "D",
+                  "D",
+                  "D",
+                  "D"
+                ],
+                "failures": [
+                  "Chapter 2 mechanic check failed: need laser optics used (emitters=1, receiversLit=false, shieldedSteps=0) AND mirror rotation (0) or portal traversal (0)"
+                ],
+                "warnings": [
+                  "Longer than target par: 22 > 14"
+                ]
+              },
+              {
+                "id": 7,
+                "chapter": 2,
+                "title": "Shield Bearer",
+                "passed": false,
+                "solvable": false,
+                "score": 10,
+                "visitedStates": 267,
+                "failures": [
+                  "Exhausted all 267 reachable states \u2014 no path to exit"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 8,
+                "chapter": 2,
+                "title": "Phase Jump",
+                "passed": false,
+                "solvable": true,
+                "score": 75,
+                "minMoves": 17,
+                "targetPar": [
+                  11,
+                  21
+                ],
+                "directDist": 15,
+                "botWinRate": 0.44,
+                "visitedStates": 28,
+                "stats": {
+                  "cratePushes": 0,
+                  "mirrorRotations": 0,
+                  "portalUses": 2,
+                  "waitTurns": 0,
+                  "gatesOpened": false,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "D",
+                  "U",
+                  "R",
+                  "R",
+                  "R"
+                ],
+                "failures": [
+                  "Anti-cheese failed: greedy/random bots won 44% of runs (limit 25%)",
+                  "Chapter 2 mechanic check failed: need laser optics used (emitters=1, receiversLit=false, shieldedSteps=0) AND mirror rotation (0) or portal traversal (2)"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 9,
+                "chapter": 2,
+                "title": "Twin Refraction",
+                "passed": false,
+                "solvable": true,
+                "score": 77,
+                "minMoves": 39,
+                "targetPar": [
+                  13,
+                  25
+                ],
+                "directDist": 17,
+                "botWinRate": 0,
+                "visitedStates": 53,
+                "stats": {
+                  "cratePushes": 0,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": false,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": null
+                },
+                "solution": [
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "L",
+                  "L",
+                  "U",
+                  "U",
+                  "U",
+                  "L",
+                  "L",
+                  "L",
+                  "L",
+                  "L",
+                  "L",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "D",
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "D",
+                  "D"
+                ],
+                "failures": [
+                  "Chapter 2 mechanic check failed: need laser optics used (emitters=1, receiversLit=false, shieldedSteps=0) AND mirror rotation (0) or portal traversal (0)"
+                ],
+                "warnings": [
+                  "Longer than target par: 39 > 25"
+                ]
+              },
+              {
+                "id": 10,
+                "chapter": 2,
+                "title": "Optic Vault",
+                "passed": false,
+                "solvable": false,
+                "score": 10,
+                "visitedStates": 1,
+                "failures": [
+                  "Player starts inside a laser beam"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 11,
+                "chapter": 3,
+                "title": "Sentry Rhythm",
+                "passed": false,
+                "solvable": false,
+                "score": 10,
+                "visitedStates": 1,
+                "failures": [
+                  "Player starts inside drone collision/vision"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 12,
+                "chapter": 3,
+                "title": "Roadblock",
+                "passed": true,
+                "solvable": true,
+                "score": 92,
+                "minMoves": 26,
+                "targetPar": [
+                  11,
+                  21
+                ],
+                "directDist": 15,
+                "botWinRate": 0,
+                "visitedStates": 29155,
+                "stats": {
+                  "cratePushes": 3,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 1,
+                  "gatesOpened": true,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 0,
+                  "droneBlocks": 0,
+                  "droneMinDist": 1
+                },
+                "solution": [
+                  "D",
+                  "R",
+                  "U",
+                  "R",
+                  "D",
+                  "D",
+                  "R",
+                  "D",
+                  "D",
+                  "D",
+                  "R",
+                  "R",
+                  "R",
+                  "U",
+                  "U",
+                  "U",
+                  "U",
+                  "R",
+                  "R",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "W",
+                  "D"
+                ],
+                "failures": [],
+                "warnings": [
+                  "Longer than target par: 26 > 21"
+                ]
+              },
+              {
+                "id": 13,
+                "chapter": 3,
+                "title": "Crossfire Patrol",
+                "passed": true,
+                "solvable": true,
+                "score": 100,
+                "minMoves": 20,
+                "targetPar": [
+                  13,
+                  25
+                ],
+                "directDist": 8,
+                "botWinRate": 0,
+                "visitedStates": 18365,
+                "stats": {
+                  "cratePushes": 3,
+                  "mirrorRotations": 0,
+                  "portalUses": 0,
+                  "waitTurns": 0,
+                  "gatesOpened": false,
+                  "receiversLit": false,
+                  "laserShieldedSteps": 9,
+                  "droneBlocks": 0,
+                  "droneMinDist": 2
+                },
+                "solution": [
+                  "R",
+                  "D",
+                  "R",
+                  "R",
+                  "R",
+                  "R",
+                  "L",
+                  "L",
+                  "L",
+                  "L",
+                  "D",
+                  "D",
+                  "R",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "D",
+                  "L",
+                  "L"
+                ],
+                "failures": [],
+                "warnings": []
+              },
+              {
+                "id": 14,
+                "chapter": 3,
+                "title": "Quantum Ambush",
+                "passed": false,
+                "solvable": false,
+                "score": 0,
+                "failures": [
+                  "Drone 0 path[2] sits on solid tile '#' at (7,4)"
+                ],
+                "warnings": []
+              },
+              {
+                "id": 15,
+                "chapter": 3,
+                "title": "The Prism Core",
+                "passed": false,
+                "solvable": false,
+                "score": 10,
+                "visitedStates": 144,
+                "failures": [
+                  "Exhausted all 144 reachable states \u2014 no path to exit"
+                ],
                 "warnings": []
               }
             ]

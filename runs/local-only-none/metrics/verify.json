@@ -1,0 +1,484 @@
+{
+  "totalLevels": 15,
+  "expectedLevels": 15,
+  "solvableCount": 8,
+  "passedCount": 1,
+  "avgScore": 42.1,
+  "avgPar": 13,
+  "chapterAvgPar": {
+    "1": 12,
+    "2": 13,
+    "3": 18
+  },
+  "smoothRamp": true,
+  "campaignScore": 42,
+  "levels": [
+    {
+      "id": 1,
+      "chapter": 1,
+      "title": "First Contact",
+      "passed": false,
+      "solvable": true,
+      "score": 65,
+      "minMoves": 9,
+      "targetPar": [
+        5,
+        10
+      ],
+      "directDist": 9,
+      "botWinRate": 0.88,
+      "visitedStates": 413,
+      "stats": {
+        "cratePushes": 0,
+        "mirrorRotations": 0,
+        "portalUses": 0,
+        "waitTurns": 0,
+        "gatesOpened": false,
+        "receiversLit": false,
+        "laserShieldedSteps": 0,
+        "droneBlocks": 0,
+        "droneMinDist": null
+      },
+      "solution": [
+        "D",
+        "D",
+        "D",
+        "D",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R"
+      ],
+      "failures": [
+        "Direct-walk cheese: optimal par 9 is too close to Manhattan distance 9 (need >= 11)",
+        "Anti-cheese failed: greedy/random bots won 88% of runs (limit 45%)",
+        "Chapter 1 mechanic check failed: optimal solution must push a crate (0) and open a gate (false) using plates (1) & gates (1)"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 2,
+      "chapter": 1,
+      "title": "Twin Plates",
+      "passed": false,
+      "solvable": true,
+      "score": 65,
+      "minMoves": 8,
+      "targetPar": [
+        7,
+        13
+      ],
+      "directDist": 8,
+      "botWinRate": 0.98,
+      "visitedStates": 85,
+      "stats": {
+        "cratePushes": 0,
+        "mirrorRotations": 0,
+        "portalUses": 0,
+        "waitTurns": 0,
+        "gatesOpened": false,
+        "receiversLit": false,
+        "laserShieldedSteps": 0,
+        "droneBlocks": 0,
+        "droneMinDist": null
+      },
+      "solution": [
+        "D",
+        "D",
+        "D",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R"
+      ],
+      "failures": [
+        "Direct-walk cheese: optimal par 8 is too close to Manhattan distance 8 (need >= 10)",
+        "Anti-cheese failed: greedy/random bots won 98% of runs (limit 25%)",
+        "Chapter 1 mechanic check failed: optimal solution must push a crate (0) and open a gate (false) using plates (2) & gates (1)"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 3,
+      "chapter": 1,
+      "title": "Key Before Gate",
+      "passed": false,
+      "solvable": true,
+      "score": 85,
+      "minMoves": 14,
+      "targetPar": [
+        9,
+        16
+      ],
+      "directDist": 8,
+      "botWinRate": 0.04,
+      "visitedStates": 59,
+      "stats": {
+        "cratePushes": 0,
+        "mirrorRotations": 0,
+        "portalUses": 0,
+        "waitTurns": 0,
+        "gatesOpened": false,
+        "receiversLit": false,
+        "laserShieldedSteps": 0,
+        "droneBlocks": 0,
+        "droneMinDist": null
+      },
+      "solution": [
+        "R",
+        "R",
+        "R",
+        "L",
+        "L",
+        "L",
+        "D",
+        "D",
+        "D",
+        "D",
+        "R",
+        "R",
+        "R",
+        "R"
+      ],
+      "failures": [
+        "Chapter 1 mechanic check failed: optimal solution must push a crate (0) and open a gate (false) using plates (1) & gates (0)"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 4,
+      "chapter": 1,
+      "title": "Split Vault",
+      "passed": false,
+      "solvable": true,
+      "score": 65,
+      "minMoves": 12,
+      "targetPar": [
+        11,
+        20
+      ],
+      "directDist": 12,
+      "botWinRate": 0.9,
+      "visitedStates": 222,
+      "stats": {
+        "cratePushes": 2,
+        "mirrorRotations": 0,
+        "portalUses": 0,
+        "waitTurns": 0,
+        "gatesOpened": false,
+        "receiversLit": false,
+        "laserShieldedSteps": 0,
+        "droneBlocks": 0,
+        "droneMinDist": null
+      },
+      "solution": [
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "R",
+        "D",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R"
+      ],
+      "failures": [
+        "Direct-walk cheese: optimal par 12 is too close to Manhattan distance 12 (need >= 14)",
+        "Anti-cheese failed: greedy/random bots won 90% of runs (limit 25%)",
+        "Chapter 1 mechanic check failed: optimal solution must push a crate (2) and open a gate (false) using plates (2) & gates (1)"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 5,
+      "chapter": 1,
+      "title": "The Long Haul",
+      "passed": true,
+      "solvable": true,
+      "score": 100,
+      "minMoves": 17,
+      "targetPar": [
+        13,
+        24
+      ],
+      "directDist": 13,
+      "botWinRate": 0.02,
+      "visitedStates": 7904,
+      "stats": {
+        "cratePushes": 4,
+        "mirrorRotations": 0,
+        "portalUses": 0,
+        "waitTurns": 0,
+        "gatesOpened": true,
+        "receiversLit": false,
+        "laserShieldedSteps": 0,
+        "droneBlocks": 0,
+        "droneMinDist": null
+      },
+      "solution": [
+        "D",
+        "D",
+        "D",
+        "R",
+        "R",
+        "R",
+        "R",
+        "U",
+        "U",
+        "R",
+        "D",
+        "R",
+        "R",
+        "D",
+        "D",
+        "D",
+        "R"
+      ],
+      "failures": [],
+      "warnings": []
+    },
+    {
+      "id": 6,
+      "chapter": 2,
+      "title": "First Light",
+      "passed": false,
+      "solvable": true,
+      "score": 67,
+      "minMoves": 16,
+      "targetPar": [
+        7,
+        14
+      ],
+      "directDist": 16,
+      "botWinRate": 0.24,
+      "visitedStates": 18,
+      "stats": {
+        "cratePushes": 0,
+        "mirrorRotations": 0,
+        "portalUses": 0,
+        "waitTurns": 0,
+        "gatesOpened": false,
+        "receiversLit": false,
+        "laserShieldedSteps": 0,
+        "droneBlocks": 0,
+        "droneMinDist": null
+      },
+      "solution": [
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D"
+      ],
+      "failures": [
+        "Direct-walk cheese: optimal par 16 is too close to Manhattan distance 16 (need >= 18)",
+        "Chapter 2 mechanic check failed: need laser optics used (emitters=1, receiversLit=false, shieldedSteps=0) AND mirror rotation (0) or portal traversal (0)"
+      ],
+      "warnings": [
+        "Longer than target par: 16 > 14"
+      ]
+    },
+    {
+      "id": 7,
+      "chapter": 2,
+      "title": "Portal Hop",
+      "passed": false,
+      "solvable": true,
+      "score": 80,
+      "minMoves": 10,
+      "targetPar": [
+        9,
+        17
+      ],
+      "directDist": 17,
+      "botWinRate": 0.86,
+      "visitedStates": 104,
+      "stats": {
+        "cratePushes": 0,
+        "mirrorRotations": 0,
+        "portalUses": 1,
+        "waitTurns": 0,
+        "gatesOpened": false,
+        "receiversLit": false,
+        "laserShieldedSteps": 10,
+        "droneBlocks": 0,
+        "droneMinDist": null
+      },
+      "solution": [
+        "R",
+        "R",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D"
+      ],
+      "failures": [
+        "Direct-walk cheese: optimal par 10 is too close to Manhattan distance 17 (need >= 19)",
+        "Anti-cheese failed: greedy/random bots won 86% of runs (limit 25%)"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 8,
+      "chapter": 2,
+      "title": "Shield and Switch",
+      "passed": false,
+      "solvable": false,
+      "score": 10,
+      "visitedStates": 1,
+      "failures": [
+        "Player starts inside a laser beam"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 9,
+      "chapter": 2,
+      "title": "Mirror Maze",
+      "passed": false,
+      "solvable": false,
+      "score": 0,
+      "failures": [
+        "Grid height must be 5..11 (got 13)"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 10,
+      "chapter": 2,
+      "title": "Prism Vault",
+      "passed": false,
+      "solvable": false,
+      "score": 10,
+      "visitedStates": 13,
+      "failures": [
+        "Exhausted all 13 reachable states \u2014 no path to exit"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 11,
+      "chapter": 3,
+      "title": "First Patrol",
+      "passed": false,
+      "solvable": false,
+      "score": 0,
+      "failures": [
+        "Drone 0 path[7] sits on solid tile '#' at (8,7)"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 12,
+      "chapter": 3,
+      "title": "Laser Watch",
+      "passed": false,
+      "solvable": false,
+      "score": 0,
+      "failures": [
+        "Drone 0 path[4] sits on solid tile '#' at (6,5)"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 13,
+      "chapter": 3,
+      "title": "Portal Pursuit",
+      "passed": false,
+      "solvable": true,
+      "score": 85,
+      "minMoves": 18,
+      "targetPar": [
+        13,
+        25
+      ],
+      "directDist": 10,
+      "botWinRate": 0,
+      "visitedStates": 453,
+      "stats": {
+        "cratePushes": 0,
+        "mirrorRotations": 0,
+        "portalUses": 0,
+        "waitTurns": 0,
+        "gatesOpened": false,
+        "receiversLit": false,
+        "laserShieldedSteps": 0,
+        "droneBlocks": 0,
+        "droneMinDist": 2
+      },
+      "solution": [
+        "D",
+        "D",
+        "D",
+        "D",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "U",
+        "U",
+        "U",
+        "U",
+        "R",
+        "R",
+        "R",
+        "R"
+      ],
+      "failures": [
+        "Chapter 3 mechanic check failed: need active drone interaction (drones=2, minDist=2, blocks=0) AND at least one Ch1/Ch2 mechanic used"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 14,
+      "chapter": 3,
+      "title": "Crossfire",
+      "passed": false,
+      "solvable": false,
+      "score": 0,
+      "failures": [
+        "Invalid tile '|' at (6,3)",
+        "Drone 0 path[1] sits on solid tile '#' at (8,2)",
+        "Drone 1 path[0] sits on solid tile '#' at (3,8)"
+      ],
+      "warnings": []
+    },
+    {
+      "id": 15,
+      "chapter": 3,
+      "title": "Vault Synthesis",
+      "passed": false,
+      "solvable": false,
+      "score": 0,
+      "failures": [
+        "Portal '1' must appear 0 or 2 times (got 1)",
+        "Portal '2' must appear 0 or 2 times (got 1)",
+        "Drone 0 path[1] sits on solid tile '#' at (4,5)",
+        "Drone 1 path[0] sits on solid tile '#' at (2,7)"
+      ],
+      "warnings": []
+    }
+  ]
+}

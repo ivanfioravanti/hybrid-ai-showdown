@@ -1,0 +1,18 @@
+{
+  "run": "local-only-none",
+  "mode": "local-orchestrator-3phase",
+  "started_at": "2026-12-11T10:01:42.893197+00:00",
+  "finished_at": "2026-12-11T10:06:52.485858+00:00",
+  "elapsed_seconds": 309.6,
+  "phase_seconds": {
+    "brief": 12.4,
+    "engine": 92.5,
+    "forge": 40.1,
+    "escalation": 164.6
+  },
+  "model": "deepseek-v4.1-flash",
+  "thinking_level": "none",
+  "max_tokens": 32768,
+  "timeout_seconds": 600,
+  "has_html": true
+}

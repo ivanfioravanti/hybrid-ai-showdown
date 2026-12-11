@@ -448,8 +448,14 @@
 
       document.getElementById("subline").textContent =
         `${preset.label} • Deterministic BFS + Anti-Cheese Verifier`;
+      const effortLabels = {
+        high: "reasoning_effort=high",
+        low: "reasoning_effort=low",
+        max: "default / max",
+        none: "reasoning_effort=none (0 thinking)",
+      };
       document.getElementById("cfg-pill").textContent =
-        `Local: ${report.local_config.model} (${pkey === "high" ? "reasoning_effort=high" : "default / max"})`;
+        `Local: ${report.local_config.model} (${effortLabels[pkey] || pkey})`;
 
       const delta = preset.comparison.quality_delta;
       const lev = preset.comparison.hybrid_leverage_ratio;
@@ -595,11 +601,17 @@
       if (keys.length > 1) {
         sw.style.display = "inline-flex";
         sw.innerHTML = "";
+        const btnLabels = {
+          high: "high (93 vs 100 · Both UI)",
+          low: "low (92 vs 100 · Fastest)",
+          max: "max / default (87 vs 100)",
+          none: "none (0 thinking)",
+        };
         keys.forEach((k) => {
           const btn = document.createElement("button");
           btn.className = "preset-btn";
           btn.dataset.key = k;
-          btn.textContent = k === "high" ? "reasoning_effort: high (Both Playable)" : "default / max (64K)";
+          btn.textContent = btnLabels[k] || k;
           btn.onclick = () => renderPreset(k);
           sw.appendChild(btn);
         });

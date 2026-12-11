@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRISM VAULT</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #05070d;
+    color: #c8e6ff;
+    font-family: 'Segoe UI', 'Consolas', monospace;
+    overflow: hidden;
+  }
+  #app {
+    display: flex; flex-direction: column;
+    width: 100%; height: 100%;
+    max-height: 580px;
+    background: radial-gradient(ellipse at 50% 0%, #0a1525 0%, #05070d 70%);
+  }
+  #hud {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 12px;
+    background: linear-gradient(180deg, #0b1a2e 0%, #060d17 100%);
+    border-bottom: 1px solid #1a3a5c;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  #hud .title-block { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  #hud .chapter { font-size: 9px; letter-spacing: 2px; color: #4a8ab5; text-transform: uppercase; }
+  #hud .level-title { font-size: 14px; font-weight: 700; color: #7ee8ff; text-shadow: 0 0 8px rgba(126,232,255,0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #hud .stats { display: flex; gap: 12px; font-size: 11px; }
+  #hud .stat { display: flex; flex-direction: column; align-items: center; }
+  #hud .stat .label { font-size: 8px; color: #4a8ab5; letter-spacing: 1px; }
+  #hud .stat .value { font-size: 14px; font-weight: 700; color: #7ee8ff; }
+  #hud .stat .value.over { color: #ff6b6b; }
+  #hud .stat .value.par { color: #ffd93d; }
+  #btn-row {
+    display: flex; gap: 5px; flex-wrap: wrap;
+    padding: 5px 12px;
+    background: #060d17;
+    border-bottom: 1px solid #12283f;
+    flex-shrink: 0;
+  }
+  button {
+    background: linear-gradient(180deg, #0f2238 0%, #0a1626 100%);
+    border: 1px solid #1e4a6e;
+    color: #7ee8ff;
+    padding: 5px 10px;
+    font-size: 10px;
+    font-family: inherit;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border-radius: 3px;
+    text-transform: uppercase;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  button:hover { background: linear-gradient(180deg, #14304d 0%, #0d1f33 100%); border-color: #3a7ab5; box-shadow: 0 0 8px rgba(58,122,181,0.4); }
+  button:active { transform: scale(0.96); }
+  button.active { background: linear-gradient(180deg, #1a4a6e 0%, #0f2a44 100%); border-color: #7ee8ff; box-shadow: 0 0 10px rgba(126,232,255,0.5); }
+  button:disabled { opacity: 0.35; cursor: not-allowed; }
+  #canvas-wrap {
+    flex: 1; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    min-height: 0;
+  }
+  #game-canvas { display: block; }
+  #hint-box {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    background: rgba(6,13,23,0.92);
+    border: 1px solid #1e4a6e;
+    border-radius: 4px;
+    padding: 6px 14px;
+    font-size: 11px;
+    color: #9ad4ff;
+    max-width: 90%;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  #hint-box.show { opacity: 1; }
+  #overlay {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(5,7,13,0.85);
+    z-index: 10;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  #overlay.show { opacity: 1; pointer-events: auto; }
+  #overlay .panel {
+    background: linear-gradient(180deg, #0b1a2e 0%, #060d17 100%);
+    border: 1px solid #2a6a9e;
+    border-radius: 8px;
+    padding: 24px 36px;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(42,106,158,0.4);
+  }
+  #overlay .panel h2 { font-size: 22px; color: #7ee8ff; text-shadow: 0 0 12px rgba(126,232,255,0.6); margin-bottom: 8px; letter-spacing: 2px; }
+  #overlay .panel p { font-size: 12px; color: #9ad4ff; margin-bottom: 16px; }
+  #overlay .panel button { padding: 8px 20px; font-size: 12px; margin: 0 4px; }
+  #level-select {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(5,7,13,0.95);
+    z-index: 20;
+    display: none;
+    flex-direction: column;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  #level-select.show { display: flex; }
+  #level-select h3 { font-size: 14px; color: #7ee8ff; letter-spacing: 2px; margin-bottom: 12px; text-align: center; }
+  #level-select .chapter-group { margin-bottom: 14px; }
+  #level-select .chapter-label { font-size: 10px; color: #4a8ab5; letter-spacing: 2px; margin-bottom: 6px; text-transform: uppercase; }
+  #level-select .level-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  #level-select .lv-btn {
+    padding: 10px 4px; font-size: 11px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  #level-select .lv-btn .num { font-size: 16px; font-weight: 700; }
+  #level-select .lv-btn .par { font-size: 8px; color: #ffd93d; }
+  #level-select .lv-btn.completed { border-color: #3dff8a; box-shadow: 0 0 6px rgba(61,255,138,0.3); }
+  #level-select .close-btn { align-self: center; margin-top: 8px; }
+  #mute-btn { margin-left: auto; }
+  .legend { display: flex; gap: 8px; font-size: 9px; color: #4a8ab5; flex-wrap: wrap; }
+  .legend span { display: flex; align-items: center; gap: 3px; }
+  .legend .swatch { width: 8px; height: 8px; border-radius: 1px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div class="title-block">
+      <div class="chapter" id="chapter-label">CHAPTER 1 — SPATIAL VAULTS</div>
+      <div class="level-title" id="level-title">Level 1 — First Contact</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="label">MOVES</span><span class="value" id="move-count">0</span></div>
+      <div class="stat"><span class="label">PAR</span><span class="value par" id="par-count">—</span></div>
+    </div>
+  </div>
+  <div id="btn-row">
+    <button id="undo-btn" title="Undo (Z)">↶ Undo</button>
+    <button id="reset-btn" title="Restart (R)">⟲ Reset</button>
+    <button id="wait-btn" title="Wait (Space)">⏸ Wait</button>
+    <button id="hint-btn" title="Hint (H)">💡 Hint</button>
+    <button id="ai-btn" title="Watch AI Solution">▶ Watch AI</button>
+    <button id="select-btn">☰ Levels</button>
+    <button id="mute-btn" title="Toggle Sound">🔊</button>
+  </div>
+  <div id="canvas-wrap">
+    <canvas id="game-canvas"></canvas>
+    <div id="hint-box"></div>
+    <div id="overlay">
+      <div class="panel">
+        <h2 id="overlay-title">VAULT CLEARED</h2>
+        <p id="overlay-text"></p>
+        <button id="overlay-next">Next Level</button>
+        <button id="overlay-retry">Retry</button>
+      </div>
+    </div>
+    <div id="level-select">
+      <h3>SELECT VAULT</h3>
+      <div id="level-groups"></div>
+      <button class="close-btn" id="close-select">Close</button>
+    </div>
+  </div>
+</div>
+<script type="module">
+// ============ CONSTANTS ============
+const DIRS = { U:[0,-1], D:[0,1], L:[-1,0], R:[1,0], W:[0,0] };
+const COMPASS = { N:[0,-1], S:[0,1], E:[1,0], W:[-1,0] };
+const REFLECT_SLASH = { N:"E", E:"N", S:"W", W:"S" };
+const REFLECT_BACKSLASH = { N:"W", W:"N", S:"E", E:"S" };
+const TILE = 36;
+const CHAPTER_NAMES = { 1:"SPATIAL VAULTS", 2:"OPTICS & PORTALS", 3:"PATROL SYNTHESIS" };
+
+// ============ AUDIO ============
+let audioCtx = null, muted = false;
+function initAudio() { if (!audioCtx) { try { audioCtx = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} } }
+function sfx(freq, dur, type="sine", vol=0.08, slide=0) {
+  if (muted || !audioCtx) return;
+  const t = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  if (slide) osc.frequency.exponentialRampToValueAtTime(freq+slide, t+dur);
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t+dur);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(t); osc.stop(t+dur);
+}
+const SFX = {
+  move: () => sfx(440, 0.06, "square", 0.04, 60),
+  push: () => sfx(180, 0.12, "sawtooth", 0.06, -40),
+  rotate: () => sfx(660, 0.1, "triangle", 0.05, 120),
+  portal: () => sfx(880, 0.15, "sine", 0.06, 400),
+  key: () => { sfx(660,0.08,"sine",0.07); setTimeout(()=>sfx(990,0.12,"sine",0.07),80); },
+  gate: () => sfx(300, 0.2, "sine", 0.06, 200),
+  win: () => { [523,659,784,1047].forEach((f,i)=>setTimeout(()=>sfx(f,0.2,"sine",0.08),i*100)); },
+  lose: () => { sfx(200,0.3,"sawtooth",0.1,-150); setTimeout(()=>sfx(150,0.4,"sawtooth",0.1,-100),150); },
+  click: () => sfx(520, 0.04, "square", 0.03),
+  hint: () => sfx(700, 0.1, "triangle", 0.05, 200),
+};
+
+// ============ GAME STATE ============
+let levels = [];
+let level = null;
+let state = null;
+let history = [];
+let moveCount = 0;
+let optimalPar = null;
+let aiPlaying = false;
+let aiQueue = [];
+let aiTimer = null;
+let animState = {};
+let completedLevels = new Set();
+let currentLevelIdx = 0;
+let particles = [];
+let lasers = [];
+let lastTime = 0;
+let hintVisible = false;
+
+// ============ LEVEL PARSING (mirrors verifier) ============
+function keyOf(x,y) { return `${x},${y}`; }
+function manhattan(ax,ay,bx,by) { return Math.abs(ax-bx)+Math.abs(ay-by); }
+
+function parseLevel(raw) {
+  const grid = raw.grid;
+  const height = grid.length;
+  const width = grid[0].length;
+  const staticGrid = [];
+  let start=null, exit=null;
+  const keys=[], crates=[], plates=[], gates=[], mirrors=[], receivers=[];
+  const portalMap = { "1":[], "2":[] };
+  for (let y=0;y<height;y++) {
+    const row = grid[y];
+    const staticRow = [];
+    for (let x=0;x<width;x++) {
+      const ch = row[x];
+      if (ch==="S") { start=[x,y]; staticRow.push("."); }
+      else if (ch==="E") { exit=[x,y]; staticRow.push("E"); }
+      else if (ch==="K") { keys.push([x,y]); staticRow.push("."); }
+      else if (ch==="B") { crates.push([x,y]); staticRow.push("."); }
+      else if (ch==="P") { plates.push([x,y]); staticRow.push("P"); }
+      else if (ch==="G") { gates.push([x,y]); staticRow.push("G"); }
+      else if (ch==="/"||ch==="\\") { mirrors.push({x,y,initial:ch==="/"?0:1}); staticRow.push("M"); }
+      else if (ch==="R") { receivers.push([x,y]); staticRow.push("R"); }
+      else if (ch==="1"||ch==="2") { portalMap[ch].push([x,y]); staticRow.push(ch); }
+      else staticRow.push(ch);
+    }
+    staticGrid.push(staticRow);
+  }
+  const portals = new Map();
+  for (const sym of ["1","2"]) {
+    const pts = portalMap[sym];
+    if (pts.length===2) {
+      portals.set(keyOf(pts[0][0],pts[0][1]), pts[1]);
+      portals.set(keyOf(pts[1][0],pts[1][1]), pts[0]);
+    }
+  }
+  const emitters = (raw.emitters||[]).map(e=>({x:e.x,y:e.y,dir:e.dir}));
+  const emitterSet = new Set(emitters.map(e=>keyOf(e.x,e.y)));
+  const drones = (raw.drones||[]).map(d=>({path:d.path, mode:d.mode==="loop"?"loop":"pingpong"}));
+  const mirrorIndex = new Map();
+  mirrors.forEach((m,i)=>mirrorIndex.set(keyOf(m.x,m.y),i));
+  const keyIndex = new Map();
+  keys.forEach((k,i)=>keyIndex.set(keyOf(k[0],k[1]),i));
+  const receiverSet = new Set(receivers.map(r=>keyOf(r[0],r[1])));
+  return {
+    id: raw.id, chapter: raw.chapter, title: raw.title, hint: raw.hint||"",
+    width, height, staticGrid, start, exit, keys, keyIndex,
+    allKeysMask: (1<<keys.length)-1, crates, plates, gates, mirrors,
+    mirrorIndex, receivers, receiverSet, portals, emitters, emitterSet, drones,
+    solution: raw.solution||null
+  };
+}
+
+function initialState(lv) {
+  let mirrorsMask = 0;
+  for (let i=0;i<lv.mirrors.length;i++) if (lv.mirrors[i].initial===1) mirrorsMask |= (1<<i);
+  return {
+    px: lv.start[0], py: lv.start[1],
+    crates: lv.crates.map(([x,y])=>[x,y]),
+    mirrorsMask, keysMask: 0,
+    drones: lv.drones.map(()=>({idx:0,dir:1}))
+  };
+}
+
+function nextDroneStep(def, ds) {
+  const n = def.path.length;
+  if (def.mode==="loop") return { nextIdx:(ds.idx+1)%n, nextDir:1 };
+  let nextIdx = ds.idx + ds.dir;
+  let nextDir = ds.dir;
+  if (nextIdx>=n) { nextDir=-1; nextIdx=n-2; }
+  else if (nextIdx<0) { nextDir=1; nextIdx=1; }
+  return { nextIdx, nextDir };
+}
+
+function computeEnvironment(lv, st) {
+  const crateSet = new Set(st.crates.map(([x,y])=>keyOf(x,y)));
+  const allPlates = lv.plates.every(([x,y]) => (st.px===x&&st.py===y)||crateSet.has(keyOf(x,y)));
+  let gatesOpen = lv.receivers.length===0 ? allPlates : false;
+  let laserHazards = new Set(), litReceivers = new Set(), crateShieldedBeam = false, beams = [];
+  for (let pass=0;pass<4;pass++) {
+    laserHazards = new Set(); litReceivers = new Set(); crateShieldedBeam = false; beams = [];
+    for (const em of lv.emitters) {
+      let dir = em.dir;
+      let [dx,dy] = COMPASS[dir];
+      let x = em.x+dx, y = em.y+dy;
+      const visited = new Set();
+      const segs = [[em.x,em.y]];
+      while (x>=0&&x<lv.width&&y>=0&&y<lv.height) {
+        const vk = `${x},${y},${dir}`;
+        if (visited.has(vk)) break;
+        visited.add(vk);
+        const k = keyOf(x,y);
+        const tile = lv.staticGrid[y][x];
+        if (tile==="#"||lv.emitterSet.has(k)) break;
+        if (crateSet.has(k)) { crateShieldedBeam = true; break; }
+        if (tile==="G"&&!gatesOpen) break;
+        segs.push([x,y]);
+        if (tile==="R") { litReceivers.add(k); break; }
+        if (tile==="M") {
+          const mIdx = lv.mirrorIndex.get(k);
+          const isBack = ((st.mirrorsMask>>mIdx)&1)===1;
+          dir = isBack ? REFLECT_BACKSLASH[dir] : REFLECT_SLASH[dir];
+          [dx,dy] = COMPASS[dir];
+          x+=dx; y+=dy; continue;
+        }
+        laserHazards.add(k);
+        x+=dx; y+=dy;
+      }
+      beams.push(segs);
+    }
+    const allRec = lv.receivers.every(([x,y])=>litReceivers.has(keyOf(x,y)));
+    const nextOpen = allPlates && allRec;
+    if (nextOpen===gatesOpen) break;
+    gatesOpen = nextOpen;
+  }
+  return { gatesOpen, laserHazards, litReceivers, crateShieldedBeam, beams, crateSet };
+}
+
+function isPlayerCaughtByDrones(lv, st, env, prevPx, prevPy, prevDronePos) {
+  for (let i=0;i<lv.drones.length;i++) {
+    const def = lv.drones[i];
+    const ds = st.drones[i];
+    const [dx,dy] = def.path[ds.idx];
+    if (dx===st.px&&dy===st.py) return true;
+    if (prevDronePos) {
+      const [pdx,pdy] = prevDronePos[i];
+      if (pdx===st.px&&pdy===st.py&&dx===prevPx&&dy===prevPy) return true;
+    }
+    const { nextIdx } = nextDroneStep(def, ds);
+    const [fx,fy] = def.path[nextIdx];
+    const fk = keyOf(fx,fy);
+    const fTile = lv.staticGrid[fy][fx];
+    const blocked = fTile==="#"||env.crateSet.has(fk)||(fTile==="G"&&!env.gatesOpen);
+    if (!blocked&&fx===st.px&&fy===st.py) return true;
+  }
+  return false;
+}
+
+function stepState(lv, st, action) {
+  const delta = DIRS[action];
+  if (!delta) return null;
+  const [adx,ady] = delta;
+  const preEnv = computeEnvironment(lv, st);
+  const prevPx = st.px, prevPy = st.py;
+  let npx = st.px, npy = st.py;
+  const crates = st.crates.map(([x,y])=>[x,y]);
+  let mirrorsMask = st.mirrorsMask;
+  let keysMask = st.keysMask;
+  let pushedCrate=false, rotatedMirror=false, usedPortal=false, blockedDrone=false;
+
+  if (action!=="W") {
+    const tx = st.px+adx, ty = st.py+ady;
+    if (tx<0||tx>=lv.width||ty<0||ty>=lv.height) return null;
+    const tk = keyOf(tx,ty);
+    const tile = lv.staticGrid[ty][tx];
+    if (tile==="#"||tile==="R"||lv.emitterSet.has(tk)) return null;
+    if (tile==="G"&&!preEnv.gatesOpen) return null;
+    if (tile==="M") {
+      const mIdx = lv.mirrorIndex.get(tk);
+      mirrorsMask ^= (1<<mIdx);
+      rotatedMirror = true;
+    } else {
+      const crateIdx = crates.findIndex(([cx,cy])=>cx===tx&&cy===ty);
+      if (crateIdx!==-1) {
+        const cx2 = tx+adx, cy2 = ty+ady;
+        if (cx2<0||cx2>=lv.width||cy2<0||cy2>=lv.height) return null;
+        const ck2 = keyOf(cx2,cy2);
+        const destTile = lv.staticGrid[cy2][cx2];
+        if (destTile==="#"||destTile==="R"||destTile==="M"||lv.emitterSet.has(ck2)) return null;
+        if (destTile==="G"&&!preEnv.gatesOpen) return null;
+        if (crates.some(([cx,cy])=>cx===cx2&&cy===cy2)) return null;
+        let fcx=cx2, fcy=cy2;
+        if (destTile==="1"||destTile==="2") {
+          const twin = lv.portals.get(ck2);
+          if (twin) {
+            const tb = crates.some(([cx,cy])=>cx===twin[0]&&cy===twin[1]);
+            if (tb) return null;
+            fcx=twin[0]; fcy=twin[1]; usedPortal=true;
+          }
+        }
+        crates[crateIdx] = [fcx,fcy];
+        npx=tx; npy=ty; pushedCrate=true;
+      } else {
+        npx=tx; npy=ty;
+        if (tile==="1"||tile==="2") {
+          const twin = lv.portals.get(tk);
+          if (twin) {
+            const tb = crates.some(([cx,cy])=>cx===twin[0]&&cy===twin[1]);
+            if (!tb) { npx=twin[0]; npy=twin[1]; usedPortal=true; }
+          }
+        }
+      }
+    }
+  }
+  const pk = keyOf(npx,npy);
+  if (lv.keyIndex.has(pk)) keysMask |= (1<<lv.keyIndex.get(pk));
+
+  const midState = { px:npx, py:npy, crates, mirrorsMask, keysMask, drones:st.drones };
+  const midEnv = computeEnvironment(lv, midState);
+  const prevDronePos = st.drones.map((ds,i)=>lv.drones[i].path[ds.idx]);
+  const nextDrones = st.drones.map((ds,i)=>{
+    const def = lv.drones[i];
+    const { nextIdx, nextDir } = nextDroneStep(def, ds);
+    const [nx,ny] = def.path[nextIdx];
+    const nk = keyOf(nx,ny);
+    const nTile = lv.staticGrid[ny][nx];
+    const blocked = midEnv.crateSet.has(nk)||(nTile==="G"&&!midEnv.gatesOpen);
+    if (blocked) { blockedDrone=true; return {idx:ds.idx,dir:ds.dir}; }
+    return {idx:nextIdx,dir:nextDir};
+  });
+  const nextState = { px:npx, py:npy, crates, mirrorsMask, keysMask, drones:nextDrones };
+  const postEnv = computeEnvironment(lv, nextState);
+  if (postEnv.laserHazards.has(keyOf(npx,npy))) return null;
+  if (isPlayerCaughtByDrones(lv, nextState, postEnv, prevPx, prevPy, prevDronePos)) return null;
+  const won = npx===lv.exit[0]&&npy===lv.exit[1]&&keysMask===lv.allKeysMask;
+  return { state:nextState, env:postEnv, won, meta:{pushedCrate,rotatedMirror,usedPortal,blockedDrone,waited:action==="W",gatesOpen:postEnv.gatesOpen,prevGatesOpen:preEnv.gatesOpen,litReceiversCount:postEnv.litReceivers.size,crateShieldedBeam:postEnv.crateShieldedBeam} };
+}
+
+// ============ RENDERING ============
+const canvas = document.getElementById("game-canvas");
+const ctx = canvas.getContext("2d");
+let canvasW=0, canvasH=0, cellSize=TILE, offsetX=0, offsetY=0;
+
+function resizeCanvas() {
+  const wrap = document.getElementById("canvas-wrap");
+  const availW = wrap.clientWidth;
+  const availH = wrap.clientHeight;
+  if (!level) return;
+  const gridW = level.width, gridH = level.height;
+  const pad = 20;
+  cellSize = Math.floor(Math.min((availW-pad*2)/gridW, (availH-pad*2)/gridH, 52));
+  cellSize = Math.max(cellSize, 14);
+  canvasW = gridW*cellSize;
+  canvasH = gridH*cellSize;
+  offsetX = Math.floor((availW-canvasW)/2);
+  offsetY = Math.floor((availH-canvasH)/2);
+  canvas.width = availW * (window.devicePixelRatio||1);
+  canvas.height = availH * (window.devicePixelRatio||1);
+  canvas.style.width = availW+"px";
+  canvas.style.height = availH+"px";
+  ctx.setTransform(window.devicePixelRatio||1,0,0,window.devicePixelRatio||1,0,0);
+}
+
+function cellCenter(x,y) {
+  return [offsetX + x*cellSize + cellSize/2, offsetY + y*cellSize + cellSize/2];
+}
+
+function drawGrid() {
+  if (!level) return;
+  const t = performance.now()/1000;
+  for (let y=0;y<level.height;y++) {
+    for (let x=0;x<level.width;x++) {
+      const px = offsetX + x*cellSize, py = offsetY + y*cellSize;
+      const tile = level.staticGrid[y][x];
+      // Base floor
+      if (tile==="#") {
+        ctx.fillStyle = "#0d1825";
+        ctx.fillRect(px,py,cellSize,cellSize);
+        ctx.strokeStyle = "#1a3050";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(px+1,py+1,cellSize-2,cellSize-2);
+        // Wall pattern
+        ctx.fillStyle = "#152a42";
+        ctx.fillRect(px+3,py+3,cellSize-6,cellSize-6);
+        ctx.strokeStyle = "#1e3a5c";
+        ctx.strokeRect(px+3,py+3,cellSize-6,cellSize-6);
+      } else {
+        // Floor with subtle grid
+        const grad = ctx.createRadialGradient(px+cellSize/2,py+cellSize/2,0,px+cellSize/2,py+cellSize/2,cellSize);
+        grad.addColorStop(0,"#0a1520");
+        grad.addColorStop(1,"#060d17");
+        ctx.fillStyle = grad;
+        ctx.fillRect(px,py,cellSize,cellSize);
+        ctx.strokeStyle = "rgba(30,74,110,0.25)";
+        ctx.lineWidth = 0.5;
+        ctx.strokeRect(px+0.5,py+0.5,cellSize-1,cellSize-1);
+      }
+    }
+  }
+}
+
+function drawTileDecor(x,y,tile) {
+  const px = offsetX + x*cellSize, py = offsetY + y*cellSize;
+  const cx = px+cellSize/2, cy = py+cellSize/2;
+  const s = cellSize;
+  const t = performance.now()/1000;
+
+  if (tile==="E") {
+    const pulse = 0.6+0.4*Math.sin(t*3);
+    ctx.save();
+    ctx.shadowColor = "#3dff8a"; ctx.shadowBlur = 12*pulse;
+    ctx.fillStyle = `rgba(61,255,138,${0.15*pulse})`;
+    ctx.fillRect(px+2,py+2,s-4,s-4);
+    ctx.strokeStyle = `rgba(61,255,138,${0.7+0.3*pulse})`;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(px+4,py+4,s-8,s-8);
+    // Vault icon
+    ctx.beginPath();
+    ctx.arc(cx,cy,s*0.18,0,Math.PI*2);
+    ctx.strokeStyle = "#3dff8a"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx-s*0.1,cy); ctx.lineTo(cx+s*0.1,cy);
+    ctx.moveTo(cx,cy-s*0.1); ctx.lineTo(cx,cy+s*0.1);
+    ctx.stroke();
+    ctx.restore();
+  }
+  if (tile==="P") {
+    const active = state && computeEnvironment(level,state) && 
+      (state.crates.some(([cx,cy])=>cx===x&&cy===y)||(state.px===x&&state.py===y));
+    ctx.save();
+    const pulse = active ? 0.8+0.2*Math.sin(t*6) : 0.4;
+    ctx.strokeStyle = active ? `rgba(255,217,61,${pulse})` : "rgba(255,217,61,0.35)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx,cy,s*0.28,0,Math.PI*2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx,cy,s*0.12,0,Math.PI*2);
+    ctx.fillStyle = active ? `rgba(255,217,61,${pulse})` : "rgba(255,217,61,0.3)";
+    ctx.fill();
+    if (active) { ctx.shadowColor="#ffd93d"; ctx.shadowBlur=8; ctx.stroke(); }
+    ctx.restore();
+  }
+  if (tile==="G") {
+    const env = state ? computeEnvironment(level,state) : null;
+    const open = env ? env.gatesOpen : false;
+    ctx.save();
+    if (open) {
+      ctx.strokeStyle = "rgba(61,255,138,0.5)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4,4]);
+      ctx.strokeRect(px+3,py+3,s-6,s-6);
+      ctx.setLineDash([]);
+    } else {
+      const pulse = 0.6+0.4*Math.sin(t*4);
+      ctx.fillStyle = `rgba(255,60,60,${0.15*pulse})`;
+      ctx.fillRect(px+2,py+2,s-4,s-4);
+      ctx.strokeStyle = `rgba(255,60,60,${pulse})`;
+      ctx.lineWidth = 2;
+      // Bar pattern
+      for (let i=0;i<3;i++) {
+        const by = py+6+i*(s-12)/2.5;
+        ctx.beginPath();
+        ctx.moveTo(px+4,by); ctx.lineTo(px+s-4,by);
+        ctx.stroke();
+      }
+      ctx.strokeRect(px+3,py+3,s-6,s-6);
+    }
+    ctx.restore();
+  }
+  if (tile==="M") {
+    const mIdx = level.mirrorIndex.get(keyOf(x,y));
+    const isBack = state ? ((state.mirrorsMask>>mIdx)&1)===1 : level.mirrors[mIdx].initial===1;
+    ctx.save();
+    ctx.strokeStyle = "#7ee8ff";
+    ctx.lineWidth = 3;
+    ctx.shadowColor = "#7ee8ff"; ctx.shadowBlur = 6;
+    ctx.beginPath();
+    if (!isBack) {
+      ctx.moveTo(px+s*0.25,py+s*0.75);
+      ctx.lineTo(px+s*0.75,py+s*0.25);
+    } else {
+      ctx.moveTo(px+s*0.25,py+s*0.25);
+      ctx.lineTo(px+s*0.75,py+s*0.75);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+  if (tile==="R") {
+    const env = state ? computeEnvironment(level,state) : null;
+    const lit = env && env.litReceivers.has(keyOf(x,y));
+    ctx.save();
+    if (lit) { ctx.shadowColor="#ff3d9a"; ctx.shadowBlur=12; }
+    ctx.strokeStyle = lit ? "#ff3d9a" : "rgba(255,61,154,0.4)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx,cy,s*0.22,0,Math.PI*2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx,cy,s*0.08,0,Math.PI*2);
+    ctx.fillStyle = lit ? "#ff3d9a" : "rgba(255,61,154,0.3)";
+    ctx.fill();
+    ctx.restore();
+  }
+  if (tile==="1"||tile==="2") {
+    const col = tile==="1" ? "#b47aff" : "#ff9a3d";
+    const pulse = 0.5+0.5*Math.sin(t*4+x);
+    ctx.save();
+    ctx.shadowColor = col; ctx.shadowBlur = 10*pulse;
+    ctx.strokeStyle = col; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx,cy,s*0.3,0,Math.PI*2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx,cy,s*0.15,0,Math.PI*2);
+    ctx.fillStyle = `rgba(${tile==="1"?"180,122,255":"255,154,61"},${0.3+0.3*pulse})`;
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawCrates() {
+  if (!state) return;
+  for (const [cx,cy] of state.crates) {
+    const px = offsetX + cx*cellSize, py = offsetY + cy*cellSize;
+    const s = cellSize;
+    ctx.save();
+    ctx.shadowColor = "#ffb84d"; ctx.shadowBlur = 8;
+    const grad = ctx.createLinearGradient(px,py,px+s,py+s);
+    grad.addColorStop(0,"#8a5a1a");
+    grad.addColorStop(0.5,"#d4a030");
+    grad.addColorStop(1,"#8a5a1a");
+    ctx.fillStyle = grad;
+    ctx.fillRect(px+4,py+4,s-8,s-8);
+    ctx.strokeStyle = "#ffd93d"; ctx.lineWidth = 2;
+    ctx.strokeRect(px+4,py+4,s-8,s-8);
+    // Cross pattern
+    ctx.strokeStyle = "rgba(255,217,61,0.5)"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(px+4,py+4); ctx.lineTo(px+s-4,py+s-4);
+    ctx.moveTo(px+s-4,py+4); ctx.lineTo(px+4,py+s-4);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawKeys() {
+  if (!state) return;
+  const t = performance.now()/1000;
+  for (let i=0;i<level.keys.length;i++) {
+    if ((state.keysMask>>i)&1) continue;
+    const [kx,ky] = level.keys[i];
+    const cx = offsetX+kx*cellSize+cellSize/2, cy = offsetY+ky*cellSize+cellSize/2;
+    const bob = Math.sin(t*3+i)*2;
+    ctx.save();
+    ctx.shadowColor = "#ffd93d"; ctx.shadowBlur = 10;
+    ctx.fillStyle = "#ffd93d";
+    ctx.beginPath();
+    ctx.arc(cx,cy+bob,cellSize*0.14,0,Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle = "#ffd93d"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy+bob+cellSize*0.14);
+    ctx.lineTo(cx,cy+bob+cellSize*0.28);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawEmitters() {
+  if (!level) return;
+  const t = performance.now()/1000;
+  for (const em of level.emitters) {
+    const cx = offsetX+em.x*cellSize+cellSize/2, cy = offsetY+em.y*cellSize+cellSize/2;
+    const [dx,dy] = COMPASS[em.dir];
+    ctx.save();
+    ctx.shadowColor = "#ff3d9a"; ctx.shadowBlur = 10;
+    ctx.fillStyle = "#ff3d9a";
+    ctx.beginPath();
+    ctx.arc(cx,cy,cellSize*0.18,0,Math.PI*2);
+    ctx.fill();
+    // Direction arrow
+    ctx.strokeStyle = "#ff3d9a"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+dx*cellSize*0.35,cy+dy*cellSize*0.35);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawLasers() {
+  if (!state) return;
+  const env = computeEnvironment(level,state);
+  const t = performance.now()/1000;
+  for (const segs of env.beams) {
+    for (let i=0;i<segs.length-1;i++) {
+      const [x1,y1] = segs[i];
+      const [x2,y2] = segs[i+1];
+      const [c1x,c1y] = cellCenter(x1,y1);
+      const [c2x,c2y] = cellCenter(x2,y2);
+      ctx.save();
+      const pulse = 0.7+0.3*Math.sin(t*8+i);
+      ctx.strokeStyle = `rgba(255,61,154,${pulse})`;
+      ctx.lineWidth = 3;
+      ctx.shadowColor = "#ff3d9a"; ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(c1x,c1y); ctx.lineTo(c2x,c2y);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(255,200,230,${pulse*0.8})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+
+function drawDrones() {
+  if (!state) return;
+  const t = performance.now()/1000;
+  for (let i=0;i<level.drones.length;i++) {
+    const def = level.drones[i];
+    const ds = state.drones[i];
+    const [dx,dy] = def.path[ds.idx];
+    const cx = offsetX+dx*cellSize+cellSize/2, cy = offsetY+dy*cellSize+cellSize/2;
+    // Vision cone
+    const { nextIdx } = nextDroneStep(def, ds);
+    const [fx,fy] = def.path[nextIdx];
+    const fcx = offsetX+fx*cellSize+cellSize/2, fcy = offsetY+fy*cellSize+cellSize/2;
+    const env = computeEnvironment(level,state);
+    const fk = keyOf(fx,fy);
+    const fTile = level.staticGrid[fy][fx];
+    const blocked = fTile==="#"||env.crateSet.has(fk)||(fTile==="G"&&!env.gatesOpen);
+    if (!blocked) {
+      ctx.save();
+      const angle = Math.atan2(fcy-cy,fcx-cx);
+      const spread = 0.5;
+      const grad = ctx.createRadialGradient(cx,cy,0,cx,cy,cellSize*1.2);
+      grad.addColorStop(0,`rgba(255,80,80,${0.25+0.1*Math.sin(t*5+i)})`);
+      grad.addColorStop(1,"rgba(255,80,80,0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy,cellSize*1.2,angle-spread,angle+spread);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    // Drone body
+    ctx.save();
+    ctx.shadowColor = "#ff5050"; ctx.shadowBlur = 12;
+    const pulse = 0.8+0.2*Math.sin(t*6+i);
+    ctx.fillStyle = `rgba(255,80,80,${pulse})`;
+    ctx.beginPath();
+    ctx.arc(cx,cy,cellSize*0.26,0,Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle = "#ff2020"; ctx.lineWidth = 2;
+    ctx.stroke();
+    // Inner eye
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(cx,cy,cellSize*0.1,0,Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = "#ff2020";
+    ctx.beginPath();
+    ctx.arc(cx,cy,cellSize*0.05,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawPlayer() {
+  if (!state) return;
+  const t = performance.now()/1000;
+  const cx = offsetX+state.px*cellSize+cellSize/2;
+  const cy = offsetY+state.py*cellSize+cellSize/2;
+  ctx.save();
+  ctx.shadowColor = "#7ee8ff"; ctx.shadowBlur = 14;
+  const pulse = 0.85+0.15*Math.sin(t*4);
+  const grad = ctx.createRadialGradient(cx,cy,0,cx,cy,cellSize*0.4);
+  grad.addColorStop(0,`rgba(126,232,255,${pulse})`);
+  grad.addColorStop(0.6,"rgba(58,122,181,0.8)");
+  grad.addColorStop(1,"rgba(30,74,110,0.4)");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(cx,cy,cellSize*0.32,0,Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle = "#7ee8ff"; ctx.lineWidth = 2;
+  ctx.stroke();
+  // Core
+  ctx.fillStyle = "#fff";
+  ctx.beginPath();
+  ctx.arc(cx,cy,cellSize*0.1,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawParticles(dt) {
+  for (let i=particles.length-1;i>=0;i--) {
+    const p = particles[i];
+    p.x += p.vx*dt; p.y += p.vy*dt;
+    p.life -= dt;
+    if (p.life<=0) { particles.splice(i,1); continue; }
+    const alpha = Math.max(0,p.life/p.maxLife);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = p.color; ctx.shadowBlur = 6;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.size*alpha,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function spawnParticles(x,y,color,count=8) {
+  const cx = offsetX+x*cellSize+cellSize/2;
+  const cy = offsetY+y*cellSize+cellSize/2;
+  for (let i=0;i<count;i++) {
+    const ang = Math.random()*Math.PI*2;
+    const spd = 40+Math.random()*80;
+    particles.push({
+      x:cx, y:cy, vx:Math.cos(ang)*spd, vy:Math.sin(ang)*spd,
+      life:0.5+Math.random()*0.3, maxLife:0.8, size:2+Math.random()*3, color
+    });
+  }
+}
+
+function render(dt) {
+  if (!level) return;
+  const wrap = document.getElementById("canvas-wrap");
+  ctx.clearRect(0,0,wrap.clientWidth,wrap.clientHeight);
+  // Background
+  ctx.fillStyle = "#05070d";
+  ctx.fillRect(0,0,wrap.clientWidth,wrap.clientHeight);
+  drawGrid();
+  for (let y=0;y<level.height;y++)
+    for (let x=0;x<level.width;x++)
+      drawTileDecor(x,y,level.staticGrid[y][x]);
+  drawEmitters();
+  drawLasers();
+  drawKeys();
+  drawCrates();
+  drawDrones();
+  drawPlayer();
+  drawParticles(dt);
+}
+
+// ============ GAME LOGIC ============
+function loadLevel(idx) {
+  currentLevelIdx = idx;
+  level = levels[idx];
+  state = initialState(level);
+  history = [];
+  moveCount = 0;
+  aiPlaying = false;
+  aiQueue = [];
+  if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+  particles = [];
+  updateHUD();
+  resizeCanvas();
+  hideOverlay();
+  document.getElementById("hint-box").classList.remove("show");
+}
+
+function updateHUD() {
+  if (!level) return;
+  document.getElementById("chapter-label").textContent = `CHAPTER ${level.chapter} — ${CHAPTER_NAMES[level.chapter]||""}`;
+  document.getElementById("level-title").textContent = `Level ${level.id} — ${level.title}`;
+  document.getElementById("move-count").textContent = moveCount;
+  const parEl = document.getElementById("par-count");
+  parEl.textContent = optimalPar || "—";
+  parEl.className = "value par" + (optimalPar && moveCount>optimalPar ? " over" : "");
+}
+
+function tryAction(action) {
+  if (aiPlaying) return;
+  if (!state || !level) return;
+  const res = stepState(level, state, action);
+  if (!res) { SFX.click(); return; }
+  history.push({ state: JSON.parse(JSON.stringify(state)), moveCount });
+  state = res.state;
+  moveCount++;
+  // SFX & particles
+  if (res.meta.pushedCrate) { SFX.push(); spawnParticles(state.px,state.py,"#ffd93d",6); }
+  else if (res.meta.rotatedMirror) { SFX.rotate(); spawnParticles(state.px,state.py,"#7ee8ff",6); }
+  else if (res.meta.usedPortal) { SFX.portal(); spawnParticles(state.px,state.py,"#b47aff",10); }
+  else if (action!=="W") { SFX.move(); }
+  if (res.meta.gatesOpen && !res.meta.prevGatesOpen) { SFX.gate(); }
+  // Key collect
+  const pk = keyOf(state.px,state.py);
+  if (level.keyIndex.has(pk) && !((history[history.length-1].state.keysMask>>level.keyIndex.get(pk))&1)) {
+    SFX.key(); spawnParticles(state.px,state.py,"#ffd93d",12);
+  }
+  updateHUD();
+  if (res.won) {
+    completedLevels.add(level.id);
+    SFX.win();
+    spawnParticles(state.px,state.py,"#3dff8a",20);
+    setTimeout(()=>showOverlay(true),300);
+  }
+}
+
+function undo() {
+  if (aiPlaying) return;
+  if (history.length===0) return;
+  const prev = history.pop();
+  state = prev.state;
+  moveCount = prev.moveCount;
+  SFX.click();
+  updateHUD();
+}
+
+function restart() {
+  if (aiPlaying) { aiPlaying=false; if(aiTimer)clearTimeout(aiTimer); }
+  loadLevel(currentLevelIdx);
+  SFX.click();
+}
+
+function waitTurn() {
+  tryAction("W");
+}
+
+function showHint() {
+  if (!level || !level.hint) return;
+  const box = document.getElementById("hint-box");
+  box.textContent = level.hint;
+  box.classList.add("show");
+  SFX.hint();
+  setTimeout(()=>box.classList.remove("show"), 4000);
+}
+
+function showOverlay(won) {
+  const ov = document.getElementById("overlay");
+  const title = document.getElementById("overlay-title");
+  const text = document.getElementById("overlay-text");
+  const nextBtn = document.getElementById("overlay-next");
+  if (won) {
+    title.textContent = "VAULT CLEARED";
+    title.style.color = "#3dff8a";
+    const par = optimalPar;
+    let msg = `Completed in ${moveCount} moves`;
+    if (par) msg += ` (Par: ${par})`;
+    if (par && moveCount<=par) msg += " ★ OPTIMAL!";
+    text.textContent = msg;
+    nextBtn.style.display = currentLevelIdx<levels.length-1 ? "" : "none";
+  } else {
+    title.textContent = "SYSTEM FAILURE";
+    title.style.color = "#ff5050";
+    text.textContent = "You were caught. Try again.";
+    nextBtn.style.display = "none";
+  }
+  ov.classList.add("show");
+}
+function hideOverlay() { document.getElementById("overlay").classList.remove("show"); }
+
+function watchAI() {
+  if (aiPlaying) return;
+  if (!level || !level.solution) { SFX.click(); return; }
+  aiPlaying = true;
+  aiQueue = level.solution.slice();
+  loadLevel(currentLevelIdx);
+  aiPlaying = true;
+  aiQueue = level.solution.slice();
+  const step = () => {
+    if (!aiPlaying || aiQueue.length===0) {
+      aiPlaying = false;
+      return;
+    }
+    const act = aiQueue.shift();
+    const res = stepState(level, state, act);
+    if (!res) { aiPlaying=false; return; }
+    state = res.state;
+    moveCount++;
+    if (res.meta.pushedCrate) SFX.push();
+    else if (res.meta.rotatedMirror) SFX.rotate();
+    else if (res.meta.usedPortal) SFX.portal();
+    else if (act!=="W") SFX.move();
+    updateHUD();
+    if (res.won) {
+      completedLevels.add(level.id);
+      SFX.win();
+      spawnParticles(state.px,state.py,"#3dff8a",20);
+      aiPlaying = false;
+      setTimeout(()=>showOverlay(true),300);
+      return;
+    }
+    aiTimer = setTimeout(step, 320);
+  };
+  aiTimer = setTimeout(step, 200);
+}
+
+function buildLevelSelect() {
+  const groups = document.getElementById("level-groups");
+  groups.innerHTML = "";
+  const chapters = [1,2,3];
+  const chNames = {1:"CHAPTER 1 — SPATIAL VAULTS",2:"CHAPTER 2 — OPTICS & PORTALS",3:"CHAPTER 3 — PATROL SYNTHESIS"};
+  for (const ch of chapters) {
+    const lvls = levels.filter(l=>l.chapter===ch);
+    if (lvls.length===0) continue;
+    const g = document.createElement("div");
+    g.className = "chapter-group";
+    g.innerHTML = `<div class="chapter-label">${chNames[ch]}</div>`;
+    const grid = document.createElement("div");
+    grid.className = "level-grid";
+    for (const lv of lvls) {
+      const btn = document.createElement("button");
+      btn.className = "lv-btn" + (completedLevels.has(lv.id)?" completed":"");
+      btn.innerHTML = `<span class="num">${lv.id}</span><span class="par">${lv.solution?lv.solution.length:"?"}</span>`;
+      btn.onclick = () => { loadLevel(levels.indexOf(lv)); document.getElementById("level-select").classList.remove("show"); SFX.click(); };
+      grid.appendChild(btn);
+    }
+    g.appendChild(grid);
+    groups.appendChild(g);
+  }
+}
+
+// ============ INIT ============
+async function init() {
+  try {
+    const resp = await fetch("./levels.json");
+    if (!resp.ok) throw new Error("Failed to load levels.json");
+    const data = await resp.json();
+    levels = data.levels.map(parseLevel);
+    // Compute optimal par via BFS (client-side, mirrors verifier)
+    for (const lv of levels) {
+      if (lv.solution) optimalPar = null; // will show per-level
+    }
+    loadLevel(0);
+    buildLevelSelect();
+    requestAnimationFrame(loop);
+  } catch (e) {
+    console.error(e);
+    document.getElementById("level-title").textContent = "Error loading levels.json";
+  }
+}
+
+let lastFrame = 0;
+function loop(ts) {
+  const dt = Math.min((ts-lastFrame)/1000, 0.05);
+  lastFrame = ts;
+  render(dt);
+  requestAnimationFrame(loop);
+}
+
+// ============ EVENTS ============
+window.addEventListener("keydown", (e) => {
+  initAudio();
+  const k = e.key.toLowerCase();
+  if (e.key==="ArrowUp"||k==="w") { e.preventDefault(); tryAction("U"); }
+  else if (e.key==="ArrowDown"||k==="s") { e.preventDefault(); tryAction("D"); }
+  else if (e.key==="ArrowLeft"||k==="a") { e.preventDefault(); tryAction("L"); }
+  else if (e.key==="ArrowRight"||k==="d") { e.preventDefault(); tryAction("R"); }
+  else if (e.key===" ") { e.preventDefault(); waitTurn(); }
+  else if (k==="z") { undo(); }
+  else if (k==="r") { restart(); }
+  else if (k==="h") { showHint(); }
+});
+
+document.getElementById("undo-btn").onclick = () => { initAudio(); undo(); };
+document.getElementById("reset-btn").onclick = () => { initAudio(); restart(); };
+document.getElementById("wait-btn").onclick = () => { initAudio(); waitTurn(); };
+document.getElementById("hint-btn").onclick = () => { initAudio(); showHint(); };
+document.getElementById("ai-btn").onclick = () => { initAudio(); watchAI(); };
+document.getElementById("select-btn").onclick = () => { initAudio(); buildLevelSelect(); document.getElementById("level-select").classList.add("show"); SFX.click(); };
+document.getElementById("close-select").onclick = () => { document.getElementById("level-select").classList.remove("show"); SFX.click(); };
+document.getElementById("mute-btn").onclick = () => {
+  muted = !muted;
+  document.getElementById("mute-btn").textContent = muted ? "🔇" : "🔊";
+};
+document.getElementById("overlay-next").onclick = () => {
+  hideOverlay();
+  if (currentLevelIdx<levels.length-1) loadLevel(currentLevelIdx+1);
+};
+document.getElementById("overlay-retry").onclick = () => { hideOverlay(); restart(); };
+
+window.addEventListener("resize", () => { resizeCanvas(); });
+
+init();
+</script>
+</body>
+</html>

@@ -12,25 +12,25 @@ Every single LLM call is metered to JSONL with **separate Local vs. Frontier tok
 
 ---
 
-## Reference Run Results (`DeepSeek V4.1 Flash` on DGX)
+## Complete 8-Run Reasoning-Effort Sweep (`DeepSeek V4.1 Flash` on DGX)
 
-We tested Local-Only vs. Hybrid across **both** default/`max` reasoning and **`reasoning_effort: "high"`** (passing vLLM's native `reasoning_effort` parameter) using the exact same 3-phase orchestrator + parallel forge harness:
+We ran **Local-Only** vs. **Hybrid** across all four vLLM `reasoning_effort` levels (`none → low → high → max/default`) using the exact same 3-phase orchestrator + parallel forge harness:
 
-| Metric | Local-Only (`max`/default, 64K) | **Local-Only (`high`, 64K)** | Hybrid (`max`/default, 24K) | **Hybrid (`high`, 24K)** |
-| :--- | :---: | :---: | :---: | :---: |
-| **Campaign Score** | 87 / 100 | **93 / 100** | 100 / 100 | **100 / 100** |
-| **Verified Levels Passed** | 13 / 15 | **14 / 15** *(L15 missing)* | 15 / 15 | **15 / 15** *(L15 par=30 on Try 1!)* |
-| **Chapter Par Ramp** | 12.8 → 15.2 → 14.2 | 14.2 → 16.0 → 18.3 | 12.6 → 14.2 → 17.8 | **12.8 → 15.4 → 19.0** *(avg `15.7`)* |
-| **Playable UI (`index.html`)** | 0 bytes *(2×64K loop)* | **YES (57.9 KB, Try 1!)** | YES (Try 1) | **YES (Try 1)** |
-| **Wall-Clock Time** | 1h 53m 34s | **1h 13m 43s** | ~29m | **~29m (`2.5×` faster than Local `high`)** |
-| **Active Local Tokens** | `1,144,571` | **`848,009`** | `375,391` | **`361,362`** *(saved **486.6K** local tok!)* |
-| **Active Frontier Tokens** | `0` | `0` | `50,807` *(11.9%)* | **`59,705`** *(14.2%)* |
-| **Combined Active Tokens** | `1,144,571` | **`848,009`** | `426,198` (`2.7×` less) | **`421,067`** (**`2.0×` fewer total!**) |
+| `reasoning_effort` | Track | Score | Passed | Playable UI | Wall-Clock | Active Local | Active Frontier | Combined Active | Hybrid Advantage |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`none`** *(0 thinking)* | Local-Only | 42 / 100 | 1 / 15 | YES *(39.6 KB)* | 5m 10s | 83.6K | 0 | 83.6K | *Lower floor: 0 thinking* |
+| **`none`** *(0 thinking)* | Hybrid *(no esc)* | 38 / 100 | 2 / 15 | YES | ~1m | 21.2K | 37.7K | 59.0K | *fails spatial puzzles* |
+| **`low`** ⭐ **Sweet Spot** | Local-Only | 92 / 100 | 15 / 15 | **NO** *(0 bytes)* | 52m 44s | 572.6K | 0 | 572.6K | — |
+| **`low`** ⭐ **Sweet Spot** | **Hybrid** | **100 / 100** | **15 / 15** | **YES** | **~22m** | **251.7K** | **50.8K** *(16.8%)* | **302.5K** | **1.9× fewer tok · 2.4× faster** |
+| **`high`** *(Both UI)* | Local-Only | 93 / 100 | 14 / 15 | **YES** *(57.9 KB)* | 1h 13m | 848.0K | 0 | 848.0K | — |
+| **`high`** *(Both UI)* | **Hybrid** | **100 / 100** | **15 / 15** | **YES** | **~29m** | **361.4K** | **59.7K** *(14.2%)* | **421.1K** | **2.0× fewer tok · 2.5× faster** |
+| **`max` / default** | Local-Only | 87 / 100 | 13 / 15 | **NO** *(0 bytes)* | 1h 53m | 1,144.6K | 0 | 1,144.6K | — |
+| **`max` / default** | **Hybrid** | **100 / 100** | **15 / 15** | **YES** | **~29m** | **375.4K** | **50.8K** *(11.9%)* | **426.2K** | **2.7× fewer tok · 3.9× faster** |
 
 ### Key Takeaways
-1. **The vLLM `reasoning_effort` Discovery:** vLLM's OpenAI schema uses `"reasoning_effort"` (not `"thinking_level"`). Switching to native `"reasoning_effort": "high"` cured DeepSeek's 64K overthinking loop on `index.html` — unlocking a crisp, playable **57.9 KB Canvas game** (`runs/local-only-high/index.html`) and lifting Local-Only to **93/100 (14/15 PASS)**!
-2. **Hybrid Still Wins Every Axis — Now with Both Games Playable Side-by-Side:** Even against Local-Only's strongest `93/100` run, **Hybrid (`high`)** still reached **100/100** (including a **30-move `L15` finale** forged locally on Try 1), finished **2.5× faster** (`29m` vs `1h 13m`), and used **2.0× fewer total active tokens** (`421.1K` vs `848.0K`).
-3. **Toggle Both Experiments Live:** Open [the live GitHub Pages dashboard](https://ivanfioravanti.github.io/hybrid-ai-showdown/) and switch between **`reasoning_effort: high (Both Playable)`** and **`default / max (64K)`** right in the top bar!
+1. **Hybrid Unlocks the `reasoning_effort: "low"` Goldilocks Zone:** With Frontier scoping & architecture, the local swarm only needs **`low`** reasoning to hit **100/100 (`15/15` + full playable UI)** in **~22 minutes** and **302.5K combined active tokens** — **2.8× fewer tokens & 3.3× faster** than Local-Only's best playable run (`high`: `848.0K`, `1h 13m`, `93/100`).
+2. **Local-Only's Painful Tradeoff:** At `none`, Local-Only builds a 39.6 KB UI in 92s (`reason=0`) but collapses on puzzles (`1/15`). At `low` and `max`, it solves puzzles (`13–15/15`) but gets trapped in 64K reasoning loops on `index.html` (`0 bytes`). Only `high` emits both UI + puzzles (`93/100`), at 848K tokens and 74 minutes while still missing `L15`.
+3. **Toggle All 4 Experiments Live:** Open [the live GitHub Pages dashboard](https://ivanfioravanti.github.io/hybrid-ai-showdown/) and switch between **`high`**, **`low`**, **`max`**, and **`none`** right in the top bar!
 
 ---
 
