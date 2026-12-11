@@ -5,7 +5,7 @@
     "base_url": "http://localhost:8000/v1",
     "api_key": "not-needed",
     "model": "deepseek-v4.1-flash",
-    "thinking_level": "max",
+    "reasoning_effort": "high",
     "temperature": 0.6,
     "max_tokens": 32768,
     "timeout_seconds": 600,

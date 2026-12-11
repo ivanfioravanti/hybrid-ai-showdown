@@ -52,6 +52,37 @@
       font-size: 12px;
       color: var(--muted);
     }
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .preset-switch {
+      display: inline-flex;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .preset-btn {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .preset-btn:hover { color: var(--text); }
+    .preset-btn.active {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(168, 85, 247, 0.28));
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(168, 85, 247, 0.55);
+    }
     main { padding: 24px 32px 48px; max-width: 1600px; margin: 0 auto; }
 
     .kpi-grid {
@@ -273,7 +304,10 @@
       <h1>PRISM VAULT — LOCAL-ONLY vs. HYBRID SHOWDOWN</h1>
       <div class="subtitle" id="subline">Loading telemetry from compare/report.json…</div>
     </div>
-    <div class="meta-pill" id="cfg-pill">Local model: …</div>
+    <div class="header-controls">
+      <div class="preset-switch" id="preset-switch" style="display:none"></div>
+      <div class="meta-pill" id="cfg-pill">Local model: …</div>
+    </div>
   </header>
 
   <main>
@@ -307,7 +341,7 @@
       <div class="card">
         <div class="card-head">
           <div>
-            <h2>Track B — Hybrid (Frontier + Local) <a class="open-link" href="../runs/hybrid/index.html" target="_blank">Open full ↗</a></h2>
+            <h2>Track B — Hybrid (Frontier + Local) <a class="open-link" id="hy-open-link" href="../runs/hybrid/index.html" target="_blank">Open full ↗</a></h2>
           </div>
           <span class="badge badge-hybrid" id="hy-badge">Pending</span>
         </div>
@@ -392,29 +426,33 @@
       }
     }
 
-    async function boot() {
-      let report;
-      try {
-        const res = await fetch("./report.json?t=" + Date.now());
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        report = await res.json();
-      } catch (err) {
-        document.getElementById("subline").textContent = "Run `python3 tools/metrics.py report` to generate compare/report.json.";
-        return;
-      }
+    let globalReport = null;
+    let currentPresetKey = null;
 
-      const lo = report.runs["local-only"];
-      const hy = report.runs["hybrid"];
+    function renderPreset(pkey) {
+      currentPresetKey = pkey;
+      const report = globalReport;
+      const preset = (report.presets && report.presets[pkey]) || {
+        label: "Default",
+        comparison: report.comparison,
+        runs: report.runs,
+      };
+      const lo = preset.runs["local-only"];
+      const hy = preset.runs["hybrid"];
       const loV = lo.verify || {};
       const hyV = hy.verify || {};
 
-      document.getElementById("subline").textContent =
-        `Generated ${new Date(report.generated_at).toLocaleString()} • Deterministic BFS + Anti-Cheese Verifier`;
-      document.getElementById("cfg-pill").textContent =
-        `Local: ${report.local_config.model} (thinking=${report.local_config.thinking_level || "default"})`;
+      document.querySelectorAll(".preset-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.key === pkey);
+      });
 
-      const delta = report.comparison.quality_delta;
-      const lev = report.comparison.hybrid_leverage_ratio;
+      document.getElementById("subline").textContent =
+        `${preset.label} • Deterministic BFS + Anti-Cheese Verifier`;
+      document.getElementById("cfg-pill").textContent =
+        `Local: ${report.local_config.model} (${pkey === "high" ? "reasoning_effort=high" : "default / max"})`;
+
+      const delta = preset.comparison.quality_delta;
+      const lev = preset.comparison.hybrid_leverage_ratio;
 
       document.getElementById("kpis").innerHTML = `
         <div class="kpi">
@@ -428,14 +466,14 @@
           <div class="kpi-sub">${fmt(hy.tokens.frontier.active_tokens)} frontier / ${fmt(hy.tokens.active_total)} active tokens</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">Frontier Token Leverage</div>
-          <div class="kpi-val" style="color:var(--local)">${lev ? lev + "×" : "—"}</div>
-          <div class="kpi-sub">Active local tokens per Frontier token (${hy.tokens.output_leverage_ratio ? hy.tokens.output_leverage_ratio + "× output" : "—"})</div>
+          <div class="kpi-label">Active Token Efficiency</div>
+          <div class="kpi-val" style="color:var(--local)">${lo.tokens.active_total && hy.tokens.active_total ? (lo.tokens.active_total / hy.tokens.active_total).toFixed(1) + "×" : (lev ? lev + "×" : "—")}</div>
+          <div class="kpi-sub">Fewer total active tokens (${fmt(hy.tokens.active_total)} vs ${fmt(lo.tokens.active_total)})</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">Hybrid API Cost</div>
-          <div class="kpi-val">$${hy.tokens.total_cost_usd.toFixed(4)}</div>
-          <div class="kpi-sub">Local-Only: $0.00 • Local speed: ${hy.tokens.local.avg_tok_per_sec || lo.tokens.local.avg_tok_per_sec || 0} tok/s</div>
+          <div class="kpi-label">Frontier Leverage &amp; Speed</div>
+          <div class="kpi-val">${lev ? lev + "×" : "—"} <span style="font-size:15px;color:var(--muted)">local/frontier</span></div>
+          <div class="kpi-sub">Local speed: ${hy.tokens.local.avg_tok_per_sec || lo.tokens.local.avg_tok_per_sec || 0} tok/s • Est API: $${hy.tokens.total_cost_usd.toFixed(2)}</div>
         </div>
       `;
 
@@ -524,14 +562,51 @@
       document.getElementById("hy-badge").textContent =
         `${hyV.campaignScore || 0}/100 • ${hyV.passedCount || 0}/15 Pass`;
 
-      if (!lo.has_game_html) {
-        const loLink = document.getElementById("lo-open-link");
-        if (loLink) loLink.style.display = "none";
+      const loLink = document.getElementById("lo-open-link");
+      if (loLink) {
+        loLink.style.display = lo.has_game_html ? "inline" : "none";
+        loLink.href = `../runs/${lo.run}/index.html`;
       }
-      renderStage(document.getElementById("lo-stage"), lo, "python3 tools/local_orchestrator.py --reset --max-tokens 65536");
+      const hyLink = document.getElementById("hy-open-link");
+      if (hyLink) {
+        hyLink.style.display = hy.has_game_html ? "inline" : "none";
+        hyLink.href = `../runs/${hy.run}/index.html`;
+      }
+
+      renderStage(document.getElementById("lo-stage"), lo, "python3 tools/local_orchestrator.py --reset --reasoning-effort high --max-tokens 65536");
       renderStage(document.getElementById("hy-stage"), hy, "Follow HYBRID_PLAYBOOK.md with Antigravity / Claude Code / Codex");
       renderCells(document.getElementById("lo-cells"), loV);
       renderCells(document.getElementById("hy-cells"), hyV);
+    }
+
+    async function boot() {
+      try {
+        const res = await fetch("./report.json?t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        globalReport = await res.json();
+      } catch (err) {
+        document.getElementById("subline").textContent = "Run `python3 tools/metrics.py report` to generate compare/report.json.";
+        return;
+      }
+
+      const presets = globalReport.presets || {};
+      const keys = Object.keys(presets);
+      const sw = document.getElementById("preset-switch");
+      if (keys.length > 1) {
+        sw.style.display = "inline-flex";
+        sw.innerHTML = "";
+        keys.forEach((k) => {
+          const btn = document.createElement("button");
+          btn.className = "preset-btn";
+          btn.dataset.key = k;
+          btn.textContent = k === "high" ? "reasoning_effort: high (Both Playable)" : "default / max (64K)";
+          btn.onclick = () => renderPreset(k);
+          sw.appendChild(btn);
+        });
+      }
+      const urlPreset = new URLSearchParams(window.location.search).get("preset");
+      const startKey = (urlPreset && presets[urlPreset]) ? urlPreset : (globalReport.default_preset || keys[0] || "max");
+      renderPreset(startKey);
     }
     boot();
   </script>

@@ -1,0 +1,109 @@
+{
+  "game": "PRISM VAULT",
+  "chapters": [
+    {
+      "id": 1,
+      "name": "Cold Lock Atrium"
+    },
+    {
+      "id": 2,
+      "name": "Refraction Gallery"
+    },
+    {
+      "id": 3,
+      "name": "Sentinel Nexus"
+    }
+  ],
+  "levels": [
+    {
+      "id": 1,
+      "chapter": 1,
+      "title": "First Lock",
+      "concept": "A compact two-room vault where the only route to the exit is through a gate wired to a single pressure plate. The player must push the lone crate two tiles onto the plate, then circle through the opened gate, establishing the core push-to-open loop."
+    },
+    {
+      "id": 2,
+      "chapter": 1,
+      "title": "Forked Key",
+      "concept": "The data key sits in a dead-end branch blocked by a crate, and the same crate is the only weight for the pressure plate. The player must push the crate out to free the key, route it around a corner onto the plate, then pass the gate."
+    },
+    {
+      "id": 3,
+      "chapter": 1,
+      "title": "Twin Plates",
+      "concept": "Two pressure plates flank a central gate, and two crates start in staggered positions that can trap each other in corners. The player must push each crate onto its plate in the right order, then collect the key from the middle chamber and exit while both plates stay depressed."
+    },
+    {
+      "id": 4,
+      "chapter": 1,
+      "title": "Two-Stage Lock",
+      "concept": "The first plate opens an inner gate to a key alcove, while the second plate controls the exit; only one crate can reach the second plate before the inner gate closes. The player must park the first crate on the gate plate, collect the key, then push the second crate onto the exit plate."
+    },
+    {
+      "id": 5,
+      "chapter": 1,
+      "title": "Ring of Weights",
+      "concept": "Three plates ring a central exit, and three crates begin in a cramped storage bay with separate choke points. The player must route each crate onto its plate without blocking the others, collect the corner key, and navigate the opened gate ring to the exit."
+    },
+    {
+      "id": 6,
+      "chapter": 2,
+      "title": "Mirror Misalign",
+      "concept": "A single emitter fires across a room toward a receiver, but one mirror is misaligned and the gate stays closed. The player must step into the mirror to rotate it, redirect the beam into the receiver, and walk through the opened gate."
+    },
+    {
+      "id": 7,
+      "chapter": 2,
+      "title": "Portal Receiver",
+      "concept": "The receiver sits in a sealed alcove reachable only by a paired portal, and the beam must be redirected before the portal route is safe. The player must rotate a mirror to light the receiver, then push a crate through the portal to block a second beam that would zap the arrival tile."
+    },
+    {
+      "id": 8,
+      "chapter": 2,
+      "title": "Shielded Relay",
+      "concept": "Two mirrors must be rotated in sequence to bounce a beam around a central wall and into a receiver, while a crate must be pushed into the beam path to shield the player's only walkway. The exit gate opens only when the receiver is lit and the crate holds a plate, so the player alternates between optics and spatial routing."
+    },
+    {
+      "id": 9,
+      "chapter": 2,
+      "title": "Loop Key",
+      "concept": "The emitter's beam must be routed through a portal to reach a receiver in an isolated chamber, but the portal only accepts the beam after a near-side mirror is rotated. The player must rotate the mirror, traverse the portal to collect the key, and push a crate onto a plate that keeps the exit gate open."
+    },
+    {
+      "id": 10,
+      "chapter": 2,
+      "title": "Quadrant Relay",
+      "concept": "A four-mirror relay splits the vault into quadrants, and three mirrors must be rotated in the correct order while a portal crosses a beam-blocked corridor. A crate on a pressure plate holds the exit gate open, but the crate can only reach the plate by being pushed through the second portal after the receiver is lit."
+    },
+    {
+      "id": 11,
+      "chapter": 3,
+      "title": "Sweeping Sentinel",
+      "concept": "A single drone sweeps a narrow corridor between the player and the key, and its facing cone makes a direct approach lethal. The player must time movement to slip behind it, push a crate into its path to block the patrol, and use that same crate to depress the exit plate."
+    },
+    {
+      "id": 12,
+      "chapter": 3,
+      "title": "Beam Lane",
+      "concept": "A drone patrols the only safe lane across a laser field, and the player must rotate a mirror to redirect the beam into a receiver that opens a side gate. The drone's route crosses the mirror tile, so the player must block it with a crate before rotating, then use the opened gate to reach the exit."
+    },
+    {
+      "id": 13,
+      "chapter": 3,
+      "title": "Portal Pingpong",
+      "concept": "Two drones ping-pong through a central portal hub, and the player must push a crate onto a plate to open the gate without letting the crate block the portal's twin. A mirror rotation lights a receiver that deactivates a lethal beam, giving the player a narrow window to traverse the portal and collect the key."
+    },
+    {
+      "id": 14,
+      "chapter": 3,
+      "title": "Ring Patrol",
+      "concept": "Three drones guard a ring-shaped vault, and the player must use a crate to jam one patrol while rotating two mirrors to route a beam into a receiver. The receiver opens the inner gate, but the key lies on the far side of a portal that only becomes safe after the beam is redirected away from the player's arrival tile."
+    },
+    {
+      "id": 15,
+      "chapter": 3,
+      "title": "Prism Sentinel",
+      "concept": "The final vault combines a three-plate gate, a portal loop, two mirrors, and three synchronized drones; the player must first block a drone with a crate to safely rotate the mirrors, then push that crate through the portal onto the last plate. The receiver must be lit at the same moment all plates are held, so the solution demands a precise order of mirror rotations, portal traversal, and drone-timing waits."
+    }
+  ]
+}

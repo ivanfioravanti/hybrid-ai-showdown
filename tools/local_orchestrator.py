@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -311,13 +312,20 @@ def phase3_escalation(levels_path: Path, cfg: dict[str, Any], max_tokens: int) -
 
 
 def main() -> int:
+    global RUN_NAME, RUN_DIR
     parser = argparse.ArgumentParser(description="Run Fair Local-Only Orchestrator + Local Swarm for PRISM VAULT")
-    parser.add_argument("--reset", action="store_true", help="Clean runs/local-only/ before starting")
+    parser.add_argument("--run", default="local-only", help="Run directory name under runs/ (default: local-only)")
+    parser.add_argument("--reset", action="store_true", help="Clean runs/<run>/ before starting")
     parser.add_argument("--concurrency", type=int, default=5)
     parser.add_argument("--max-attempts", type=int, default=3)
     parser.add_argument("--max-tokens", type=int, default=None, help="Max output+reasoning tokens per call (default: config.json)")
     parser.add_argument("--timeout", type=int, default=None, help="HTTP timeout in seconds per call (auto-scaled with max-tokens)")
+    parser.add_argument("--thinking-level", "--reasoning-effort", dest="reasoning_effort", default=None, help="Override reasoning_effort (none, minimal, low, medium, high, xhigh, max, ultra)")
+    parser.add_argument("--thinking-budget", type=int, default=None, help="Optional thinking_token_budget cap for vLLM")
     args = parser.parse_args()
+
+    RUN_NAME = args.run
+    RUN_DIR = ROOT_DIR / "runs" / RUN_NAME
 
     if args.reset and RUN_DIR.exists():
         shutil.rmtree(RUN_DIR)
@@ -325,6 +333,14 @@ def main() -> int:
     (RUN_DIR / "metrics").mkdir(parents=True, exist_ok=True)
 
     cfg = load_config()
+    if args.reasoning_effort is not None:
+        cfg["local"]["reasoning_effort"] = args.reasoning_effort or None
+        cfg["local"]["thinking_level"] = args.reasoning_effort or None
+        os.environ["LOCAL_REASONING_EFFORT"] = args.reasoning_effort
+        os.environ["LOCAL_THINKING_LEVEL"] = args.reasoning_effort
+    if args.thinking_budget is not None:
+        cfg["local"]["thinking_token_budget"] = args.thinking_budget
+        os.environ["LOCAL_THINKING_BUDGET"] = str(args.thinking_budget)
     max_tokens = args.max_tokens or cfg["local"].get("max_tokens", 32768)
     timeout_seconds = args.timeout or max(cfg["local"].get("timeout_seconds", 600), max_tokens // 30)
     cfg["local"]["max_tokens"] = max_tokens

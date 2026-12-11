@@ -12,24 +12,25 @@ Every single LLM call is metered to JSONL with **separate Local vs. Frontier tok
 
 ---
 
-## Reference Run Results (`DeepSeek V4.1 Flash`, `thinking_level=max` on DGX)
+## Reference Run Results (`DeepSeek V4.1 Flash` on DGX)
 
-We tested Local-Only at both **32K** and **64K (`65,536`, zero timeouts)** `max_tokens` against the same 3-phase orchestrator + parallel forge harness:
+We tested Local-Only vs. Hybrid across **both** default/`max` reasoning and **`reasoning_effort: "high"`** (passing vLLM's native `reasoning_effort` parameter) using the exact same 3-phase orchestrator + parallel forge harness:
 
-| Metric | Track A: **Local-Only (32K)** | Track A: **Local-Only (64K, 0 timeouts)** | Track B: **Hybrid** *(Neon + Local 24K)* |
-| :--- | :---: | :---: | :---: |
-| **Campaign Score** | 67 / 100 | **87 / 100** | **100 / 100 (`+13 pts`)** |
-| **Verified Levels Passed** | 11 / 15 *(4 timeouts)* | **13 / 15** *(15/15 solvable; L14/15 failed)* | **15 / 15** *(14/15 local + 1-line fix L07)* |
-| **Playable Game UI (`index.html`)** | Failed *(2×32K reasoning)* | **Failed** *(2×64K = 131K reasoning, 0 bytes)* | **Complete** *(Canvas + Web Audio + AI Replay)* |
-| **Wall-Clock Time** | 83m 43s | **1h 53m 34s** (`6,814s`) | **~29m** — **3.9× faster** |
-| **Active Local Tokens** | 478.5K *(+11 timeouts)* | **`1,144,571`** (`1,177,083` total) | **`375,391`** (`387,935` total) |
-| **Active Frontier Tokens** | `0` | `0` | **`50,807`** *(+753.1K cache)* |
-| **Combined Active Tokens** | `478.5K+` | **`1,144,571`** | **`426,198`** (**2.7× fewer total!**) |
-| **Estimated Cloud Cost** | `$0.00` | `$0.00` | **`$0.85`** |
+| Metric | Local-Only (`max`/default, 64K) | **Local-Only (`high`, 64K)** | Hybrid (`max`/default, 24K) | **Hybrid (`high`, 24K)** |
+| :--- | :---: | :---: | :---: | :---: |
+| **Campaign Score** | 87 / 100 | **93 / 100** | 100 / 100 | **100 / 100** |
+| **Verified Levels Passed** | 13 / 15 | **14 / 15** *(L15 missing)* | 15 / 15 | **15 / 15** *(L15 par=30 on Try 1!)* |
+| **Chapter Par Ramp** | 12.8 → 15.2 → 14.2 | 14.2 → 16.0 → 18.3 | 12.6 → 14.2 → 17.8 | **12.8 → 15.4 → 19.0** *(avg `15.7`)* |
+| **Playable UI (`index.html`)** | 0 bytes *(2×64K loop)* | **YES (57.9 KB, Try 1!)** | YES (Try 1) | **YES (Try 1)** |
+| **Wall-Clock Time** | 1h 53m 34s | **1h 13m 43s** | ~29m | **~29m (`2.5×` faster than Local `high`)** |
+| **Active Local Tokens** | `1,144,571` | **`848,009`** | `375,391` | **`361,362`** *(saved **486.6K** local tok!)* |
+| **Active Frontier Tokens** | `0` | `0` | `50,807` *(11.9%)* | **`59,705`** *(14.2%)* |
+| **Combined Active Tokens** | `1,144,571` | **`848,009`** | `426,198` (`2.7×` less) | **`421,067`** (**`2.0×` fewer total!**) |
 
-### Why Frontier Orchestration Won (Even Against a 64K Local Cap)
-1. **Brute-Force 64K Helped Puzzles, Not Orchestration:** Giving `DeepSeek V4.1 Flash` a full 64K budget with zero timeouts lifted its puzzle score from `67 → 87/100` (`13/15` passed), proving the local model is genuinely strong on scoped puzzles. **However**, doubling `max_tokens` to 64K simply doubled its overthinking loop on open-ended frontend engineering (`2 × 65,536` pure reasoning tokens → `0` bytes of `index.html`) and burned **173.9K tokens** failing all 4 Phase-3 escalations on `L14` & `L15`.
-2. **2.7× Fewer Active Tokens & 3.9× Faster:** Spending just **`50.8K` active Frontier tokens (`11.9%`)** on clean architecture, crisp level scoping, and a **1-line escalation fix** on `L07` (`#...G...#` → `####G####`) saved **`769.2K` local tokens**, ran **3.9× faster**, shipped a complete playable UI, and hit **100/100**.
+### Key Takeaways
+1. **The vLLM `reasoning_effort` Discovery:** vLLM's OpenAI schema uses `"reasoning_effort"` (not `"thinking_level"`). Switching to native `"reasoning_effort": "high"` cured DeepSeek's 64K overthinking loop on `index.html` — unlocking a crisp, playable **57.9 KB Canvas game** (`runs/local-only-high/index.html`) and lifting Local-Only to **93/100 (14/15 PASS)**!
+2. **Hybrid Still Wins Every Axis — Now with Both Games Playable Side-by-Side:** Even against Local-Only's strongest `93/100` run, **Hybrid (`high`)** still reached **100/100** (including a **30-move `L15` finale** forged locally on Try 1), finished **2.5× faster** (`29m` vs `1h 13m`), and used **2.0× fewer total active tokens** (`421.1K` vs `848.0K`).
+3. **Toggle Both Experiments Live:** Open [the live GitHub Pages dashboard](https://ivanfioravanti.github.io/hybrid-ai-showdown/) and switch between **`reasoning_effort: high (Both Playable)`** and **`default / max (64K)`** right in the top bar!
 
 ---
 
@@ -67,10 +68,10 @@ export LOCAL_THINKING_LEVEL=""   # leave empty if your server doesn't use thinki
 export LOCAL_BASE_URL="http://localhost:1234/v1"
 export LOCAL_MODEL="deepseek-v4.1-flash"
 
-# Example: vLLM / SGLang / DGX (with custom max_tokens & timeout)
+# Example: vLLM / SGLang / DGX (with custom reasoning_effort, max_tokens & timeout)
 export LOCAL_BASE_URL="http://localhost:8000/v1"
 export LOCAL_MODEL="deepseek-v4.1-flash"
-export LOCAL_THINKING_LEVEL="max"
+export LOCAL_REASONING_EFFORT="high"
 export LOCAL_MAX_TOKENS="65536"
 export LOCAL_TIMEOUT_SECONDS="2100"
 ```
@@ -81,10 +82,10 @@ python3 tools/local_worker.py ping
 ```
 
 ### 2. Run Track A — Local-Only Orchestrator (Zero Frontier Tokens)
-Runs the exact same 3-phase pipeline (Phase 1: brief + `index.html`, Phase 2: parallel 15-level forge, Phase 3: local escalation) using **only your local model**. Pass `--max-tokens` (e.g. `32768` or `65536`) directly on the CLI:
+Runs the exact same 3-phase pipeline (Phase 1: brief + `index.html`, Phase 2: parallel 15-level forge, Phase 3: local escalation) using **only your local model**. Pass `--reasoning-effort` and `--max-tokens` directly on the CLI:
 
 ```bash
-python3 tools/local_orchestrator.py --reset --concurrency 5 --max-attempts 3 --max-tokens 65536
+python3 tools/local_orchestrator.py --reset --reasoning-effort high --concurrency 5 --max-attempts 3 --max-tokens 65536
 ```
 
 *(There is also an autonomous tool-calling single-agent runner at `tools/local_agent_runner.py` if you want to compare against a monolithic local coding loop.)*

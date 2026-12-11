@@ -54,7 +54,13 @@ def load_config() -> dict[str, Any]:
         lcfg["provider_label"] = os.environ["LOCAL_PROVIDER_LABEL"]
     if "LOCAL_THINKING_LEVEL" in os.environ:
         val = os.environ["LOCAL_THINKING_LEVEL"].strip()
+        lcfg["reasoning_effort"] = val if val else None
         lcfg["thinking_level"] = val if val else None
+    if "LOCAL_REASONING_EFFORT" in os.environ:
+        val = os.environ["LOCAL_REASONING_EFFORT"].strip()
+        lcfg["reasoning_effort"] = val if val else None
+    if os.environ.get("LOCAL_THINKING_BUDGET"):
+        lcfg["thinking_token_budget"] = int(os.environ["LOCAL_THINKING_BUDGET"])
     return cfg
 
 
@@ -124,9 +130,12 @@ def call_local_chat(
         "temperature": temperature if temperature is not None else lcfg.get("temperature", 0.6),
         "max_tokens": max_tokens if max_tokens is not None else lcfg.get("max_tokens", 32768),
     }
-    thinking_level = lcfg.get("thinking_level")
-    if thinking_level:
-        payload["thinking_level"] = thinking_level
+    reasoning_effort = lcfg.get("reasoning_effort") or lcfg.get("thinking_level")
+    thinking_budget = lcfg.get("thinking_token_budget")
+    if reasoning_effort:
+        payload["reasoning_effort"] = reasoning_effort
+    if thinking_budget:
+        payload["thinking_token_budget"] = int(thinking_budget)
     if tools:
         payload["tools"] = tools
         payload["tool_choice"] = "auto"
@@ -149,23 +158,19 @@ def call_local_chat(
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))
 
-    used_thinking_param = "thinking_level" if thinking_level else None
+    used_thinking_param = "reasoning_effort" if reasoning_effort else None
     try:
         raw_resp = _post(payload)
     except urllib.error.HTTPError as exc:
         err_body = exc.read().decode("utf-8", errors="replace")
-        # Fallback if a server rejects top-level thinking_level
-        if exc.code in (400, 422) and "thinking_level" in payload and "thinking_level" in err_body:
-            payload.pop("thinking_level", None)
-            payload["chat_template_kwargs"] = {"thinking_level": thinking_level}
-            used_thinking_param = "chat_template_kwargs.thinking_level"
-            try:
-                raw_resp = _post(payload)
-            except urllib.error.HTTPError:
-                payload.pop("chat_template_kwargs", None)
-                payload["reasoning_effort"] = "high" if thinking_level == "max" else thinking_level
-                used_thinking_param = "reasoning_effort"
-                raw_resp = _post(payload)
+        # Fallback if a server rejects reasoning_effort or thinking_token_budget
+        if exc.code in (400, 422) and ("reasoning_effort" in payload or "thinking_token_budget" in payload):
+            payload.pop("thinking_token_budget", None)
+            if "reasoning_effort" in payload:
+                payload.pop("reasoning_effort", None)
+                payload["thinking_level"] = reasoning_effort
+                used_thinking_param = "thinking_level"
+            raw_resp = _post(payload)
         else:
             raise RuntimeError(f"Local LLM HTTP {exc.code}: {err_body}") from exc
 
@@ -179,7 +184,9 @@ def call_local_chat(
         "tier": "local",
         "provider": provider_label,
         "model": raw_resp.get("model") or lcfg["model"],
-        "thinking_level": thinking_level,
+        "thinking_level": reasoning_effort,
+        "reasoning_effort": reasoning_effort,
+        "thinking_token_budget": thinking_budget,
         "thinking_param": used_thinking_param,
         "role": role,
         "prompt_tokens": usage["prompt_tokens"],
@@ -518,7 +525,7 @@ def cmd_forge(args: argparse.Namespace) -> int:
     if args.timeout:
         cfg["local"]["timeout_seconds"] = args.timeout
     print(
-        f"Starting Local Level Forge ({cfg['local']['model']}, thinking_level={cfg['local'].get('thinking_level')}, max_tokens={max_tokens}) "
+        f"Starting Local Level Forge ({cfg['local']['model']}, reasoning_effort={cfg['local'].get('reasoning_effort') or cfg['local'].get('thinking_level')}, max_tokens={max_tokens}) "
         f"for levels {target_ids} | max_attempts={args.max_attempts} | concurrency={concurrency}",
         flush=True,
     )

@@ -379,64 +379,101 @@ def load_run_summary(run_name: str) -> dict[str, Any]:
     }
 
 
+def build_preset(local_run: str, hybrid_run: str, label: str, local_cap_label: str) -> dict[str, Any]:
+    lo = load_run_summary(local_run)
+    hy = load_run_summary(hybrid_run)
+    lo_score = (lo["verify"] or {}).get("campaignScore", 0)
+    hy_score = (hy["verify"] or {}).get("campaignScore", 0)
+    return {
+        "label": label,
+        "local_cap_label": local_cap_label,
+        "comparison": {
+            "quality_delta": hy_score - lo_score,
+            "local_only_tokens": lo["tokens"]["total"],
+            "local_only_active_tokens": lo["tokens"]["active_total"],
+            "hybrid_total_tokens": hy["tokens"]["total"],
+            "hybrid_active_tokens": hy["tokens"]["active_total"],
+            "hybrid_frontier_tokens": hy["tokens"]["frontier"]["active_tokens"],
+            "hybrid_local_tokens": hy["tokens"]["local"]["active_tokens"],
+            "hybrid_frontier_share_pct": hy["tokens"]["active_frontier_share_pct"],
+            "hybrid_leverage_ratio": hy["tokens"]["frontier_leverage_ratio"],
+        },
+        "runs": {
+            "local-only": lo,
+            "hybrid": hy,
+        },
+    }
+
+
 def cmd_report(_args: argparse.Namespace) -> int:
     cfg = load_config()
-    local_only = load_run_summary("local-only")
-    hybrid = load_run_summary("hybrid")
+    presets: dict[str, Any] = {}
+    has_high = (ROOT_DIR / "runs" / "local-only-high" / "metrics" / "tokens.jsonl").exists() and (
+        ROOT_DIR / "runs" / "hybrid-high" / "metrics" / "tokens.jsonl"
+    ).exists()
+    if has_high:
+        presets["high"] = build_preset(
+            "local-only-high",
+            "hybrid-high",
+            "reasoning_effort: high (Both Playable · 93 vs 100)",
+            "64K",
+        )
+    presets["max"] = build_preset(
+        "local-only",
+        "hybrid",
+        "default / max (64K · 87 vs 100)",
+        "64K",
+    )
 
-    lo_score = (local_only["verify"] or {}).get("campaignScore", 0)
-    hy_score = (hybrid["verify"] or {}).get("campaignScore", 0)
+    default_key = "high" if has_high else "max"
+    primary = presets[default_key]
 
     report = {
         "generated_at": now_iso(),
         "game": cfg.get("game", "PRISM VAULT"),
+        "default_preset": default_key,
         "local_config": {
             "base_url": cfg["local"]["base_url"],
             "model": cfg["local"]["model"],
-            "thinking_level": cfg["local"].get("thinking_level"),
+            "reasoning_effort": cfg["local"].get("reasoning_effort") or cfg["local"].get("thinking_level"),
+            "thinking_level": cfg["local"].get("reasoning_effort") or cfg["local"].get("thinking_level"),
         },
-        "comparison": {
-            "quality_delta": hy_score - lo_score,
-            "local_only_tokens": local_only["tokens"]["total"],
-            "hybrid_total_tokens": hybrid["tokens"]["total"],
-            "hybrid_frontier_tokens": hybrid["tokens"]["frontier"]["total_tokens"],
-            "hybrid_local_tokens": hybrid["tokens"]["local"]["total_tokens"],
-            "hybrid_frontier_share_pct": hybrid["tokens"]["frontier_share_pct"],
-            "hybrid_leverage_ratio": hybrid["tokens"]["frontier_leverage_ratio"],
-        },
-        "runs": {
-            "local-only": local_only,
-            "hybrid": hybrid,
-        },
+        "comparison": primary["comparison"],
+        "runs": primary["runs"],
+        "presets": presets,
     }
 
     REPORT_OUT.parent.mkdir(parents=True, exist_ok=True)
     REPORT_OUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
     # Pretty CLI summary
-    print("\nPRISM VAULT — LOCAL-ONLY vs. HYBRID SHOWDOWN REPORT")
-    print("=" * 72)
-    for label, r in [("LOCAL-ONLY", local_only), ("HYBRID    ", hybrid)]:
-        v = r["verify"] or {}
-        t = r["tokens"]
-        print(
-            f"{label} | Score: {v.get('campaignScore', 0):>3}/100 | Passed: {v.get('passedCount', 0):>2}/15 "
-            f"| Solvable: {v.get('solvableCount', 0):>2}/15 | AvgPar: {v.get('avgPar', 0):>4}"
-        )
-        print(
-            f"           | Total Tokens: {t['total']:>10,} "
-            f"| Local: {t['local']['total_tokens']:>10,} (in={t['local']['prompt_tokens']:,}, out={t['local']['completion_tokens']:,}, reason={t['local']['reasoning_tokens']:,})"
-        )
-        if t["frontier"]["total_tokens"] > 0 or label.strip() == "HYBRID":
+    print(f"\nPRISM VAULT — LOCAL-ONLY vs. HYBRID SHOWDOWN REPORT (default preset: {default_key})")
+    for pkey, pdata in presets.items():
+        print("=" * 76)
+        print(f"PRESET [{pkey.upper()}] — {pdata['label']}")
+        print("-" * 76)
+        for label, r in [("LOCAL-ONLY", pdata["runs"]["local-only"]), ("HYBRID    ", pdata["runs"]["hybrid"])]:
+            v = r["verify"] or {}
+            t = r["tokens"]
+            ui = "UI:YES" if r["has_game_html"] else "UI:NO "
             print(
-                f"           | Frontier:     {t['frontier']['active_tokens']:>10,} active ({t['active_frontier_share_pct']:>5.1f}%) "
-                f"[uncached_in={t['frontier']['uncached_prompt_tokens']:,}, out={t['frontier']['completion_tokens']:,}, cache_read={t['frontier']['cached_tokens']:,}] "
-                f"| Est Cost: ${t['total_cost_usd']:.4f}"
+                f"{label} | Score: {v.get('campaignScore', 0):>3}/100 | Passed: {v.get('passedCount', 0):>2}/15 "
+                f"| Solvable: {v.get('solvableCount', 0):>2}/15 | AvgPar: {v.get('avgPar', 0):>4} | {ui}"
             )
-    print("=" * 72)
-    lev = report["comparison"]["hybrid_leverage_ratio"]
-    lev_str = f"{lev}x local tokens per frontier token" if lev is not None else "n/a (record frontier tokens)"
-    print(f"Quality Delta (Hybrid - Local-Only): {report['comparison']['quality_delta']:+d} pts | Leverage: {lev_str}")
+            print(
+                f"           | Active Tokens: {t['active_total']:>10,} "
+                f"| Local: {t['local']['active_tokens']:>10,} active ({t['local']['total_tokens']:,} tot, reason={t['local']['reasoning_tokens']:,})"
+            )
+            if t["frontier"]["total_tokens"] > 0 or label.strip() == "HYBRID":
+                print(
+                    f"           | Frontier:      {t['frontier']['active_tokens']:>10,} active ({t['active_frontier_share_pct']:>5.1f}%) "
+                    f"[uncached_in={t['frontier']['uncached_prompt_tokens']:,}, out={t['frontier']['completion_tokens']:,}, cache_read={t['frontier']['cached_tokens']:,}] "
+                    f"| Est Cost: ${t['total_cost_usd']:.4f}"
+                )
+        lev = pdata["comparison"]["hybrid_leverage_ratio"]
+        lev_str = f"{lev}x local active tokens per frontier token" if lev is not None else "n/a"
+        print(f"Delta: {pdata['comparison']['quality_delta']:+d} pts | Leverage: {lev_str}")
+    print("=" * 76)
     print(f"Saved report -> {REPORT_OUT}\n")
     return 0
 
