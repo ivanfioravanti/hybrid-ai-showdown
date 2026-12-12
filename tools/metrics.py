@@ -39,7 +39,13 @@ def now_iso() -> str:
     return dt.datetime.now(dt.timezone.utc).isoformat()
 
 
-def estimate_frontier_cost(model: str, prompt_tokens: int, completion_tokens: int, cached_tokens: int, cfg: dict[str, Any]) -> float:
+def estimate_frontier_cost_breakdown(
+    model: str,
+    prompt_tokens: int,
+    completion_tokens: int,
+    cached_tokens: int,
+    cfg: dict[str, Any],
+) -> dict[str, float]:
     pricing = cfg.get("frontier_pricing_usd_per_1m", {})
     rates = pricing.get("default", {"input": 3.0, "output": 15.0, "cached": 0.30})
     m_low = (model or "").lower()
@@ -48,12 +54,19 @@ def estimate_frontier_cost(model: str, prompt_tokens: int, completion_tokens: in
             rates = v
             break
     uncached_in = max(0, prompt_tokens - cached_tokens)
-    cost = (
-        (uncached_in / 1_000_000.0) * rates["input"]
-        + (cached_tokens / 1_000_000.0) * rates.get("cached", rates["input"] * 0.25)
-        + (completion_tokens / 1_000_000.0) * rates["output"]
-    )
-    return round(cost, 6)
+    cost_in = (uncached_in / 1_000_000.0) * rates["input"]
+    cost_cached = (cached_tokens / 1_000_000.0) * rates.get("cached", rates["input"] * 0.25)
+    cost_out = (completion_tokens / 1_000_000.0) * rates["output"]
+    return {
+        "cost_input_usd": round(cost_in, 6),
+        "cost_cached_usd": round(cost_cached, 6),
+        "cost_output_usd": round(cost_out, 6),
+        "cost_usd": round(cost_in + cost_cached + cost_out, 6),
+    }
+
+
+def estimate_frontier_cost(model: str, prompt_tokens: int, completion_tokens: int, cached_tokens: int, cfg: dict[str, Any]) -> float:
+    return estimate_frontier_cost_breakdown(model, prompt_tokens, completion_tokens, cached_tokens, cfg)["cost_usd"]
 
 
 def append_event(run_name: str, event: dict[str, Any]) -> Path:
@@ -183,15 +196,15 @@ def parse_codex_session(session_path: Path) -> dict[str, Any]:
     }
 
 
-def parse_antigravity_session(
+def parse_antigravity_turns(
     session_path: Path,
     *,
     steps: set[int] | None = None,
     since_step: int | None = None,
     until_step: int | None = None,
-) -> dict[str, Any]:
-    uncached_in = out_tok = cached = calls = 0
-    model = "gemini-4-neon"
+) -> list[dict[str, Any]]:
+    turns: list[dict[str, Any]] = []
+    idx = 0
     for line in session_path.read_text(encoding="utf-8", errors="replace").splitlines():
         if not line.strip():
             continue
@@ -208,19 +221,42 @@ def parse_antigravity_session(
             continue
         if until_step is not None and (step_idx is None or step_idx > until_step):
             continue
-        if obj.get("model"):
-            model = str(obj["model"])
-        uncached_in += int(obj.get("input_tokens") or 0)
-        cached += int(obj.get("cache_read_tokens") or 0)
-        out_tok += int(obj.get("output_tokens") or 0)
-        calls += 1
+        idx += 1
+        u_in = int(obj.get("input_tokens") or 0)
+        cached = int(obj.get("cache_read_tokens") or 0)
+        out = int(obj.get("output_tokens") or 0)
+        raw_tools = [str(tc.get("name", "")) for tc in (obj.get("tool_calls") or []) if isinstance(tc, dict)]
+        action = ", ".join(raw_tools) if raw_tools else "final_response"
+        turns.append({
+            "turn": idx,
+            "step_index": step_idx,
+            "ts": obj.get("created_at") or now_iso(),
+            "model": str(obj.get("model") or "gemini-4-neon"),
+            "action": action,
+            "uncached_input_tokens": u_in,
+            "cached_tokens": cached,
+            "input_tokens": u_in + cached,
+            "output_tokens": out,
+            "reasoning_tokens": 0,
+        })
+    return turns
+
+
+def parse_antigravity_session(
+    session_path: Path,
+    *,
+    steps: set[int] | None = None,
+    since_step: int | None = None,
+    until_step: int | None = None,
+) -> dict[str, Any]:
+    turns = parse_antigravity_turns(session_path, steps=steps, since_step=since_step, until_step=until_step)
     return {
-        "model": model,
-        "calls": calls,
-        "input_tokens": uncached_in + cached,
-        "uncached_input_tokens": uncached_in,
-        "output_tokens": out_tok,
-        "cached_tokens": cached,
+        "model": turns[-1]["model"] if turns else "gemini-4-neon",
+        "calls": len(turns),
+        "input_tokens": sum(t["input_tokens"] for t in turns),
+        "uncached_input_tokens": sum(t["uncached_input_tokens"] for t in turns),
+        "output_tokens": sum(t["output_tokens"] for t in turns),
+        "cached_tokens": sum(t["cached_tokens"] for t in turns),
         "reasoning_tokens": 0,
     }
 
@@ -244,6 +280,57 @@ def cmd_import_frontier(args: argparse.Namespace) -> int:
         parsed = parse_codex_session(session_path)
     elif args.agent == "antigravity":
         step_set = {int(x.strip()) for x in args.steps.split(",") if x.strip()} if args.steps else None
+        if args.per_turn:
+            cfg = load_config()
+            turns = parse_antigravity_turns(
+                session_path,
+                steps=step_set,
+                since_step=args.since_step,
+                until_step=args.until_step,
+            )
+            metrics_dir = ROOT_DIR / "runs" / args.run / "metrics"
+            metrics_dir.mkdir(parents=True, exist_ok=True)
+            log_path = metrics_dir / "tokens.jsonl"
+            if args.replace_frontier and log_path.exists():
+                kept = [
+                    line for line in log_path.read_text(encoding="utf-8").splitlines()
+                    if line.strip() and json.loads(line).get("tier") != "frontier"
+                ]
+                log_path.write_text(("\n".join(kept) + "\n") if kept else "", encoding="utf-8")
+            tot_cost = 0.0
+            tot_active = 0
+            for t in turns:
+                mdl = args.model or t["model"]
+                cb = estimate_frontier_cost_breakdown(mdl, t["input_tokens"], t["output_tokens"], t["cached_tokens"], cfg)
+                tot_cost += cb["cost_usd"]
+                tot_active += t["uncached_input_tokens"] + t["output_tokens"]
+                ev = {
+                    "ts": t["ts"],
+                    "run": args.run,
+                    "tier": "frontier",
+                    "provider": "antigravity",
+                    "model": mdl,
+                    "role": args.role or "frontier-orchestrator",
+                    "turn": t["turn"],
+                    "step_index": t["step_index"],
+                    "action": t["action"],
+                    "calls": 1,
+                    "prompt_tokens": t["input_tokens"],
+                    "completion_tokens": t["output_tokens"],
+                    "reasoning_tokens": 0,
+                    "cached_tokens": t["cached_tokens"],
+                    "total_tokens": t["input_tokens"] + t["output_tokens"],
+                    "latency_ms": 0,
+                    "tok_per_sec": 0,
+                    "cost_input_usd": cb["cost_input_usd"],
+                    "cost_cached_usd": cb["cost_cached_usd"],
+                    "cost_output_usd": cb["cost_output_usd"],
+                    "cost_usd": cb["cost_usd"],
+                    "note": args.note or "Imported per-turn from Antigravity transcript.jsonl",
+                }
+                append_event(args.run, ev)
+            print(f"Recorded {len(turns)} per-turn Frontier rows -> {log_path} | active={tot_active:,} tok | est=${tot_cost:.4f}")
+            return 0
         parsed = parse_antigravity_session(
             session_path,
             steps=step_set,
@@ -357,6 +444,25 @@ def load_run_summary(run_name: str) -> dict[str, Any]:
     meta_path = run_dir / "metrics" / "run_meta.json"
     run_meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
 
+    frontier_turns = []
+    for idx, e in enumerate(frontier_events, start=1):
+        u_in = max(0, int(e.get("prompt_tokens", 0)) - int(e.get("cached_tokens", 0)))
+        c_rd = int(e.get("cached_tokens", 0))
+        out = int(e.get("completion_tokens", 0))
+        frontier_turns.append({
+            "turn": int(e.get("turn") or idx),
+            "action": str(e.get("action") or e.get("role") or "frontier-turn"),
+            "model": str(e.get("model") or "gemini-4-neon"),
+            "uncached_in": u_in,
+            "cached_tokens": c_rd,
+            "output_tokens": out,
+            "active_tokens": u_in + out,
+            "cost_input_usd": round(float(e.get("cost_input_usd", 0.0)), 6),
+            "cost_cached_usd": round(float(e.get("cost_cached_usd", 0.0)), 6),
+            "cost_output_usd": round(float(e.get("cost_output_usd", 0.0)), 6),
+            "cost_usd": round(float(e.get("cost_usd", 0.0)), 6),
+        })
+
     return {
         "run": run_name,
         "has_game_html": (run_dir / "index.html").exists(),
@@ -375,6 +481,7 @@ def load_run_summary(run_name: str) -> dict[str, Any]:
             "output_leverage_ratio": output_leverage,
             "total_cost_usd": round(local_sum["cost_usd"] + frontier_sum["cost_usd"], 4),
         },
+        "frontier_turns": frontier_turns,
         "verify": verify,
     }
 
@@ -423,10 +530,15 @@ def cmd_report(_args: argparse.Namespace) -> int:
     default_key = "high" if "high" in presets else ("low" if "low" in presets else "max")
     primary = presets[default_key]
 
+    frontier_only = None
+    if (ROOT_DIR / "runs" / "frontier-only" / "metrics" / "tokens.jsonl").exists():
+        frontier_only = load_run_summary("frontier-only")
+
     report = {
         "generated_at": now_iso(),
         "game": cfg.get("game", "PRISM VAULT"),
         "default_preset": default_key,
+        "pricing_usd_per_1m": cfg.get("frontier_pricing_usd_per_1m", {}),
         "local_config": {
             "base_url": cfg["local"]["base_url"],
             "model": cfg["local"]["model"],
@@ -435,6 +547,7 @@ def cmd_report(_args: argparse.Namespace) -> int:
         },
         "comparison": primary["comparison"],
         "runs": primary["runs"],
+        "frontier_only": frontier_only,
         "presets": presets,
     }
 
@@ -500,6 +613,9 @@ def main() -> int:
     p_imp.add_argument("--steps", default=None, help="Comma-separated step_index values (antigravity)")
     p_imp.add_argument("--since-step", type=int, default=None, help="Min step_index inclusive (antigravity)")
     p_imp.add_argument("--until-step", type=int, default=None, help="Max step_index inclusive (antigravity)")
+    p_imp.add_argument("--per-turn", action="store_true", help="Record each Frontier turn separately with per-turn USD cost")
+    p_imp.add_argument("--replace-frontier", action="store_true", help="Replace existing frontier rows before importing")
+    p_imp.add_argument("--role", default="frontier-orchestrator")
     p_imp.add_argument("--note", default="")
     p_imp.set_defaults(func=cmd_import_frontier)
 

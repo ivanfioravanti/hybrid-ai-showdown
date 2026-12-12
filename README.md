@@ -12,25 +12,27 @@ Every single LLM call is metered to JSONL with **separate Local vs. Frontier tok
 
 ---
 
-## Complete 8-Run Reasoning-Effort Sweep (`DeepSeek V4.1 Flash` on DGX)
+## Complete 9-Run 3-Way Matrix (`Local-Only` vs. `Hybrid` vs. `Frontier-Only`)
 
-We ran **Local-Only** vs. **Hybrid** across all four vLLM `reasoning_effort` levels (`none → low → high → max/default`) using the exact same 3-phase orchestrator + parallel forge harness:
+We tested **Local-Only** and **Hybrid** across all four vLLM `reasoning_effort` levels (`none → low → high → max/default`) on `DeepSeek V4.1 Flash` (DGX), plus a clean zero-baggage **Frontier-Only (`Gemini 4 Neon`)** baseline with exact per-turn USD pricing (`$2.50/1M uncached in · $0.625/1M cache read · $15.00/1M out`):
 
-| `reasoning_effort` | Track | Score | Passed | Playable UI | Wall-Clock | Active Local | Active Frontier | Combined Active | Hybrid Advantage |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`none`** *(0 thinking)* | Local-Only | 42 / 100 | 1 / 15 | YES *(39.6 KB)* | 5m 10s | 83.6K | 0 | 83.6K | *Lower floor: 0 thinking* |
-| **`none`** *(0 thinking)* | Hybrid *(no esc)* | 38 / 100 | 2 / 15 | YES | ~1m | 21.2K | 37.7K | 59.0K | *fails spatial puzzles* |
-| **`low`** ⭐ **Sweet Spot** | Local-Only | 92 / 100 | 15 / 15 | **NO** *(0 bytes)* | 52m 44s | 572.6K | 0 | 572.6K | — |
-| **`low`** ⭐ **Sweet Spot** | **Hybrid** | **100 / 100** | **15 / 15** | **YES** | **~22m** | **251.7K** | **50.8K** *(16.8%)* | **302.5K** | **1.9× fewer tok · 2.4× faster** |
-| **`high`** *(Both UI)* | Local-Only | 93 / 100 | 14 / 15 | **YES** *(57.9 KB)* | 1h 13m | 848.0K | 0 | 848.0K | — |
-| **`high`** *(Both UI)* | **Hybrid** | **100 / 100** | **15 / 15** | **YES** | **~29m** | **361.4K** | **59.7K** *(14.2%)* | **421.1K** | **2.0× fewer tok · 2.5× faster** |
-| **`max` / default** | Local-Only | 87 / 100 | 13 / 15 | **NO** *(0 bytes)* | 1h 53m | 1,144.6K | 0 | 1,144.6K | — |
-| **`max` / default** | **Hybrid** | **100 / 100** | **15 / 15** | **YES** | **~29m** | **375.4K** | **50.8K** *(11.9%)* | **426.2K** | **2.7× fewer tok · 3.9× faster** |
+| Track / `reasoning_effort` | Score | Passed | Playable UI | Wall-Clock | Active Local | Active Frontier | Combined Active | Cloud Cost | Takeaway |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Frontier-Only** *(Neon solo · 23 turns)* | **100 / 100** | **15 / 15** *(par 19.3)* | **YES** | ~10m | `0` | **254.0K** *(91.8K out)* | 254.0K | **`$2.9238`** | Highest solo quality, 4.4× more Frontier output |
+| **Local-Only** · `none` *(0 thinking)* | 42 / 100 | 1 / 15 | YES *(39.6 KB)* | 5m 10s | 83.6K | `0` | 83.6K | `$0.00` | 0 thinking fails spatial puzzles |
+| **Hybrid** · `none` *(no esc)* | 38 / 100 | 2 / 15 | YES | ~1m | 21.2K | 37.7K | 59.0K | `$0.4315` | Measures 0-thinking worker floor |
+| **Local-Only** · `low` | 92 / 100 | 15 / 15 | **NO** *(0 bytes)* | 52m 44s | 572.6K | `0` | 572.6K | `$0.00` | Solved puzzles, 64K loop on UI |
+| **Hybrid** · `low` ⭐ **Sweet Spot** | **100 / 100** | **15 / 15** | **YES** | **~22m** | **251.7K** | **50.8K** *(20.8K out)* | **302.5K** | `$1.5013`* | **1.9× fewer tok · 2.4× faster** |
+| **Local-Only** · `high` *(Both UI)* | 93 / 100 | 14 / 15 | **YES** *(57.9 KB)* | 1h 13m | 848.0K | `0` | 848.0K | `$0.00` | Best Local-Only; missing L15 |
+| **Hybrid** · `high` *(Both UI)* | **100 / 100** | **15 / 15** | **YES** | **~29m** | **361.4K** | **59.7K** *(21.3K out)* | **421.1K** | `$2.0844`* | **2.0× fewer tok · 2.5× faster** |
+| **Local-Only** · `max` / default | 87 / 100 | 13 / 15 | **NO** *(0 bytes)* | 1h 53m | 1,144.6K | `0` | 1,144.6K | `$0.00` | Overthinking cliff |
+| **Hybrid** · `max` / default | **100 / 100** | **15 / 15** | **YES** | **~29m** | **375.4K** | **50.8K** *(20.6K out)* | **426.2K** | **`$0.8547`** | **2.7× fewer tok · 3.4× cheaper than Frontier-Only** |
+
+*\*Hybrid `low`/`high` cloud costs reflect higher cache-read volume from running inside a longer multi-experiment session; every individual Frontier turn's exact `input $ / cache $ / output $ / cumulative $` breakdown is live in the interactive dashboard.*
 
 ### Key Takeaways
-1. **Hybrid Unlocks the `reasoning_effort: "low"` Goldilocks Zone:** With Frontier scoping & architecture, the local swarm only needs **`low`** reasoning to hit **100/100 (`15/15` + full playable UI)** in **~22 minutes** and **302.5K combined active tokens** — **2.8× fewer tokens & 3.3× faster** than Local-Only's best playable run (`high`: `848.0K`, `1h 13m`, `93/100`).
-2. **Local-Only's Painful Tradeoff:** At `none`, Local-Only builds a 39.6 KB UI in 92s (`reason=0`) but collapses on puzzles (`1/15`). At `low` and `max`, it solves puzzles (`13–15/15`) but gets trapped in 64K reasoning loops on `index.html` (`0 bytes`). Only `high` emits both UI + puzzles (`93/100`), at 848K tokens and 74 minutes while still missing `L15`.
-3. **Toggle All 4 Experiments Live:** Open [the live GitHub Pages dashboard](https://ivanfioravanti.github.io/hybrid-ai-showdown/) and switch between **`high`**, **`low`**, **`max`**, and **`none`** right in the top bar!
+1. **Complete 3-Way Tradeoff:** **Frontier-Only** (`$2.9238`, 23 turns, `91.8K` Frontier output tokens) nails `100/100` fast but burns `4.4×` more expensive Frontier output tokens. **Local-Only** (`$0.00`) peaks at `93/100` (`high`, 74m, `848K` tokens, missing L15). **Hybrid** hits the same **`100/100`** (`15/15` + full UI) with **`4.4×` less Frontier output** (`$0.85` at `max`, or `~22m` / `302.5K` total tokens at `low`).
+2. **Per-Turn Price Transparency:** Open [the live GitHub Pages dashboard](https://ivanfioravanti.github.io/hybrid-ai-showdown/) to play **all 3 tracks side-by-side** (Local-Only `high`, Hybrid, and Frontier-Only) and inspect every single Gemini 4 Neon turn's exact token count and USD price!
 
 ---
 
