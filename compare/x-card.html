@@ -3,25 +3,20 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=1600, initial-scale=1" />
-  <title>PRISM VAULT — Hybrid AI X Scorecard (1600×900)</title>
+  <title>PRISM VAULT — Hybrid AI 8-Run Reasoning Sweep Scorecard (1600×900)</title>
   <style>
     :root {
       --bg: #050811;
-      --card: rgba(13, 20, 38, 0.88);
-      --card-solid: #0d1426;
-      --card-2: #121c34;
+      --card: rgba(13, 20, 38, 0.9);
       --border: rgba(130, 160, 220, 0.18);
-      --border-hi: rgba(168, 85, 247, 0.42);
+      --border-hi: rgba(168, 85, 247, 0.48);
       --text: #f1f5ff;
       --muted: #8da2cb;
       --local: #22d3ee;
-      --local-dim: rgba(34, 211, 238, 0.14);
+      --local-deep: #0891b2;
       --frontier: #a855f7;
-      --frontier-dim: rgba(168, 85, 247, 0.18);
       --pass: #34d399;
-      --pass-dim: rgba(52, 211, 153, 0.15);
       --fail: #f43f5e;
-      --fail-dim: rgba(244, 63, 94, 0.16);
       --amber: #fbbf24;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -34,21 +29,20 @@
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    .canvas-frame {
+    .frame {
       position: relative;
       width: 1600px;
       height: 900px;
-      padding: 36px 42px 28px;
+      padding: 34px 40px 26px;
       display: grid;
       grid-template-rows: auto auto 1fr auto;
-      gap: 18px;
+      gap: 16px;
       background:
-        radial-gradient(ellipse 700px 420px at 14% 4%, rgba(34, 211, 238, 0.13), transparent 70%),
-        radial-gradient(ellipse 760px 460px at 88% 92%, rgba(168, 85, 247, 0.16), transparent 70%),
+        radial-gradient(ellipse 720px 420px at 12% 4%, rgba(34, 211, 238, 0.14), transparent 70%),
+        radial-gradient(ellipse 760px 460px at 88% 92%, rgba(168, 85, 247, 0.17), transparent 70%),
         linear-gradient(180deg, #080d1c 0%, #050811 100%);
     }
-    /* Subtle tactical grid backdrop */
-    .canvas-frame::before {
+    .frame::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -58,14 +52,14 @@
       background-size: 40px 40px;
       pointer-events: none;
     }
-    .canvas-frame > * { position: relative; z-index: 1; }
+    .frame > * { position: relative; z-index: 1; }
 
     /* Header */
     .header {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 20px;
+      gap: 18px;
     }
     .eyebrow {
       display: inline-flex;
@@ -76,11 +70,11 @@
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--local);
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
     .eyebrow .sep { opacity: 0.4; }
     h1 {
-      font-size: 38px;
+      font-size: 36px;
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.08;
@@ -95,7 +89,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 7px;
+      gap: 6px;
     }
     .pill {
       display: inline-flex;
@@ -103,9 +97,9 @@
       gap: 8px;
       padding: 6px 13px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      background: rgba(13, 20, 38, 0.9);
+      background: rgba(13, 20, 38, 0.92);
       border: 1px solid var(--border);
       color: var(--text);
       white-space: nowrap;
@@ -116,18 +110,17 @@
     .kpis {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
+      gap: 15px;
     }
     .kpi {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px 20px;
-      backdrop-filter: blur(8px);
+      border-radius: 15px;
+      padding: 14px 18px;
     }
     .kpi.highlight {
       border-color: var(--border-hi);
-      background: linear-gradient(135deg, rgba(19, 28, 54, 0.94), rgba(45, 22, 74, 0.42));
+      background: linear-gradient(135deg, rgba(19, 28, 54, 0.95), rgba(50, 22, 82, 0.42));
     }
     .kpi-label {
       font-size: 11px;
@@ -137,41 +130,37 @@
       color: var(--muted);
     }
     .kpi-num {
-      font-size: 34px;
+      font-size: 32px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      margin-top: 4px;
+      margin-top: 3px;
       font-variant-numeric: tabular-nums;
       display: flex;
       align-items: baseline;
       gap: 8px;
     }
-    .kpi-num .dim { font-size: 18px; font-weight: 600; color: var(--muted); }
-    .kpi-sub {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
+    .kpi-num .dim { font-size: 17px; font-weight: 600; color: var(--muted); }
+    .kpi-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
     .kpi-sub strong { color: var(--text); font-weight: 600; }
 
     /* Main Bento */
     .bento {
       display: grid;
-      grid-template-columns: 1.38fr 1fr;
-      gap: 18px;
+      grid-template-columns: 1.44fr 1fr;
+      gap: 16px;
       min-height: 0;
     }
     .col {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 15px;
       min-height: 0;
     }
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px 22px;
+      border-radius: 16px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -180,10 +169,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 11px;
+      gap: 10px;
     }
     .panel-title h2 {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       letter-spacing: 0.1em;
       text-transform: uppercase;
@@ -193,217 +183,169 @@
       font-size: 12px;
       font-weight: 600;
       color: var(--text);
-      opacity: 0.85;
-    }
-
-    /* 15-Level Matrix */
-    .track-row { margin-bottom: 14px; }
-    .track-row:last-child { margin-bottom: 0; }
-    .track-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-    .track-name {
-      font-size: 15px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .score-pill {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-variant-numeric: tabular-nums;
-    }
-    .score-pill.local { background: rgba(251, 191, 36, 0.16); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.45); }
-    .score-pill.hybrid { background: var(--pass-dim); color: var(--pass); border: 1px solid rgba(52, 211, 153, 0.55); }
-    .ui-status { font-size: 12px; font-weight: 600; }
-    .ui-status.bad { color: #fda4af; }
-    .ui-status.good { color: #6ee7b7; }
-
-    .matrix {
-      display: grid;
-      grid-template-columns: repeat(15, 1fr);
-      gap: 6px;
-    }
-    .tile {
-      height: 46px;
-      border-radius: 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
-      font-size: 12px;
-      font-weight: 700;
-      border: 1px solid transparent;
-    }
-    .tile small { font-size: 10px; font-weight: 500; opacity: 0.85; margin-top: 1px; }
-    .tile.pass-local {
-      background: rgba(52, 211, 153, 0.14);
-      border-color: rgba(52, 211, 153, 0.45);
-      color: #6ee7b7;
-    }
-    .tile.pass-frontier {
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.34), rgba(217, 70, 239, 0.24));
-      border-color: #c084fc;
-      color: #f3e8ff;
-      box-shadow: 0 0 16px rgba(168, 85, 247, 0.45);
-    }
-    .tile.fail {
-      background: var(--fail-dim);
-      border-color: rgba(244, 63, 94, 0.48);
-      color: #fda4af;
-    }
-    .chapter-labels {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 8px;
-      font-size: 11px;
-      color: var(--muted);
-      text-align: center;
-    }
-    .chapter-labels span {
-      border-top: 1px solid rgba(130, 160, 220, 0.18);
-      padding-top: 5px;
-    }
-
-    /* Paradox Token Bars */
-    .bar-block { margin-bottom: 14px; }
-    .bar-block:last-child { margin-bottom: 0; }
-    .bar-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 7px;
-      font-size: 13px;
-    }
-    .bar-meta strong { font-size: 14px; }
-    .bar-meta .right { font-family: "SF Mono", "JetBrains Mono", monospace; font-size: 12px; color: var(--muted); }
-    .bar-track {
-      height: 30px;
-      border-radius: 9px;
-      background: #070c18;
-      border: 1px solid var(--border);
-      overflow: hidden;
-      display: flex;
-      align-items: stretch;
-    }
-    .seg {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
       white-space: nowrap;
-      overflow: hidden;
-      font-variant-numeric: tabular-nums;
     }
-    .seg-local {
-      background: linear-gradient(90deg, #0891b2, var(--local));
-      color: #031520;
+
+    /* Charts Row inside Left Top */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
-    .seg-timeout {
-      background: repeating-linear-gradient(
-        -45deg,
-        rgba(244, 63, 94, 0.28),
-        rgba(244, 63, 94, 0.28) 7px,
-        rgba(244, 63, 94, 0.1) 7px,
-        rgba(244, 63, 94, 0.1) 14px
-      );
-      border-left: 1px dashed rgba(244, 63, 94, 0.7);
-      color: #fda4af;
-      font-size: 11px;
+    .chart-card {
+      background: #070c18;
+      border: 1px solid rgba(130, 160, 220, 0.15);
+      border-radius: 12px;
+      padding: 11px 12px 8px;
     }
-    .seg-frontier {
-      background: linear-gradient(90deg, #7c3aed, var(--frontier));
-      color: #ffffff;
-    }
-    .bar-legend {
+    .chart-cap {
       display: flex;
       justify-content: space-between;
-      margin-top: 10px;
-      font-size: 12px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
       color: var(--muted);
+      margin-bottom: 6px;
     }
-    .bar-legend .items { display: flex; gap: 16px; }
+    .chart-legend {
+      display: flex;
+      gap: 16px;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 9px;
+      align-items: center;
+    }
     .swatch {
       display: inline-block;
       width: 10px;
       height: 10px;
       border-radius: 3px;
-      margin-right: 6px;
+      margin-right: 5px;
       vertical-align: middle;
     }
 
-    /* Right Column Proof Cards */
-    .brief-compare {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
+    /* Sweep Table */
+    table.sweep {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
     }
-    .quote-box {
+    table.sweep th {
+      text-align: left;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 8px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.sweep td {
+      padding: 8.5px 8px;
+      border-bottom: 1px solid rgba(130, 160, 220, 0.11);
+      color: #dbe6ff;
+    }
+    table.sweep tr:last-child td { border-bottom: 0; }
+    table.sweep tr.star-row td {
+      background: rgba(168, 85, 247, 0.12);
+    }
+    table.sweep tr.star-row td:first-child {
+      box-shadow: inset 3px 0 0 var(--frontier);
+    }
+    .chip {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .chip-ok { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; }
+    .chip-no { background: rgba(244, 63, 94, 0.16); color: #fda4af; }
+    .chip-star {
+      background: rgba(168, 85, 247, 0.25);
+      border: 1px solid rgba(192, 132, 252, 0.55);
+      color: #f3e8ff;
+      font-size: 9.5px;
+      margin-left: 5px;
+      padding: 1px 6px;
+    }
+
+    /* Right Column Insights */
+    .insights { display: flex; flex-direction: column; gap: 10px; }
+    .box {
       border-radius: 11px;
       padding: 11px 14px;
       border: 1px solid var(--border);
-      background: rgba(7, 12, 24, 0.85);
+      background: rgba(7, 12, 24, 0.88);
     }
-    .quote-box.bad { border-left: 3px solid var(--fail); }
-    .quote-box.good { border-left: 3px solid var(--pass); }
-    .quote-head {
+    .box.warn { border-left: 3px solid var(--amber); }
+    .box.good { border-left: 3px solid var(--pass); }
+    .box-head {
       display: flex;
       justify-content: space-between;
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.07em;
       margin-bottom: 5px;
     }
-    .quote-text {
-      font-size: 13px;
-      line-height: 1.42;
+    .box-body {
+      font-size: 12.8px;
+      line-height: 1.44;
       color: #cbd5f0;
     }
-    .quote-text strong { color: #ffffff; }
+    .box-body strong { color: #ffffff; }
+    .box-body code {
+      font-family: "SF Mono", "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      background: rgba(130, 160, 220, 0.14);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #e2e8f0;
+    }
 
-    /* Escalation + Live Board Preview */
+    /* Bottom Right Proof + L15 Preview */
     .proof-split {
       display: grid;
-      grid-template-columns: 1fr 252px;
+      grid-template-columns: 1fr 246px;
       gap: 14px;
       align-items: center;
     }
-    .diff-box {
+    .stat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #cbd5f0;
+      line-height: 1.42;
+    }
+    .stat-list strong { color: #ffffff; }
+    .diff-mini {
       background: #070b16;
       border: 1px solid var(--border-hi);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
-      font-size: 12.5px;
-      line-height: 1.65;
-      margin-top: 8px;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-family: "SF Mono", "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      margin-top: 2px;
     }
-    .diff-del { color: #fda4af; background: rgba(244, 63, 94, 0.14); padding: 1px 6px; border-radius: 4px; display: block; }
-    .diff-add { color: #6ee7b7; background: rgba(52, 211, 153, 0.14); padding: 1px 6px; border-radius: 4px; display: block; margin-top: 3px; }
-    .diff-caption { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
-    .diff-caption strong { color: var(--text); }
+    .diff-mini .d { color: #fda4af; display: block; }
+    .diff-mini .a { color: #6ee7b7; display: block; }
 
-    .mini-board-wrap {
+    .mini-wrap {
       background: #060a14;
-      border: 1px solid rgba(34, 211, 238, 0.3);
+      border: 1px solid rgba(34, 211, 238, 0.34);
       border-radius: 12px;
       padding: 8px;
       text-align: center;
-      box-shadow: 0 0 24px rgba(34, 211, 238, 0.1);
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.1);
     }
-    .mini-board-wrap canvas { display: block; margin: 0 auto; border-radius: 6px; }
-    .mini-board-cap {
-      font-size: 10px;
+    .mini-wrap canvas { display: block; margin: 0 auto; border-radius: 6px; }
+    .mini-cap {
+      font-size: 9.8px;
       color: var(--local);
       font-weight: 700;
       letter-spacing: 0.05em;
@@ -425,182 +367,186 @@
   </style>
 </head>
 <body>
-  <div class="canvas-frame">
+  <div class="frame">
     <!-- HEADER -->
     <div class="header">
       <div>
         <div class="eyebrow">
-          <span>PRISM VAULT BENCHMARK</span>
+          <span>PRISM VAULT · 8-RUN REASONING SWEEP</span>
           <span class="sep">•</span>
-          <span>SAME DGX</span>
+          <span>NONE → LOW → HIGH → MAX</span>
           <span class="sep">•</span>
-          <span>SAME 3-PHASE HARNESS</span>
-          <span class="sep">•</span>
-          <span>DETERMINISTIC BFS VERIFIER</span>
+          <span>SAME DGX · SAME 3-PHASE HARNESS</span>
         </div>
-        <h1>Hybrid AI Used <span class="accent">2.7× Fewer Tokens</span> — and Scored 100/100</h1>
+        <h1>Hybrid AI Hits <span class="accent">100/100 at Low Reasoning</span> — 2.8× Fewer Tokens</h1>
       </div>
       <div class="pills">
-        <div class="pill"><span class="dot" style="background:var(--local)"></span>Local Swarm: DeepSeek V4.1 Flash (thinking_level=max)</div>
-        <div class="pill"><span class="dot" style="background:var(--frontier)"></span>Hybrid Orchestrator: Gemini 4 Neon (11.9% active tokens)</div>
+        <div class="pill"><span class="dot" style="background:var(--local)"></span>Local Swarm: DeepSeek V4.1 Flash (vLLM native reasoning_effort)</div>
+        <div class="pill"><span class="dot" style="background:var(--frontier)"></span>Hybrid Orchestrator: Gemini 4 Neon (11.9%–16.8% active tokens)</div>
       </div>
     </div>
 
     <!-- HERO KPI ROW -->
     <div class="kpis">
       <div class="kpi highlight">
-        <div class="kpi-label">Verified Campaign Score</div>
-        <div class="kpi-num" style="color:var(--pass)">100 <span class="dim">vs 87</span></div>
-        <div class="kpi-sub"><strong>15/15</strong> passed (+13 pts) · Full UI vs 0 bytes</div>
+        <div class="kpi-label">Hybrid Score (low / high / max)</div>
+        <div class="kpi-num" style="color:var(--pass)">100 <span class="dim">vs 93 peak</span></div>
+        <div class="kpi-sub"><strong>15/15</strong> at every thinking tier · Local peaked at <strong>93</strong> (high)</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Wall-Clock Speed</div>
-        <div class="kpi-num" style="color:var(--local)">3.9× <span class="dim">faster</span></div>
-        <div class="kpi-sub"><strong>~29 min</strong> Hybrid vs <strong>1h 53m</strong> Local-Only (64K)</div>
+        <div class="kpi-label">Sweet Spot (Hybrid low vs Local high)</div>
+        <div class="kpi-num" style="color:var(--local)">2.8× <span class="dim">fewer tokens</span></div>
+        <div class="kpi-sub"><strong>302.5K</strong> vs <strong>848.0K</strong> active · <strong>3.3×</strong> faster (~22m vs 74m)</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Active Token Split</div>
-        <div class="kpi-num"><span style="color:var(--local)">88.1%</span> <span class="dim">/</span> <span style="color:var(--frontier)">11.9%</span></div>
-        <div class="kpi-sub"><strong>375.4K</strong> Local + <strong>50.8K</strong> Frontier = <strong>426.2K</strong></div>
+        <div class="kpi-label">Matched-Tier Token Savings</div>
+        <div class="kpi-num"><span style="color:var(--local)">1.9×</span> <span class="dim">–</span> <span style="color:var(--frontier)">2.7×</span></div>
+        <div class="kpi-sub"><strong>low:</strong> 1.9× · <strong>high:</strong> 2.0× · <strong>max:</strong> 2.7× fewer total tokens</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Frontier Cloud Cost</div>
-        <div class="kpi-num" style="color:#e9d5ff">$0.85 <span class="dim">total</span></div>
-        <div class="kpi-sub">Saved <strong>769K</strong> local tokens (<strong>2.7×</strong> less total)</div>
+        <div class="kpi-label">Frontier Orchestration Share</div>
+        <div class="kpi-num" style="color:#e9d5ff">12–17% <span class="dim">active</span></div>
+        <div class="kpi-sub"><strong>50.8K–59.7K</strong> Frontier directs <strong>252K–375K</strong> local</div>
       </div>
     </div>
 
     <!-- MAIN BENTO -->
     <div class="bento">
-      <!-- LEFT COLUMN -->
+      <!-- LEFT COLUMN: Charts + 4-Row Matrix -->
       <div class="col">
-        <!-- 15-Level Matrix -->
-        <div class="panel" style="flex: 1.08;">
+        <div class="panel" style="flex: 1.06;">
           <div class="panel-title">
-            <h2>15-Level Deterministic BFS + Anti-Cheese Matrix</h2>
-            <span class="tag">Every passing tile = 100/100 score · 0–8% bot cheese</span>
+            <h2>Scaling Curve Across All 4 Reasoning-Effort Tiers (8 Full Runs)</h2>
+            <span class="tag" style="color:var(--pass)">Hybrid hits 100/100 at low &amp; stays flat</span>
           </div>
-
-          <div class="track-row">
-            <div class="track-head">
-              <div class="track-name">
-                <span>Local-Only Orchestrator (64K Cap)</span>
-                <span class="score-pill local">87 / 100 · 13/15 PASS</span>
+          <div class="charts-row">
+            <div class="chart-card">
+              <div class="chart-cap">
+                <span>Campaign Score (0–100)</span>
+                <span style="color:var(--pass)">100/100 at low</span>
               </div>
-              <span class="ui-status bad">✖ UI: 0 bytes (2×64K thinking loop)</span>
+              <div id="svg-score"></div>
             </div>
-            <div class="matrix" id="lo-matrix"></div>
-          </div>
-
-          <div class="track-row">
-            <div class="track-head">
-              <div class="track-name">
-                <span>Hybrid (Neon + DeepSeek)</span>
-                <span class="score-pill hybrid">100 / 100 · 15/15 PASS</span>
+            <div class="chart-card">
+              <div class="chart-cap">
+                <span>Combined Active Tokens</span>
+                <span style="color:var(--local)">Lower = Less Compute</span>
               </div>
-              <span class="ui-status good">✓ UI: Full Canvas + Web Audio + AI Replay</span>
+              <div id="svg-tokens"></div>
             </div>
-            <div class="matrix" id="hy-matrix"></div>
           </div>
-
-          <div class="chapter-labels">
-            <span>Ch 1 · Crates, Plates &amp; Gates (L1–L5)</span>
-            <span>Ch 2 · Lasers, Mirrors &amp; Portals (L6–L10)</span>
-            <span>Ch 3 · Patrol Drones Synthesis (L11–L15)</span>
+          <div class="chart-legend">
+            <span><i class="swatch" style="background:var(--local-deep)"></i>Local-Only (100% Local)</span>
+            <span><i class="swatch" style="background:var(--local)"></i>Hybrid · Local Portion</span>
+            <span><i class="swatch" style="background:var(--frontier)"></i>Hybrid · Frontier (Neon)</span>
           </div>
         </div>
 
-        <!-- Paradox Token Bar -->
-        <div class="panel" style="flex: 0.92;">
+        <div class="panel" style="flex: 0.94;">
           <div class="panel-title">
-            <h2>The Paradox: Active Compute (Zero Timeouts)</h2>
-            <span class="tag" style="color:var(--pass)">2.7× fewer tokens · 100/100</span>
+            <h2>Side-by-Side 8-Run Matrix (Deterministic BFS + Anti-Cheese Verifier)</h2>
+            <span class="tag">Every run metered to JSONL</span>
           </div>
-
-          <div class="bar-block">
-            <div class="bar-meta">
-              <strong>Local-Only (64K) · 1,144.6K active tokens</strong>
-              <span class="right">100% Local · 1h 53m 34s · $0.00</span>
-            </div>
-            <div class="bar-track">
-              <div class="seg seg-local" style="width: 72%;">849.5K Forge + Brief</div>
-              <div class="seg seg-timeout" style="width: 13%;">147K UI✖</div>
-              <div class="seg seg-timeout" style="width: 15%;">174K Esc✖</div>
-            </div>
-          </div>
-
-          <div class="bar-block">
-            <div class="bar-meta">
-              <strong>Hybrid (24K Local + Neon) · 426.2K combined active tokens</strong>
-              <span class="right">88.1% Local / 11.9% Frontier · ~29m · $0.85</span>
-            </div>
-            <div class="bar-track">
-              <div class="seg seg-local" style="width: 32.8%;">375.4K Local ($0)</div>
-              <div class="seg seg-frontier" style="width: 4.5%;" title="50.8K active Frontier tokens">51K</div>
-            </div>
-          </div>
-
-          <div class="bar-legend">
-            <div class="items">
-              <span><i class="swatch" style="background:var(--local)"></i>Local Productive</span>
-              <span><i class="swatch" style="background:rgba(244,63,94,0.45)"></i>Local Wasted (0-byte UI / Failed Esc)</span>
-              <span><i class="swatch" style="background:var(--frontier)"></i>Frontier (Neon)</span>
-            </div>
-            <span>Hybrid saved <strong>769.2K</strong> local tokens</span>
-          </div>
+          <table class="sweep">
+            <thead>
+              <tr>
+                <th>Effort</th>
+                <th>Local-Only</th>
+                <th>Hybrid (Neon)</th>
+                <th>UI (Loc / Hyb)</th>
+                <th>Wall-Clock</th>
+                <th>Active Tokens (Loc vs Hyb)</th>
+                <th>Savings</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>none</strong></td>
+                <td>42/100 <span style="color:var(--muted)">(1/15)</span></td>
+                <td>38/100 <span style="color:var(--muted)">(2/15*)</span></td>
+                <td><span class="chip chip-ok">✓ 40KB</span> / <span class="chip chip-ok">✓</span></td>
+                <td>5m vs ~1m</td>
+                <td>83.6K vs <strong>59.0K</strong></td>
+                <td style="color:var(--muted)">0-think floor</td>
+              </tr>
+              <tr class="star-row">
+                <td><strong>low</strong><span class="chip chip-star">SWEET SPOT</span></td>
+                <td>92/100 <span style="color:var(--muted)">(15/15)</span></td>
+                <td><strong style="color:var(--pass)">100/100</strong> <span style="color:var(--muted)">(15/15)</span></td>
+                <td><span class="chip chip-no">✖ 0B</span> / <span class="chip chip-ok">✓</span></td>
+                <td>53m vs <strong style="color:var(--local)">~22m</strong></td>
+                <td>572.6K vs <strong style="color:var(--pass)">302.5K</strong></td>
+                <td><strong style="color:var(--pass)">1.9× fewer</strong></td>
+              </tr>
+              <tr>
+                <td><strong>high</strong></td>
+                <td>93/100 <span style="color:var(--muted)">(14/15)</span></td>
+                <td><strong style="color:var(--pass)">100/100</strong> <span style="color:var(--muted)">(15/15)</span></td>
+                <td><span class="chip chip-ok">✓ 58KB</span> / <span class="chip chip-ok">✓</span></td>
+                <td>74m vs <strong style="color:var(--local)">~29m</strong></td>
+                <td>848.0K vs <strong style="color:var(--pass)">421.1K</strong></td>
+                <td><strong style="color:var(--pass)">2.0× fewer</strong></td>
+              </tr>
+              <tr>
+                <td><strong>max</strong></td>
+                <td>87/100 <span style="color:var(--muted)">(13/15)</span></td>
+                <td><strong style="color:var(--pass)">100/100</strong> <span style="color:var(--muted)">(15/15)</span></td>
+                <td><span class="chip chip-no">✖ 0B</span> / <span class="chip chip-ok">✓</span></td>
+                <td>114m vs <strong style="color:var(--local)">~29m</strong></td>
+                <td>1.14M vs <strong style="color:var(--pass)">426.2K</strong></td>
+                <td><strong style="color:var(--pass)">2.7× fewer</strong></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
-      <!-- RIGHT COLUMN -->
+      <!-- RIGHT COLUMN: Key Discoveries + Real Mini-Board -->
       <div class="col">
-        <!-- Why Orchestration Won: Scoping & Reasoning Ceiling -->
-        <div class="panel" style="flex: 0.98;">
+        <div class="panel" style="flex: 1.02;">
           <div class="panel-title">
-            <h2>Why It Happened #1 · Orchestration vs. Brute-Force 64K</h2>
-            <span class="tag">Zero timeouts</span>
+            <h2>What the Full 4-Tier Sweep Revealed</h2>
+            <span class="tag">Same local model</span>
           </div>
-          <div class="brief-compare">
-            <div class="quote-box bad">
-              <div class="quote-head">
-                <span style="color:#fda4af">Local-Only at 64K Cap (Zero Timeouts)</span>
-                <span style="color:var(--fail)">1.14M TOK · 0 BYTES UI</span>
+          <div class="insights">
+            <div class="box warn">
+              <div class="box-head">
+                <span style="color:var(--amber)">Local-Only's Unavoidable Tradeoff</span>
+                <span style="color:var(--muted)">NO SINGLE TIER HITS 100</span>
               </div>
-              <div class="quote-text">
-                Burned <strong>147.4K</strong> tokens (2×65,536 pure reasoning) failing to emit <code>index.html</code>, plus <strong>173.9K</strong> tokens across 4 failed escalations on L14 (74% cheese) &amp; L15 (26% cheese).
+              <div class="box-body">
+                At <code>none</code>, DeepSeek built a <strong>39.6KB UI in 92s</strong> but collapsed on puzzles (<strong>1/15</strong>). At <code>low</code> &amp; <code>max</code>, it solved 13–15 puzzles but hit 64K reasoning loops on <code>index.html</code> (<strong>0 bytes</strong>). Only <code>high</code> shipped both UI + puzzles (<strong>93/100</strong>, 74m, 848K tok) — still missing L15.
               </div>
             </div>
-            <div class="quote-box good">
-              <div class="quote-head">
-                <span style="color:#6ee7b7">Hybrid (Gemini 4 Neon + DeepSeek 24K)</span>
-                <span style="color:var(--pass)">100/100 · 3.9× FASTER</span>
+            <div class="box good">
+              <div class="box-head">
+                <span style="color:#6ee7b7">Hybrid Unlocks Low-Reasoning Speed</span>
+                <span style="color:var(--pass)">100/100 IN ~22 MIN</span>
               </div>
-              <div class="quote-text">
-                Crisp scoping let the <strong>exact same local model</strong> forge <strong>14/15 at 100/100</strong> (including L15 Par 23 on Try 1!) in <strong>375K</strong> local tokens — while Neon shipped the full playable UI on Try 1.
+              <div class="box-body">
+                With Neon owning architecture &amp; crisp level scoping, local workers only need <code>reasoning_effort=low</code> to forge <strong>14/15 at 100/100</strong> in <strong>251.7K local tokens</strong> — <strong>3.4× fewer local tokens</strong> than Local-Only <code>high</code> and <strong>4.5× fewer</strong> than Local-Only <code>max</code>.
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Escalation + Real Level 15 Mini Render -->
-        <div class="panel" style="flex: 1.02;">
+        <div class="panel" style="flex: 0.98;">
           <div class="panel-title">
-            <h2>Why It Happened #2 · 1-Line Frontier Escalation</h2>
-            <span class="tag" style="color:#d8b4fe">14/15 local + 1 fix</span>
+            <h2>Escalation Funnel · 14/15 Local + 1 Fix</h2>
+            <span class="tag" style="color:#d8b4fe">Reproducible across all 3 tiers</span>
           </div>
-
           <div class="proof-split">
-            <div>
-              <div class="diff-caption">
-                Local swarm forged <strong>14/15</strong> levels to 100/100 at $0. Only <strong>L07</strong> escalated (gate had open tiles on both sides → 44% bot cheese). One line sealed it:
-              </div>
-              <div class="diff-box">
-                <span class="diff-del">- "#...G...#"  // 75/100 (44% cheese)</span>
-                <span class="diff-add">+ "####G####"  // 100/100 (par 14, 0%)</span>
+            <div class="stat-list">
+              <div>Across <strong>low</strong>, <strong>high</strong>, and <strong>max</strong>, the local swarm forged <strong>14/15</strong> levels to 100/100 at $0 every single time.</div>
+              <div>Frontier only stepped in once per campaign (e.g. sealing an unguarded gate wall) to lift <strong>98 → 100/100</strong>:</div>
+              <div class="diff-mini">
+                <span class="d">- "#...G...#" // 44% bot cheese</span>
+                <span class="a">+ "####G####" // 100/100 (0% cheese)</span>
               </div>
             </div>
-            <div class="mini-board-wrap">
+            <div class="mini-wrap">
               <canvas id="l15-mini" width="231" height="168"></canvas>
-              <div class="mini-board-cap">Actual L15 · Local Try 1 (Par 23)</div>
+              <div class="mini-cap">Actual L15 · Local Try 1 (Par 23)</div>
             </div>
           </div>
         </div>
@@ -609,39 +555,86 @@
 
     <!-- FOOTER -->
     <div class="footer">
-      <span><strong>Thesis:</strong> Frontier judgment (architecture, scoping, surgical escalation) × Local compute abundance (parallel search &amp; verification) &gt; either alone.</span>
-      <span>Portable harness: Antigravity · Claude Code · Codex &nbsp;|&nbsp; Exact JSONL token metering</span>
+      <span><strong>Play both Local-Only (high, 58KB UI) &amp; Hybrid side-by-side:</strong> ivanfioravanti.github.io/hybrid-ai-showdown</span>
+      <span>*Hybrid none ran without Frontier escalation to measure raw 0-thinking worker floor · Open-source MIT repo</span>
     </div>
   </div>
 
   <script>
-    // Render 15-level heatmap tiles (64K Local-Only vs Hybrid)
-    const LO_PARS = [8, 12, 10, 14, 20, 13, 12, 14, 14, 23, 9, 19, 17, "53%", "60%"];
-    const HY_PARS = [10, 9, 12, 16, 16, 10, 14, 18, 13, 16, 9, 18, 17, 22, 23];
+    const DATA = [
+      { key: "none", loS: 42, hyS: 38, loT: 83563, hyL: 21248, hyF: 37742 },
+      { key: "low ★", loS: 92, hyS: 100, loT: 572614, hyL: 251699, hyF: 50787, star: true },
+      { key: "high", loS: 93, hyS: 100, loT: 848009, hyL: 361362, hyF: 59705 },
+      { key: "max", loS: 87, hyS: 100, loT: 1144571, hyL: 375391, hyF: 50807 },
+    ];
 
-    function fillMatrix(id, pars, frontierIdx = -1) {
-      const el = document.getElementById(id);
-      el.innerHTML = "";
-      pars.forEach((p, i) => {
-        const div = document.createElement("div");
-        const num = i + 1;
-        if (p == null || typeof p === "string") {
-          div.className = "tile fail";
-          div.innerHTML = `L${num}<small>${p ? p.replace("%", "pt") : "✖"}</small>`;
-        } else if (i === frontierIdx) {
-          div.className = "tile pass-frontier";
-          div.innerHTML = `L${num}★<small>p${p}</small>`;
-        } else {
-          div.className = "tile pass-local";
-          div.innerHTML = `L${num}<small>p${p}</small>`;
-        }
-        el.appendChild(div);
-      });
+    function fmtK(n) {
+      if (n >= 1000000) return (n / 1000000).toFixed(2) + "M";
+      if (n >= 1000) return Math.round(n / 1000) + "K";
+      return String(n);
     }
-    fillMatrix("lo-matrix", LO_PARS, -1);
-    fillMatrix("hy-matrix", HY_PARS, 6); // L07
 
-    // Render authentic Level 15 ("The Prism Core") miniature board
+    // Score Chart
+    (function drawScore() {
+      const W = 390, H = 174, pL = 32, pR = 10, pT = 20, pB = 26;
+      const pW = W - pL - pR, pH = H - pT - pB;
+      const gW = pW / DATA.length;
+      let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+      [0, 50, 100].forEach((v) => {
+        const y = pT + pH - (v / 100) * pH;
+        s += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="rgba(143,162,201,0.18)" stroke-dasharray="3,3"/>`;
+        s += `<text x="${pL - 6}" y="${y + 3.5}" fill="#8da2cb" font-size="9.5" text-anchor="end">${v}</text>`;
+      });
+      DATA.forEach((d, i) => {
+        const cx = pL + i * gW + gW / 2;
+        const bw = 24, gap = 5;
+        const h1 = (d.loS / 100) * pH, h2 = (d.hyS / 100) * pH;
+        const y1 = pT + pH - h1, y2 = pT + pH - h2;
+        const x1 = cx - bw - gap / 2, x2 = cx + gap / 2;
+        s += `<rect x="${x1}" y="${y1}" width="${bw}" height="${h1}" rx="4" fill="#0891b2"/>`;
+        s += `<text x="${x1 + bw / 2}" y="${y1 - 4}" fill="#67e8f9" font-size="10.5" font-weight="700" text-anchor="middle">${d.loS}</text>`;
+        s += `<rect x="${x2}" y="${y2}" width="${bw}" height="${h2}" rx="4" fill="#a855f7"/>`;
+        s += `<text x="${x2 + bw / 2}" y="${y2 - 4}" fill="#f3e8ff" font-size="10.5" font-weight="700" text-anchor="middle">${d.hyS}</text>`;
+        s += `<text x="${cx}" y="${H - 7}" fill="${d.star ? "#f3e8ff" : "#8da2cb"}" font-size="11" font-weight="${d.star ? "800" : "600"}" text-anchor="middle">${d.key}</text>`;
+      });
+      s += `</svg>`;
+      document.getElementById("svg-score").innerHTML = s;
+    })();
+
+    // Tokens Chart
+    (function drawTokens() {
+      const W = 390, H = 174, pL = 42, pR = 10, pT = 20, pB = 26;
+      const pW = W - pL - pR, pH = H - pT - pB;
+      const gW = pW / DATA.length;
+      const maxV = 1200000;
+      let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+      [0, 600000, 1200000].forEach((v) => {
+        const y = pT + pH - (v / maxV) * pH;
+        s += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="rgba(143,162,201,0.18)" stroke-dasharray="3,3"/>`;
+        s += `<text x="${pL - 6}" y="${y + 3.5}" fill="#8da2cb" font-size="9.5" text-anchor="end">${v === 0 ? "0" : fmtK(v)}</text>`;
+      });
+      DATA.forEach((d, i) => {
+        const cx = pL + i * gW + gW / 2;
+        const bw = 24, gap = 5;
+        const h1 = (d.loT / maxV) * pH;
+        const h2L = (d.hyL / maxV) * pH;
+        const h2F = Math.max(3, (d.hyF / maxV) * pH);
+        const y1 = pT + pH - h1;
+        const y2L = pT + pH - h2L;
+        const y2F = y2L - h2F;
+        const x1 = cx - bw - gap / 2, x2 = cx + gap / 2;
+        s += `<rect x="${x1}" y="${y1}" width="${bw}" height="${h1}" rx="4" fill="#0891b2"/>`;
+        s += `<text x="${x1 + bw / 2}" y="${y1 - 4}" fill="#67e8f9" font-size="9.5" font-weight="700" text-anchor="middle">${fmtK(d.loT)}</text>`;
+        s += `<rect x="${x2}" y="${y2L}" width="${bw}" height="${h2L}" rx="2" fill="#22d3ee"/>`;
+        s += `<rect x="${x2}" y="${y2F}" width="${bw}" height="${h2F}" rx="2" fill="#a855f7"/>`;
+        s += `<text x="${x2 + bw / 2}" y="${y2F - 4}" fill="#f3e8ff" font-size="9.5" font-weight="700" text-anchor="middle">${fmtK(d.hyL + d.hyF)}</text>`;
+        s += `<text x="${cx}" y="${H - 7}" fill="${d.star ? "#f3e8ff" : "#8da2cb"}" font-size="11" font-weight="${d.star ? "800" : "600"}" text-anchor="middle">${d.key}</text>`;
+      });
+      s += `</svg>`;
+      document.getElementById("svg-tokens").innerHTML = s;
+    })();
+
+    // Real Level 15 Mini Board
     const L15_GRID = [
       "###########",
       "#....#...K#",
@@ -652,52 +645,37 @@
       "#S...#...E#",
       "###########"
     ];
-    function drawL15() {
+    (function drawL15() {
       const c = document.getElementById("l15-mini");
       const ctx = c.getContext("2d");
-      const dpr = 2;
-      const s = 21;
-      c.width = 11 * s * dpr;
-      c.height = 8 * s * dpr;
-      c.style.width = 11 * s + "px";
-      c.style.height = 8 * s + "px";
+      const dpr = 2, s = 21;
+      c.width = 11 * s * dpr; c.height = 8 * s * dpr;
+      c.style.width = 11 * s + "px"; c.style.height = 8 * s + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
       for (let y = 0; y < 8; y++) {
         for (let x = 0; x < 11; x++) {
-          const ch = L15_GRID[y][x];
-          const px = x * s, py = y * s;
+          const ch = L15_GRID[y][x], px = x * s, py = y * s;
           if (ch === "#") {
-            ctx.fillStyle = "#141f3a";
-            ctx.fillRect(px, py, s, s);
-            ctx.strokeStyle = "rgba(99,134,210,0.22)";
-            ctx.strokeRect(px + 0.5, py + 0.5, s - 1, s - 1);
+            ctx.fillStyle = "#141f3a"; ctx.fillRect(px, py, s, s);
+            ctx.strokeStyle = "rgba(99,134,210,0.22)"; ctx.strokeRect(px + 0.5, py + 0.5, s - 1, s - 1);
           } else {
-            ctx.fillStyle = (x + y) % 2 === 0 ? "#070d1b" : "#0a1124";
-            ctx.fillRect(px, py, s, s);
+            ctx.fillStyle = (x + y) % 2 === 0 ? "#070d1b" : "#0a1124"; ctx.fillRect(px, py, s, s);
           }
-
           if (ch === "P") {
             ctx.strokeStyle = "#22d3ee"; ctx.fillStyle = "rgba(34,211,238,0.16)";
-            ctx.fillRect(px + 4, py + 4, s - 8, s - 8);
-            ctx.strokeRect(px + 4, py + 4, s - 8, s - 8);
+            ctx.fillRect(px + 4, py + 4, s - 8, s - 8); ctx.strokeRect(px + 4, py + 4, s - 8, s - 8);
           } else if (ch === "B") {
             ctx.fillStyle = "#1c355c"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.5;
-            ctx.fillRect(px + 3, py + 3, s - 6, s - 6);
-            ctx.strokeRect(px + 3, py + 3, s - 6, s - 6);
+            ctx.fillRect(px + 3, py + 3, s - 6, s - 6); ctx.strokeRect(px + 3, py + 3, s - 6, s - 6);
           } else if (ch === "G") {
             ctx.fillStyle = "rgba(244,63,94,0.28)"; ctx.fillRect(px + 2, py + 2, s - 4, s - 4);
             ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(px + 3, py + 7); ctx.lineTo(px + s - 3, py + 7);
-            ctx.moveTo(px + 3, py + 14); ctx.lineTo(px + s - 3, py + 14);
-            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(px + 3, py + 7); ctx.lineTo(px + s - 3, py + 7);
+            ctx.moveTo(px + 3, py + 14); ctx.lineTo(px + s - 3, py + 14); ctx.stroke();
           } else if (ch === "R") {
             ctx.fillStyle = "#16213a"; ctx.strokeStyle = "#34d399"; ctx.lineWidth = 1.5;
-            ctx.fillRect(px + 3, py + 3, s - 6, s - 6);
-            ctx.strokeRect(px + 3, py + 3, s - 6, s - 6);
-            ctx.fillStyle = "#34d399";
-            ctx.beginPath(); ctx.arc(px + s / 2, py + s / 2, 3.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillRect(px + 3, py + 3, s - 6, s - 6); ctx.strokeRect(px + 3, py + 3, s - 6, s - 6);
+            ctx.fillStyle = "#34d399"; ctx.beginPath(); ctx.arc(px + s / 2, py + s / 2, 3.2, 0, Math.PI * 2); ctx.fill();
           } else if (ch === "/") {
             ctx.strokeStyle = "#67e8f9"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
             ctx.beginPath(); ctx.moveTo(px + 5, py + 5); ctx.lineTo(px + s - 5, py + s - 5); ctx.stroke();
@@ -708,39 +686,21 @@
             ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2;
             ctx.beginPath(); ctx.arc(px + s / 2, py + s / 2, 6.5, 0, Math.PI * 2); ctx.stroke();
           } else if (ch === "S") {
-            ctx.fillStyle = "#22d3ee";
-            ctx.beginPath(); ctx.arc(px + s / 2, py + s / 2, 5.5, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#ecfeff";
-            ctx.beginPath(); ctx.arc(px + s / 2, py + s / 2, 2.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#22d3ee"; ctx.beginPath(); ctx.arc(px + s / 2, py + s / 2, 5.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#ecfeff"; ctx.beginPath(); ctx.arc(px + s / 2, py + s / 2, 2.2, 0, Math.PI * 2); ctx.fill();
           }
         }
       }
-
-      // Emitter at (3,0) + reflected laser beam into R at (4,2)
-      ctx.fillStyle = "#f43f5e";
-      ctx.fillRect(3 * s + 4, 4, s - 8, s - 8);
+      ctx.fillStyle = "#f43f5e"; ctx.fillRect(3 * s + 4, 4, s - 8, s - 8);
       ctx.strokeStyle = "rgba(244,63,94,0.4)"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round";
-      ctx.beginPath();
-      ctx.moveTo(3.5 * s, 0.5 * s);
-      ctx.lineTo(3.5 * s, 2.5 * s);
-      ctx.lineTo(4.5 * s, 2.5 * s);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(3.5 * s, 0.5 * s); ctx.lineTo(3.5 * s, 2.5 * s); ctx.lineTo(4.5 * s, 2.5 * s); ctx.stroke();
       ctx.strokeStyle = "#fda4af"; ctx.lineWidth = 1.6; ctx.stroke();
-
-      // Patrol drone loop hint & drone at (6,1) facing East
       ctx.strokeStyle = "rgba(244,63,94,0.32)"; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
-      ctx.strokeRect(6.5 * s, 1.5 * s, 2 * s, 5 * s);
-      ctx.setLineDash([]);
-      ctx.fillStyle = "rgba(244,63,94,0.22)";
-      ctx.fillRect(7 * s + 2, 1 * s + 2, s - 4, s - 4);
+      ctx.strokeRect(6.5 * s, 1.5 * s, 2 * s, 5 * s); ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(244,63,94,0.22)"; ctx.fillRect(7 * s + 2, 1 * s + 2, s - 4, s - 4);
       ctx.fillStyle = "#f43f5e";
-      ctx.beginPath();
-      ctx.moveTo(6.82 * s, 1.5 * s);
-      ctx.lineTo(6.25 * s, 1.2 * s);
-      ctx.lineTo(6.25 * s, 1.8 * s);
-      ctx.closePath(); ctx.fill();
-    }
-    drawL15();
+      ctx.beginPath(); ctx.moveTo(6.82 * s, 1.5 * s); ctx.lineTo(6.25 * s, 1.2 * s); ctx.lineTo(6.25 * s, 1.8 * s); ctx.closePath(); ctx.fill();
+    })();
   </script>
 </body>
 </html>
