@@ -47,8 +47,8 @@ We tested **Local-Only**, **Hybrid**, and **Frontier-Only** across `DeepSeek-V4.
 
 To keep every score, token count, Wall time, and dollar figure **grounded in deterministic truth** (zero LLM-as-a-judge, zero subjective "vibes"), every run follows the exact same specification, pipeline, verifier, and JSONL ledger.
 
-### 1. The Task: PRISM VAULT (`SPEC.md`)
-Each track must build **PRISM VAULT** from scratch — a complete, self-contained HTML5 Canvas turn-based tactical puzzle game (`index.html`) plus a 15-level campaign (`levels.json`) spanning three escalating chapters:
+### 1. The Task: PRISM HYBRID (`SPEC.md`)
+Each track must build the **PRISM HYBRID** tactical puzzle game from scratch — a complete, self-contained HTML5 Canvas turn-based game (`index.html`) plus a 15-level campaign (`levels.json`) spanning three escalating chapters:
 - **Chapter 1 — Spatial Vaults (`L01–L05`):** Pushable crates (`B`), pressure plates (`P`), energy gates (`G`), and data keys (`K`).
 - **Chapter 2 — Optics & Portals (`L06–L10`):** Continuous laser emitters, rotatable mirrors (`/` / `\`), laser receivers (`R`), and paired teleporter portals (`1` / `2`).
 - **Chapter 3 — Patrol Synthesis (`L11–L15`):** Deterministic patrol drones (`pingpong` / `loop`) with lethal forward vision tiles combined with Chapter 1 & 2 mechanics.
@@ -88,7 +88,7 @@ Every single LLM call appends one immutable JSON record to `runs/<run>/metrics/t
 ### 5. Scope, Cost Model & Limitations (Threats to Validity)
 - **Marginal Cloud API Cost ≠ Zero Total Cost:** Local `$0.00` tracks marginal cloud API expenditure only — it excludes local GPU hardware amortization, electricity, and higher wall-clock latency (which is why **Wall Time** is reported alongside cost on every card).
 - **Matched-Harness Flagship vs. Historical Runs:** The flagship `ds41-1214-max / Neon-medium` 3-way comparison runs all three tracks (`Local-Only`, `Hybrid`, `Frontier-Only`) through the exact same stateless 3-phase `local_orchestrator.py` harness with identical prompts and `max_tokens=unlimited`. Earlier `ds41-1017` runs used an interactive agent session and 24K/64K caps and are clearly separated.
-- **Workload Scope:** PRISM VAULT is a *decomposable architecture + parallel verification* task (1 game engine + 15 independent search-heavy puzzles). Hybrid AI delivers the largest savings on workloads with this shape (parallel test/data/level synthesis, multi-module migrations, search-and-verify loops) and smaller savings on purely sequential single-file tasks.
+- **Workload Scope:** PRISM HYBRID is a *decomposable architecture + parallel verification* task (1 game engine + 15 independent search-heavy puzzles). Hybrid AI delivers the largest savings on workloads with this shape (parallel test/data/level synthesis, multi-module migrations, search-and-verify loops) and smaller savings on purely sequential single-file tasks.
 - **Sample Size:** Most individual entries are `n = 1` trials with fresh model-generated briefs (with `30/30` consecutive Try-1 replication across both unlimited `ds41-1214-max` Hybrid runs).
 
 ---

@@ -112,7 +112,7 @@
 
         <div class="method-grid">
           <article class="method-card">
-            <h3>1. Why PRISM VAULT?</h3>
+            <h3>1. Why PRISM HYBRID?</h3>
             <p>A 15-level turn-based tactical puzzle game across 3 escalating chapters tests capabilities models cannot memorize from pretraining:</p>
             <ul>
               <li><strong>Ch 1 · Spatial Vaults (L01–L05):</strong> pushable crates (<code>B</code>), pressure plates (<code>P</code>), energy gates (<code>G</code>), and keys (<code>K</code>).</li>
@@ -160,7 +160,7 @@
             <ul>
               <li><strong>Marginal Cloud API Cost vs. Total Cost of Ownership:</strong> <code>$0.00</code> on Local-Only represents <em>marginal cloud API spend</em>, not zero total cost — local runs still consume electricity, GPU time, and hardware amortization, and trade higher <strong>Wall Time</strong> for lower API spend.</li>
               <li><strong>Matched-Harness vs. Historical Comparisons:</strong> the flagship <code>ds41-1214-max / Neon-medium</code> 3-way experiment runs all three tracks (<code>Local-Only</code>, <code>Hybrid</code>, <code>Frontier-Only</code>) through the exact same stateless 3-phase <code>local_orchestrator.py</code> pipeline with identical prompts and <code>max_tokens=unlimited</code>. Earlier <code>ds41-1017</code> runs used an interactive Frontier agent and 24K/64K caps and are labeled separately.</li>
-              <li><strong>Task-Class Scope:</strong> PRISM VAULT is a <em>decomposable architecture + parallel verification</em> workload (1 frontend engine + 15 independent search-heavy levels). Hybrid savings are strongest on tasks with this structure (test generation, multi-file migrations, fuzzing/search, boilerplate synthesis) and will be smaller on purely sequential single-file reasoning tasks.</li>
+              <li><strong>Task-Class Scope:</strong> PRISM HYBRID is a <em>decomposable architecture + parallel verification</em> workload (1 frontend engine + 15 independent search-heavy levels). Hybrid savings are strongest on tasks with this structure (test generation, multi-file migrations, fuzzing/search, boilerplate synthesis) and will be smaller on purely sequential single-file reasoning tasks.</li>
               <li><strong>Sample Size &amp; Variance:</strong> most configurations are single trials (<code>n = 1</code>) with fresh model-generated briefs; our two unlimited <code>ds41-1214-max</code> Hybrid runs independently replicated <code>15/15</code> Try-1 passes (<code>30/30</code> consecutive). Every raw artifact (<code>levels.json</code>, <code>tokens.jsonl</code>, <code>verify.json</code>, <code>replays.json</code>) is published in the repo for independent audit.</li>
             </ul>
           </article>
