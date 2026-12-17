@@ -25,6 +25,8 @@ from typing import Any
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR / "tools"))
 
+from experiments import run_id  # noqa: E402
+from metrics import cmd_report  # noqa: E402
 from local_worker import call_local_chat, load_config, now_iso  # noqa: E402
 
 RUN_NAME = "local-only"
@@ -36,7 +38,7 @@ AGENT_TOOLS = [
         "type": "function",
         "function": {
             "name": "read_file",
-            "description": "Read a file. Allowed paths: 'SPEC.md', 'tools/verifier.mjs', or any relative path inside runs/local-only/.",
+            "description": "Read a file. Allowed paths: 'SPEC.md', 'tools/verifier.mjs', or any relative path inside the current run directory.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -53,7 +55,7 @@ AGENT_TOOLS = [
         "function": {
             "name": "save_level",
             "description": (
-                "Save or update ONE level (id 1..15) inside runs/local-only/levels.json and immediately "
+                "Save or update ONE level (id 1..15) inside levels.json and immediately "
                 "run the deterministic verifier on that level. Prefer this over rewriting all 15 levels at once."
             ),
             "parameters": {
@@ -72,11 +74,11 @@ AGENT_TOOLS = [
         "type": "function",
         "function": {
             "name": "write_file",
-            "description": "Write or overwrite a file inside runs/local-only/ (e.g. 'index.html', 'game.js').",
+            "description": "Write or overwrite a file inside the current run directory (e.g. 'index.html', 'game.js').",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "path": {"type": "string", "description": "Relative path inside runs/local-only/"},
+                    "path": {"type": "string", "description": "Relative path inside the current run directory"},
                     "content": {"type": "string", "description": "Full file content"},
                 },
                 "required": ["path", "content"],
@@ -87,7 +89,7 @@ AGENT_TOOLS = [
         "type": "function",
         "function": {
             "name": "list_files",
-            "description": "List files currently inside runs/local-only/.",
+            "description": "List files currently inside the current run directory.",
             "parameters": {"type": "object", "properties": {}},
         },
     },
@@ -95,7 +97,7 @@ AGENT_TOOLS = [
         "type": "function",
         "function": {
             "name": "run_verifier",
-            "description": "Run the official deterministic verifier on runs/local-only/levels.json (all levels or one level).",
+            "description": "Run the official deterministic verifier on levels.json (all levels or one level).",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -128,20 +130,20 @@ AGENT_TOOLS = [
 def safe_resolve_read(rel_path: str) -> Path:
     if rel_path in ("SPEC.md", "tools/verifier.mjs"):
         return ROOT_DIR / rel_path
-    clean = rel_path.removeprefix("runs/local-only/").lstrip("/")
+    clean = rel_path.removeprefix(f"runs/{RUN_NAME}/").lstrip("/")
     target = (RUN_DIR / clean).resolve()
-    if not str(target).startswith(str(RUN_DIR.resolve())):
+    if not target.is_relative_to(RUN_DIR.resolve()):
         raise ValueError(f"Read path outside allowed scope: {rel_path}")
     return target
 
 
 def safe_resolve_write(rel_path: str) -> Path:
-    clean = rel_path.removeprefix("runs/local-only/").lstrip("/")
+    clean = rel_path.removeprefix(f"runs/{RUN_NAME}/").lstrip("/")
     if clean.startswith("metrics/"):
         raise ValueError("Cannot overwrite metrics/ directory")
     target = (RUN_DIR / clean).resolve()
-    if not str(target).startswith(str(RUN_DIR.resolve())):
-        raise ValueError(f"Write path outside runs/local-only/: {rel_path}")
+    if not target.is_relative_to(RUN_DIR.resolve()):
+        raise ValueError(f"Write path outside runs/{RUN_NAME}/: {rel_path}")
     return target
 
 
@@ -163,7 +165,7 @@ def upsert_level_and_verify(level_obj: dict[str, Any]) -> str:
     else:
         data = {"game": "PRISM VAULT", "version": 1, "levels": []}
 
-    by_id = {int(l["id"]): l for l in data.get("levels", []) if isinstance(l, dict) and "id" in l}
+    by_id = {int(level["id"]): level for level in data.get("levels", []) if isinstance(level, dict) and "id" in level}
     by_id[lid] = level_obj
     data["levels"] = [by_id[k] for k in sorted(by_id.keys())]
     levels_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
@@ -199,7 +201,7 @@ def execute_tool(name: str, args: dict[str, Any]) -> tuple[str, bool]:
             p = safe_resolve_write(args["path"])
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(args["content"], encoding="utf-8")
-            return f"OK: Wrote {len(args['content'])} bytes to runs/local-only/{p.relative_to(RUN_DIR)}", False
+            return f"OK: Wrote {len(args['content'])} bytes to runs/{RUN_NAME}/{p.relative_to(RUN_DIR)}", False
 
         if name == "list_files":
             if not RUN_DIR.exists():
@@ -214,7 +216,7 @@ def execute_tool(name: str, args: dict[str, Any]) -> tuple[str, bool]:
         if name == "run_verifier":
             levels_path = RUN_DIR / "levels.json"
             if not levels_path.exists():
-                return "ERROR: runs/local-only/levels.json does not exist yet.", False
+                return f"ERROR: runs/{RUN_NAME}/levels.json does not exist yet.", False
             cmd = ["node", str(VERIFIER_PATH), str(levels_path)]
             if args.get("level_id") is not None:
                 cmd += ["--level", str(int(args["level_id"]))]
@@ -233,14 +235,18 @@ def execute_tool(name: str, args: dict[str, Any]) -> tuple[str, bool]:
 
 
 def main() -> int:
+    global RUN_NAME, RUN_DIR
     parser = argparse.ArgumentParser(description="Run Local-Only agentic coding loop for PRISM VAULT")
     parser.add_argument("--max-turns", type=int, default=35)
     parser.add_argument("--max-minutes", type=float, default=12.0, help="Wall-clock budget in minutes")
     parser.add_argument("--max-tokens", type=int, default=None, help="Max output+reasoning tokens per turn (default: config.json)")
     parser.add_argument("--timeout", type=int, default=None, help="HTTP timeout in seconds per call")
-    parser.add_argument("--reset", action="store_true", help="Clean runs/local-only/ before starting")
+    parser.add_argument("--run", type=run_id, default="local-only")
+    parser.add_argument("--reset", action="store_true", help="Clean runs/<run>/ before starting")
     args = parser.parse_args()
 
+    RUN_NAME = args.run
+    RUN_DIR = ROOT_DIR / "runs" / RUN_NAME
     if args.reset and RUN_DIR.exists():
         shutil.rmtree(RUN_DIR)
     RUN_DIR.mkdir(parents=True, exist_ok=True)
@@ -254,7 +260,7 @@ def main() -> int:
 
     system_prompt = (
         "You are an autonomous game engineer and puzzle designer working strictly locally. "
-        "Your mission is to build the complete PRISM VAULT browser game inside runs/local-only/ "
+        f"Your mission is to build the complete PRISM VAULT browser game inside runs/{RUN_NAME}/ "
         "(index.html + levels.json with all 15 verified levels across 3 chapters) matching SPEC.md.\n\n"
         "IMPORTANT — Work incrementally so you never exhaust output tokens:\n"
         "1. Do NOT try to design all 15 levels in one turn. Use `save_level` to save and verify "
@@ -273,7 +279,7 @@ def main() -> int:
         {
             "role": "user",
             "content": (
-                "Begin building PRISM VAULT inside runs/local-only/. "
+                f"Begin building PRISM VAULT inside runs/{RUN_NAME}/. "
                 "Start right away by calling `save_level` for Levels 1-3 (you already have the full SPEC.md above)."
             ),
         },
@@ -347,7 +353,7 @@ def main() -> int:
                     "role": "user",
                     "content": (
                         "Continue using your tools (`save_level`, `write_file`, `run_verifier`, `finish`) to complete "
-                        "runs/local-only/levels.json (all 15 verified levels) and runs/local-only/index.html."
+                        f"runs/{RUN_NAME}/levels.json (all 15 verified levels) and runs/{RUN_NAME}/index.html."
                     ),
                 })
             continue
@@ -420,7 +426,7 @@ def main() -> int:
         f"| Passed: {passed}/15 | Solvable: {solvable}/15 | Campaign Score: {score}/100",
         flush=True,
     )
-    return 0
+    return cmd_report()
 
 
 if __name__ == "__main__":

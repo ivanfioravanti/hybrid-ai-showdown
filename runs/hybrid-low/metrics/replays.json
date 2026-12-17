@@ -1,0 +1,86 @@
+{
+  "browser": "Chromium",
+  "timer_speed": 40,
+  "results": [
+    {
+      "id": 1,
+      "completed": true,
+      "moves": 10
+    },
+    {
+      "id": 2,
+      "completed": true,
+      "moves": 10
+    },
+    {
+      "id": 3,
+      "completed": true,
+      "moves": 13
+    },
+    {
+      "id": 4,
+      "completed": true,
+      "moves": 18
+    },
+    {
+      "id": 5,
+      "completed": true,
+      "moves": 20
+    },
+    {
+      "id": 6,
+      "completed": true,
+      "moves": 13
+    },
+    {
+      "id": 7,
+      "completed": true,
+      "moves": 11
+    },
+    {
+      "id": 8,
+      "completed": true,
+      "moves": 14
+    },
+    {
+      "id": 9,
+      "completed": true,
+      "moves": 13
+    },
+    {
+      "id": 10,
+      "completed": true,
+      "moves": 21
+    },
+    {
+      "id": 11,
+      "completed": true,
+      "moves": 10
+    },
+    {
+      "id": 12,
+      "completed": true,
+      "moves": 20
+    },
+    {
+      "id": 13,
+      "completed": true,
+      "moves": 17
+    },
+    {
+      "id": 14,
+      "completed": true,
+      "moves": 17
+    },
+    {
+      "id": 15,
+      "completed": true,
+      "moves": 24
+    }
+  ],
+  "errors": [],
+  "sha256": {
+    "index.html": "611253d6b75af1a59bb520a1615e3cd9babd5d0ec9bc132a57c7f47c03c7668e",
+    "levels.json": "ee277f6153d4923a99f505ba2ada6161e7f881b09de1cc976c74c2b65ad0e367"
+  }
+}

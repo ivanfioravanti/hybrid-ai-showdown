@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#0b1427"/>
+<path d="M64 94L91 46H106L79 94Z" fill="#49dff4"/><path d="M86 94L109 53L117 67L102 94Z" fill="#bd9bff"/><path d="M109 94L120 74L132 94Z" fill="#ffcc68"/>
+<text x="154" y="84" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="33" font-weight="700" text-anchor="start">PRISM HYBRID</text>
+<text x="1536" y="83" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="29" font-weight="400" text-anchor="end">Hybrid Combos   /   5 runs</text>
+<text x="60" y="186" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="57" font-weight="700" text-anchor="start">ds41-1017 Hybrid sweep / Neon-high</text>
+<text x="64" y="264" fill="#97a9c4" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="23" font-weight="400" text-anchor="start">Run and model</text>
+<text x="500" y="264" fill="#97a9c4" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="23" font-weight="400" text-anchor="start">Score</text>
+<text x="686" y="264" fill="#97a9c4" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="23" font-weight="400" text-anchor="start">Levels passed</text>
+<text x="982" y="264" fill="#97a9c4" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="23" font-weight="400" text-anchor="start">Active tokens</text>
+<text x="1198" y="264" fill="#97a9c4" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="23" font-weight="400" text-anchor="start">Wall time</text>
+<text x="1536" y="264" fill="#97a9c4" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="23" font-weight="400" text-anchor="end">Cloud cost</text>
+<rect x="64" y="290" width="1472" height="2" rx="0" fill="#28354b"/>
+<text x="64" y="332" fill="#bd9bff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="29" font-weight="700" text-anchor="start">Hybrid · none</text>
+<text x="64" y="363" fill="#97a9c4" font-family="Menlo, DejaVu Sans Mono, monospace" font-size="16.5" font-weight="400" text-anchor="start">deepseek-v4.1-flash-1017 + neon</text>
+<text x="500" y="334" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="30" font-weight="700" text-anchor="start">38/100</text>
+<text x="500" y="364" fill="#97a9c4" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="18" font-weight="400" text-anchor="start">3/7 replays</text>
+<text x="686" y="332" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="29" font-weight="700" text-anchor="start">2/15</text>
+<rect x="686" y="347" width="13" height="17" rx="2" fill="#ff7d8e"/>
+<rect x="703" y="347" width="13" height="17" rx="2" fill="#ff7d8e"/>
+<rect x="720" y="347" width="13" height="17" rx="2" fill="#ff7d8e"/>
+<rect x="737" y="347" width="13" height="17" rx="2" fill="#ffcc68"/>
+<rect x="754" y="347" width="13" height="17" rx="2" fill="#ffcc68"/>
+<rect x="777" y="347" width="13" height="17" rx="2" fill="#ffcc68"/>
+<rect x="794" y="347" width="13" height="17" rx="2" fill="#ff7d8e"/>
+<rect x="811" y="347" width="13" height="17" rx="2" fill="#ffcc68"/>
+<rect x="828" y="347" width="13" height="17" rx="2" fill="#ffcc68"/>
+<rect x="845" y="347" width="13" height="17" rx="2" fill="#ff7d8e"/>
+<rect x="868" y="347" width="13" height="17" rx="2" fill="#ff7d8e"/>
+<rect x="885" y="347" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="902" y="347" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="919" y="347" width="13" height="17" rx="2" fill="#ff7d8e"/>
+<rect x="936" y="347" width="13" height="17" rx="2" fill="#ff7d8e"/>
+<text x="982" y="334" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="29" font-weight="700" text-anchor="start">58,990</text>
+<rect x="982" y="352" width="180" height="12" rx="0" fill="#28354b"/>
+<rect x="982" y="352" width="9" height="12" rx="0" fill="#49dff4"/>
+<rect x="991" y="352" width="16" height="12" rx="0" fill="#bd9bff"/>
+<text x="1198" y="335" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="27" font-weight="700" text-anchor="start">2m 16s</text>
+<text x="1536" y="336" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="30" font-weight="700" text-anchor="end">$0.4315</text>
+<rect x="64" y="386" width="1472" height="2" rx="0" fill="#28354b"/>
+<text x="64" y="428" fill="#bd9bff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="29" font-weight="700" text-anchor="start">Hybrid · low</text>
+<text x="64" y="459" fill="#97a9c4" font-family="Menlo, DejaVu Sans Mono, monospace" font-size="16.5" font-weight="400" text-anchor="start">deepseek-v4.1-flash-1017 + neon</text>
+<text x="500" y="430" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="30" font-weight="700" text-anchor="start">100/100</text>
+<text x="500" y="460" fill="#97a9c4" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="18" font-weight="400" text-anchor="start">15/15 replays</text>
+<text x="686" y="428" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="29" font-weight="700" text-anchor="start">15/15</text>
+<rect x="686" y="443" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="703" y="443" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="720" y="443" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="737" y="443" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="754" y="443" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="777" y="443" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="794" y="443" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="811" y="443" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="828" y="443" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="845" y="443" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="868" y="443" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="885" y="443" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="902" y="443" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="919" y="443" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="936" y="443" width="13" height="17" rx="2" fill="#53e5b0"/>
+<text x="982" y="430" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="29" font-weight="700" text-anchor="start">302,486</text>
+<rect x="982" y="448" width="180" height="12" rx="0" fill="#28354b"/>
+<rect x="982" y="448" width="106" height="12" rx="0" fill="#49dff4"/>
+<rect x="1088" y="448" width="22" height="12" rx="0" fill="#bd9bff"/>
+<text x="1198" y="431" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="27" font-weight="700" text-anchor="start">25m 09s</text>
+<text x="1536" y="432" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="30" font-weight="700" text-anchor="end">$1.5013</text>
+<rect x="64" y="482" width="1472" height="2" rx="0" fill="#28354b"/>
+<text x="64" y="524" fill="#bd9bff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="29" font-weight="700" text-anchor="start">Hybrid · high</text>
+<text x="64" y="555" fill="#97a9c4" font-family="Menlo, DejaVu Sans Mono, monospace" font-size="16.5" font-weight="400" text-anchor="start">deepseek-v4.1-flash-1017 + neon</text>
+<text x="500" y="526" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="30" font-weight="700" text-anchor="start">100/100</text>
+<text x="500" y="556" fill="#97a9c4" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="18" font-weight="400" text-anchor="start">15/15 replays</text>
+<text x="686" y="524" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="29" font-weight="700" text-anchor="start">15/15</text>
+<rect x="686" y="539" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="703" y="539" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="720" y="539" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="737" y="539" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="754" y="539" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="777" y="539" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="794" y="539" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="811" y="539" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="828" y="539" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="845" y="539" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="868" y="539" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="885" y="539" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="902" y="539" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="919" y="539" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="936" y="539" width="13" height="17" rx="2" fill="#53e5b0"/>
+<text x="982" y="526" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="29" font-weight="700" text-anchor="start">421,067</text>
+<rect x="982" y="544" width="180" height="12" rx="0" fill="#28354b"/>
+<rect x="982" y="544" width="153" height="12" rx="0" fill="#49dff4"/>
+<rect x="1135" y="544" width="25" height="12" rx="0" fill="#bd9bff"/>
+<text x="1198" y="527" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="27" font-weight="700" text-anchor="start">31m 15s</text>
+<text x="1536" y="528" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="30" font-weight="700" text-anchor="end">$2.0844</text>
+<rect x="64" y="578" width="1472" height="2" rx="0" fill="#28354b"/>
+<rect x="64" y="582" width="1472" height="88" rx="10" fill="#142744"/>
+<rect x="64" y="582" width="6" height="88" rx="3" fill="#53e5b0"/>
+<text x="84" y="620" fill="#bd9bff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="29" font-weight="700" text-anchor="start">Hybrid · max</text>
+<rect x="284" y="595" width="138" height="28" rx="14" fill="#123b33"/>
+<text x="353" y="614" fill="#53e5b0" font-family="Menlo, DejaVu Sans Mono, monospace" font-size="13.5" font-weight="700" text-anchor="middle">BEST CHOICE</text>
+<text x="84" y="651" fill="#97a9c4" font-family="Menlo, DejaVu Sans Mono, monospace" font-size="16.5" font-weight="400" text-anchor="start">deepseek-v4.1-flash-1017 + neon</text>
+<text x="500" y="622" fill="#53e5b0" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="30" font-weight="700" text-anchor="start">100/100</text>
+<text x="500" y="652" fill="#97a9c4" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="18" font-weight="400" text-anchor="start">15/15 replays</text>
+<text x="686" y="620" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="29" font-weight="700" text-anchor="start">15/15</text>
+<rect x="686" y="635" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="703" y="635" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="720" y="635" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="737" y="635" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="754" y="635" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="777" y="635" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="794" y="635" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="811" y="635" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="828" y="635" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="845" y="635" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="868" y="635" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="885" y="635" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="902" y="635" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="919" y="635" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="936" y="635" width="13" height="17" rx="2" fill="#53e5b0"/>
+<text x="982" y="622" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="29" font-weight="700" text-anchor="start">426,198</text>
+<rect x="982" y="640" width="180" height="12" rx="0" fill="#28354b"/>
+<rect x="982" y="640" width="159" height="12" rx="0" fill="#49dff4"/>
+<rect x="1141" y="640" width="21" height="12" rx="0" fill="#bd9bff"/>
+<text x="1198" y="623" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="27" font-weight="700" text-anchor="start">30m 18s</text>
+<text x="1520" y="624" fill="#53e5b0" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="30" font-weight="700" text-anchor="end">$0.8547</text>
+<text x="1520" y="652" fill="#53e5b0" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="18" font-weight="700" text-anchor="end">3.4× cheaper</text>
+<rect x="64" y="674" width="1472" height="2" rx="0" fill="#28354b"/>
+<text x="64" y="716" fill="#ffcc68" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="29" font-weight="700" text-anchor="start">Frontier-Only</text>
+<text x="64" y="747" fill="#97a9c4" font-family="Menlo, DejaVu Sans Mono, monospace" font-size="16.5" font-weight="400" text-anchor="start">gemini-4-neon</text>
+<text x="500" y="718" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="30" font-weight="700" text-anchor="start">100/100</text>
+<text x="500" y="748" fill="#97a9c4" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="18" font-weight="400" text-anchor="start">15/15 replays</text>
+<text x="686" y="716" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="29" font-weight="700" text-anchor="start">15/15</text>
+<rect x="686" y="731" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="703" y="731" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="720" y="731" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="737" y="731" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="754" y="731" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="777" y="731" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="794" y="731" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="811" y="731" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="828" y="731" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="845" y="731" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="868" y="731" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="885" y="731" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="902" y="731" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="919" y="731" width="13" height="17" rx="2" fill="#53e5b0"/>
+<rect x="936" y="731" width="13" height="17" rx="2" fill="#53e5b0"/>
+<text x="982" y="718" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="29" font-weight="700" text-anchor="start">253,983</text>
+<rect x="982" y="736" width="180" height="12" rx="0" fill="#28354b"/>
+<rect x="982" y="736" width="0" height="12" rx="0" fill="#49dff4"/>
+<rect x="982" y="736" width="107" height="12" rx="0" fill="#bd9bff"/>
+<text x="1198" y="719" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="27" font-weight="700" text-anchor="start">11m 13s</text>
+<text x="1536" y="720" fill="#eff4ff" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="30" font-weight="700" text-anchor="end">$2.9238</text>
+<rect x="64" y="774" width="1472" height="2" rx="0" fill="#28354b"/>
+<rect x="64" y="822" width="16" height="16" rx="3" fill="#53e5b0"/>
+<text x="89" y="838" fill="#97a9c4" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="21" font-weight="400" text-anchor="start">Passed</text>
+<rect x="185" y="822" width="16" height="16" rx="3" fill="#ffcc68"/>
+<text x="210" y="838" fill="#97a9c4" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="21" font-weight="400" text-anchor="start">Solvable only</text>
+<rect x="383" y="822" width="16" height="16" rx="3" fill="#ff7d8e"/>
+<text x="408" y="838" fill="#97a9c4" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="21" font-weight="400" text-anchor="start">Unsolvable</text>
+<rect x="548" y="822" width="16" height="16" rx="3" fill="#28354b"/>
+<text x="573" y="838" fill="#97a9c4" font-family="Avenir Next, Avenir, Trebuchet MS, sans-serif" font-size="21" font-weight="400" text-anchor="start">Missing</text>
+<text x="1102" y="838" fill="#49dff4" font-family="Menlo, DejaVu Sans Mono, monospace" font-size="23" font-weight="400" text-anchor="start">■ Local</text>
+<text x="1270" y="838" fill="#bd9bff" font-family="Menlo, DejaVu Sans Mono, monospace" font-size="23" font-weight="400" text-anchor="start">■ Frontier</text>
+</svg>

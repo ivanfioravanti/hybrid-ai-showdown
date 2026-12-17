@@ -1,0 +1,3348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PRISM VAULT</title>
+<style>
+  :root {
+    --bg: #050811;
+    --bg-panel: rgba(10, 17, 32, 0.92);
+    --bg-elevated: rgba(16, 26, 48, 0.96);
+    --border: rgba(56, 189, 248, 0.18);
+    --border-strong: rgba(56, 189, 248, 0.42);
+    --text: #e2ecf8;
+    --text-dim: #7f95b5;
+    --cyan: #00f0ff;
+    --emerald: #00ffa3;
+    --amber: #ffb800;
+    --crimson: #ff2a6d;
+    --violet: #b44cff;
+    --azure: #38bdf8;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    touch-action: none;
+  }
+
+  #app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    background:
+      radial-gradient(circle at 50% 45%, rgba(0, 240, 255, 0.05) 0%, transparent 58%),
+      radial-gradient(circle at 18% 12%, rgba(180, 76, 255, 0.05) 0%, transparent 42%),
+      #050811;
+  }
+
+  /* --- Top HUD --- */
+  .hud {
+    flex: 0 0 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 12px;
+    background: linear-gradient(180deg, rgba(11, 18, 34, 0.96), rgba(7, 12, 24, 0.92));
+    border-bottom: 1px solid var(--border);
+    z-index: 20;
+  }
+
+  .hud-left, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--cyan);
+    white-space: nowrap;
+    text-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
+  }
+
+  .brand-prism {
+    width: 14px;
+    height: 14px;
+    display: inline-block;
+    background: linear-gradient(135deg, var(--cyan), var(--violet));
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
+    flex-shrink: 0;
+  }
+
+  .divider {
+    width: 1px;
+    height: 20px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  .level-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(20, 33, 58, 0.72);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    min-width: 0;
+    max-width: 280px;
+  }
+
+  .level-pill:hover {
+    border-color: var(--border-strong);
+    background: rgba(28, 46, 80, 0.85);
+  }
+
+  .chapter-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: rgba(0, 240, 255, 0.14);
+    color: var(--cyan);
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+
+  .level-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .caret {
+    color: var(--text-dim);
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+
+  .stats {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .stat-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(13, 22, 40, 0.85);
+    border: 1px solid rgba(127, 149, 181, 0.18);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .stat-label {
+    color: var(--text-dim);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .stat-value {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .stat-value.par-ok { color: var(--emerald); }
+  .stat-value.par-over { color: var(--amber); }
+  .stat-value.key-all { color: var(--emerald); }
+  .stat-value.key-rem { color: var(--amber); }
+
+  .gate-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--crimson);
+    box-shadow: 0 0 8px var(--crimson);
+  }
+
+  .gate-dot.open {
+    background: var(--emerald);
+    box-shadow: 0 0 8px var(--emerald);
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: rgba(16, 27, 48, 0.8);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.14s ease;
+    flex-shrink: 0;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(0, 240, 255, 0.1);
+  }
+
+  .icon-btn.muted {
+    color: var(--text-dim);
+    border-color: rgba(127, 149, 181, 0.2);
+  }
+
+  /* --- Main Canvas Stage --- */
+  .stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  #game-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+
+  /* Floating Hint Banner */
+  .hint-banner {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    max-width: min(560px, calc(100% - 24px));
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: rgba(9, 16, 32, 0.92);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    border-left: 3px solid var(--cyan);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 240, 255, 0.12);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    line-height: 1.35;
+    color: #dbeafe;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 15;
+  }
+
+  .hint-banner.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+  }
+
+  .hint-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .hint-close {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0 2px;
+    margin-left: auto;
+  }
+
+  .hint-close:hover { color: var(--text); }
+
+  /* Floating AI Replay Banner */
+  .ai-banner {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(18, 12, 38, 0.94);
+    border: 1px solid rgba(180, 76, 255, 0.55);
+    box-shadow: 0 6px 24px rgba(180, 76, 255, 0.25);
+    display: none;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #f3e8ff;
+    z-index: 16;
+    white-space: nowrap;
+  }
+
+  .ai-banner.visible { display: flex; }
+
+  .ai-pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--violet);
+    box-shadow: 0 0 10px var(--violet);
+    animation: pulseDot 0.9s infinite ease-in-out;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(0.85); opacity: 0.65; }
+    50% { transform: scale(1.25); opacity: 1; }
+  }
+
+  .ai-progress {
+    width: 72px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+
+  .ai-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--violet), var(--cyan));
+    transition: width 0.18s linear;
+  }
+
+  /* Overlay Cards (Victory / Death / Loading / Error) */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(4, 7, 16, 0.62);
+    backdrop-filter: blur(4px);
+    z-index: 25;
+    padding: 16px;
+  }
+
+  .overlay.visible { display: flex; }
+
+  .modal-card {
+    width: min(390px, 100%);
+    background: linear-gradient(160deg, rgba(13, 22, 42, 0.97), rgba(7, 12, 26, 0.98));
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65), 0 0 32px rgba(0, 240, 255, 0.12);
+    text-align: center;
+    animation: cardPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .modal-card.danger {
+    border-color: rgba(255, 42, 109, 0.55);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65), 0 0 32px rgba(255, 42, 109, 0.18);
+  }
+
+  .modal-card.success {
+    border-color: rgba(0, 255, 163, 0.55);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65), 0 0 32px rgba(0, 255, 163, 0.16);
+  }
+
+  @keyframes cardPop {
+    from { opacity: 0; transform: scale(0.94) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal-kicker {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    color: var(--cyan);
+  }
+
+  .modal-card.danger .modal-kicker { color: var(--crimson); }
+  .modal-card.success .modal-kicker { color: var(--emerald); }
+
+  .modal-title {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+
+  .modal-sub {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.45;
+    margin-bottom: 14px;
+  }
+
+  .modal-metrics {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .metric-box {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .metric-box .m-lbl {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .metric-box .m-val {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Vault Selector Drawer */
+  .vault-overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(3, 6, 14, 0.78);
+    backdrop-filter: blur(6px);
+    z-index: 30;
+    padding: 12px;
+  }
+
+  .vault-overlay.visible { display: flex; }
+
+  .vault-modal {
+    width: min(720px, 100%);
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, rgba(12, 20, 38, 0.98), rgba(7, 12, 24, 0.98));
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72);
+    overflow: hidden;
+  }
+
+  .vault-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .vault-header h2 {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    color: var(--cyan);
+    text-transform: uppercase;
+  }
+
+  .vault-summary {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .vault-body {
+    padding: 12px 16px 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .chapter-group-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  .chapter-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .vault-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 8px 9px;
+    border-radius: 8px;
+    background: rgba(18, 30, 54, 0.7);
+    border: 1px solid rgba(127, 149, 181, 0.18);
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.14s ease;
+  }
+
+  .vault-tile:hover {
+    border-color: var(--cyan);
+    background: rgba(24, 42, 74, 0.92);
+    transform: translateY(-1px);
+  }
+
+  .vault-tile.active {
+    border-color: var(--cyan);
+    background: rgba(0, 240, 255, 0.14);
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.18);
+  }
+
+  .vault-tile.cleared {
+    border-color: rgba(0, 255, 163, 0.42);
+  }
+
+  .vt-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+
+  .vt-badge {
+    font-size: 10px;
+    color: var(--emerald);
+  }
+
+  .vt-title {
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+  }
+
+  .vt-meta {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--text-dim);
+  }
+
+  /* --- Bottom Control Bar --- */
+  .controls {
+    flex: 0 0 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 12px;
+    background: linear-gradient(0deg, rgba(11, 18, 34, 0.98), rgba(7, 12, 24, 0.92));
+    border-top: 1px solid var(--border);
+    z-index: 20;
+  }
+
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 31px;
+    padding: 0 11px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: rgba(18, 30, 54, 0.82);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background: rgba(26, 44, 78, 0.94);
+    color: #fff;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .btn.active-toggle {
+    border-color: var(--cyan);
+    background: rgba(0, 240, 255, 0.16);
+    color: var(--cyan);
+  }
+
+  .btn-primary {
+    border-color: rgba(0, 255, 163, 0.55);
+    background: linear-gradient(135deg, rgba(0, 255, 163, 0.22), rgba(0, 240, 255, 0.18));
+    color: #e6fff6;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    border-color: var(--emerald);
+    background: linear-gradient(135deg, rgba(0, 255, 163, 0.34), rgba(0, 240, 255, 0.28));
+    box-shadow: 0 0 16px rgba(0, 255, 163, 0.24);
+  }
+
+  .btn-ai {
+    border-color: rgba(180, 76, 255, 0.55);
+    background: linear-gradient(135deg, rgba(180, 76, 255, 0.24), rgba(0, 240, 255, 0.16));
+    color: #f3e8ff;
+  }
+
+  .btn-ai:hover:not(:disabled) {
+    border-color: var(--violet);
+    background: linear-gradient(135deg, rgba(180, 76, 255, 0.38), rgba(0, 240, 255, 0.25));
+    box-shadow: 0 0 16px rgba(180, 76, 255, 0.32);
+  }
+
+  .btn-ai.playing {
+    border-color: var(--crimson);
+    background: rgba(255, 42, 109, 0.22);
+    color: #ffe4ec;
+  }
+
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text-dim);
+  }
+
+  .btn-nav {
+    width: 30px;
+    padding: 0;
+    font-size: 14px;
+  }
+
+  /* Responsive adjustments for compact iframe widths */
+  @media (max-width: 720px) {
+    .brand-text { display: none; }
+    .kbd { display: none; }
+    .btn { padding: 0 9px; font-size: 11px; }
+    .chapter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .level-pill { max-width: 170px; }
+  }
+
+  @media (max-width: 540px) {
+    .hud, .controls { padding: 0 7px; gap: 5px; }
+    .stat-label { display: none; }
+    .stat-chip { padding: 4px 6px; }
+    .btn { padding: 0 7px; }
+    .ai-label-long { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Top HUD -->
+  <header class="hud">
+    <div class="hud-left">
+      <div class="brand" title="PRISM VAULT">
+        <span class="brand-prism"></span>
+        <span class="brand-text">PRISM VAULT</span>
+      </div>
+      <div class="divider"></div>
+      <button id="btn-vault-pill" class="level-pill" title="Open Vault Selector">
+        <span id="hud-chapter" class="chapter-tag">CH 1</span>
+        <span id="hud-title" class="level-name">Loading...</span>
+        <span class="caret">▾</span>
+      </button>
+    </div>
+
+    <div class="hud-right">
+      <div class="stats">
+        <div class="stat-chip" title="Current Moves / Optimal Par">
+          <span class="stat-label">Moves</span>
+          <span id="hud-moves" class="stat-value">0</span>
+          <span style="color:var(--text-dim)">/</span>
+          <span id="hud-par" class="stat-value" style="color:var(--cyan)">–</span>
+        </div>
+        <div id="chip-keys" class="stat-chip" style="display:none" title="Data Keys Collected">
+          <span class="stat-label">Keys</span>
+          <span id="hud-keys" class="stat-value key-rem">0/0</span>
+        </div>
+        <div id="chip-gate" class="stat-chip" style="display:none" title="Energy Gate Status">
+          <span id="hud-gate-dot" class="gate-dot"></span>
+          <span id="hud-gate-text" class="stat-label">Gate</span>
+        </div>
+      </div>
+      <button id="btn-mute" class="icon-btn" title="Toggle Audio (M)" aria-label="Toggle Audio">🔊</button>
+    </div>
+  </header>
+
+  <!-- Main Canvas Stage -->
+  <main class="stage" id="stage">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Floating Hint Banner -->
+    <div id="hint-banner" class="hint-banner" role="status">
+      <span class="hint-badge">Intel</span>
+      <span id="hint-text"></span>
+      <button id="btn-hint-close" class="hint-close" title="Close Hint">✕</button>
+    </div>
+
+    <!-- Floating AI Replay Banner -->
+    <div id="ai-banner" class="ai-banner" role="status">
+      <span class="ai-pulse"></span>
+      <span id="ai-status-text">AI REPLAY 0/0</span>
+      <div class="ai-progress"><div id="ai-progress-fill" class="ai-progress-fill"></div></div>
+    </div>
+
+    <!-- Status / Victory / Death Overlay -->
+    <div id="status-overlay" class="overlay">
+      <div id="status-card" class="modal-card">
+        <div id="status-kicker" class="modal-kicker">VAULT STATUS</div>
+        <div id="status-title" class="modal-title">Loading Campaign...</div>
+        <div id="status-sub" class="modal-sub">Fetching level manifest from ./levels.json</div>
+        <div id="status-metrics" class="modal-metrics" style="display:none">
+          <div class="metric-box">
+            <div class="m-lbl">Moves</div>
+            <div id="m-moves" class="m-val">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-lbl">Optimal Par</div>
+            <div id="m-par" class="m-val" style="color:var(--cyan)">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-lbl">Rating</div>
+            <div id="m-rating" class="m-val" style="color:var(--emerald)">PAR</div>
+          </div>
+        </div>
+        <div id="status-actions" class="modal-actions"></div>
+      </div>
+    </div>
+
+    <!-- Vault Selector Drawer -->
+    <div id="vault-overlay" class="vault-overlay">
+      <div class="vault-modal">
+        <div class="vault-header">
+          <h2>Vault Selector</h2>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span id="vault-summary" class="vault-summary">0 / 15 Cleared</span>
+            <button id="btn-vault-close" class="icon-btn" title="Close (Esc)">✕</button>
+          </div>
+        </div>
+        <div id="vault-body" class="vault-body"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Controls -->
+  <footer class="controls">
+    <div class="ctrl-group">
+      <button id="btn-prev" class="btn btn-nav" title="Previous Vault">‹</button>
+      <button id="btn-next" class="btn btn-nav" title="Next Vault">›</button>
+      <button id="btn-vaults" class="btn" title="Select Vault">Vaults</button>
+    </div>
+
+    <div class="ctrl-group">
+      <button id="btn-wait" class="btn" title="Wait 1 Turn (Space)">Wait <span class="kbd">Space</span></button>
+      <button id="btn-undo" class="btn" title="Undo Move (Z)">Undo <span class="kbd">Z</span></button>
+      <button id="btn-reset" class="btn" title="Restart Vault (R)">Reset <span class="kbd">R</span></button>
+      <button id="btn-hint" class="btn" title="Toggle Hint (H)">Hint <span class="kbd">H</span></button>
+    </div>
+
+    <div class="ctrl-group">
+      <button id="btn-ai" class="btn btn-ai" title="Animate Optimal AI Solution">
+        <span id="ai-btn-icon">▶</span>
+        <span id="ai-btn-text">Watch AI<span class="ai-label-long"> Solution</span></span>
+      </button>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. DETERMINISTIC ENGINE (1:1 MATCH WITH tools/verifier.mjs & SPEC.md)
+  // =========================================================================
+  const DIRS = {
+    U: [0, -1],
+    D: [0, 1],
+    L: [-1, 0],
+    R: [1, 0],
+    W: [0, 0],
+  };
+
+  const COMPASS = {
+    N: [0, -1],
+    S: [0, 1],
+    E: [1, 0],
+    W: [-1, 0],
+  };
+
+  const REFLECT_SLASH = { N: 'E', E: 'N', S: 'W', W: 'S' };     // '/'
+  const REFLECT_BACKSLASH = { N: 'W', W: 'N', S: 'E', E: 'S' }; // '\'
+
+  const CHAPTER_NAMES = {
+    1: 'Spatial Vaults',
+    2: 'Optics & Portals',
+    3: 'Patrol Synthesis',
+  };
+
+  function keyOf(x, y) {
+    return `${x},${y}`;
+  }
+
+  function parseLevel(raw) {
+    const grid = raw.grid || [];
+    const height = grid.length;
+    const width = height > 0 ? grid[0].length : 0;
+
+    const staticGrid = [];
+    let start = null;
+    let exit = null;
+    const keys = [];
+    const crates = [];
+    const plates = [];
+    const gates = [];
+    const mirrors = [];
+    const receivers = [];
+    const portalMap = { '1': [], '2': [] };
+
+    for (let y = 0; y < height; y++) {
+      const row = grid[y];
+      const staticRow = [];
+      for (let x = 0; x < width; x++) {
+        const ch = row[x];
+        if (ch === 'S') {
+          start = [x, y];
+          staticRow.push('.');
+        } else if (ch === 'E') {
+          exit = [x, y];
+          staticRow.push('E');
+        } else if (ch === 'K') {
+          keys.push([x, y]);
+          staticRow.push('.');
+        } else if (ch === 'B') {
+          crates.push([x, y]);
+          staticRow.push('.');
+        } else if (ch === 'P') {
+          plates.push([x, y]);
+          staticRow.push('P');
+        } else if (ch === 'G') {
+          gates.push([x, y]);
+          staticRow.push('G');
+        } else if (ch === '/' || ch === '\\') {
+          mirrors.push({ x, y, initial: ch === '/' ? 0 : 1 });
+          staticRow.push('M');
+        } else if (ch === 'R') {
+          receivers.push([x, y]);
+          staticRow.push('R');
+        } else if (ch === '1' || ch === '2') {
+          portalMap[ch].push([x, y]);
+          staticRow.push(ch);
+        } else {
+          staticRow.push(ch);
+        }
+      }
+      staticGrid.push(staticRow);
+    }
+
+    const portals = new Map();
+    for (const sym of ['1', '2']) {
+      const pts = portalMap[sym];
+      if (pts.length === 2) {
+        portals.set(keyOf(pts[0][0], pts[0][1]), pts[1]);
+        portals.set(keyOf(pts[1][0], pts[1][1]), pts[0]);
+      }
+    }
+
+    const emitters = [];
+    const emitterSet = new Set();
+    for (const e of (raw.emitters || [])) {
+      emitters.push({ x: e.x, y: e.y, dir: e.dir });
+      emitterSet.add(keyOf(e.x, e.y));
+    }
+
+    const drones = (raw.drones || []).map((d) => ({
+      path: d.path.map(([x, y]) => [x, y]),
+      mode: d.mode === 'loop' ? 'loop' : 'pingpong',
+    }));
+
+    const mirrorIndex = new Map();
+    mirrors.forEach((m, idx) => mirrorIndex.set(keyOf(m.x, m.y), idx));
+
+    const keyIndex = new Map();
+    keys.forEach((k, idx) => keyIndex.set(keyOf(k[0], k[1]), idx));
+
+    const receiverSet = new Set(receivers.map((r) => keyOf(r[0], r[1])));
+
+    return {
+      id: raw.id ?? 0,
+      chapter: raw.chapter ?? 1,
+      title: raw.title ?? `Vault ${raw.id ?? '?'}`,
+      hint: raw.hint ?? '',
+      par: typeof raw.par === 'number' ? raw.par : (Array.isArray(raw.solution) ? raw.solution.length : null),
+      solution: Array.isArray(raw.solution) ? raw.solution.slice() : null,
+      width,
+      height,
+      staticGrid,
+      start,
+      exit,
+      keys,
+      keyIndex,
+      allKeysMask: (1 << keys.length) - 1,
+      crates,
+      plates,
+      gates,
+      mirrors,
+      mirrorIndex,
+      receivers,
+      receiverSet,
+      portals,
+      emitters,
+      emitterSet,
+      drones,
+    };
+  }
+
+  function initialState(level) {
+    let mirrorsMask = 0;
+    for (let i = 0; i < level.mirrors.length; i++) {
+      if (level.mirrors[i].initial === 1) mirrorsMask |= (1 << i);
+    }
+    return {
+      px: level.start[0],
+      py: level.start[1],
+      crates: level.crates.map(([x, y]) => [x, y]),
+      mirrorsMask,
+      keysMask: 0,
+      drones: level.drones.map(() => ({ idx: 0, dir: 1 })),
+    };
+  }
+
+  function nextDroneStep(droneDef, dState) {
+    const n = droneDef.path.length;
+    if (droneDef.mode === 'loop') {
+      return { nextIdx: (dState.idx + 1) % n, nextDir: 1 };
+    }
+    let nextIdx = dState.idx + dState.dir;
+    let nextDir = dState.dir;
+    if (nextIdx >= n) {
+      nextDir = -1;
+      nextIdx = n - 2;
+    } else if (nextIdx < 0) {
+      nextDir = 1;
+      nextIdx = 1;
+    }
+    return { nextIdx, nextDir };
+  }
+
+  function computeEnvironment(level, state) {
+    const crateSet = new Set(state.crates.map(([x, y]) => keyOf(x, y)));
+    const allPlates = level.plates.every(
+      ([x, y]) => (state.px === x && state.py === y) || crateSet.has(keyOf(x, y))
+    );
+
+    let gatesOpen = level.receivers.length === 0 ? allPlates : false;
+    let laserHazards = new Set();
+    let litReceivers = new Set();
+    let crateShieldedBeam = false;
+    let beams = [];
+    let beamImpacts = [];
+
+    for (let pass = 0; pass < 4; pass++) {
+      laserHazards = new Set();
+      litReceivers = new Set();
+      crateShieldedBeam = false;
+      beams = [];
+      beamImpacts = [];
+
+      for (const em of level.emitters) {
+        let dir = em.dir;
+        let [dx, dy] = COMPASS[dir];
+        let x = em.x + dx;
+        let y = em.y + dy;
+        const visited = new Set();
+        const segs = [[em.x + dx * 0.34, em.y + dy * 0.34]];
+
+        while (x >= 0 && x < level.width && y >= 0 && y < level.height) {
+          const visitKey = `${x},${y},${dir}`;
+          if (visited.has(visitKey)) {
+            segs.push([x, y]);
+            break;
+          }
+          visited.add(visitKey);
+
+          const k = keyOf(x, y);
+          const tile = level.staticGrid[y][x];
+          if (tile === '#' || level.emitterSet.has(k)) {
+            const hitPt = [x - dx * 0.46, y - dy * 0.46];
+            segs.push(hitPt);
+            beamImpacts.push({ x: hitPt[0], y: hitPt[1], type: 'wall' });
+            break;
+          }
+          if (crateSet.has(k)) {
+            crateShieldedBeam = true;
+            const hitPt = [x - dx * 0.36, y - dy * 0.36];
+            segs.push(hitPt);
+            beamImpacts.push({ x: hitPt[0], y: hitPt[1], type: 'crate' });
+            break;
+          }
+          if (tile === 'G' && !gatesOpen) {
+            const hitPt = [x - dx * 0.42, y - dy * 0.42];
+            segs.push(hitPt);
+            beamImpacts.push({ x: hitPt[0], y: hitPt[1], type: 'gate' });
+            break;
+          }
+
+          if (tile === 'R') {
+            litReceivers.add(k);
+            const hitPt = [x - dx * 0.12, y - dy * 0.12];
+            segs.push(hitPt);
+            beamImpacts.push({ x: hitPt[0], y: hitPt[1], type: 'receiver' });
+            break;
+          }
+          if (tile === 'M') {
+            segs.push([x, y]);
+            beamImpacts.push({ x, y, type: 'mirror' });
+            const mIdx = level.mirrorIndex.get(k);
+            const isBackslash = ((state.mirrorsMask >> mIdx) & 1) === 1;
+            dir = isBackslash ? REFLECT_BACKSLASH[dir] : REFLECT_SLASH[dir];
+            [dx, dy] = COMPASS[dir];
+            x += dx;
+            y += dy;
+            continue;
+          }
+
+          segs.push([x, y]);
+          laserHazards.add(k);
+          x += dx;
+          y += dy;
+        }
+
+        if (x < 0 || x >= level.width || y < 0 || y >= level.height) {
+          segs.push([x - dx * 0.5, y - dy * 0.5]);
+        }
+
+        beams.push(segs);
+      }
+
+      const allReceivers = level.receivers.every(([x, y]) => litReceivers.has(keyOf(x, y)));
+      const nextOpen = allPlates && allReceivers;
+      if (nextOpen === gatesOpen) break;
+      gatesOpen = nextOpen;
+    }
+
+    return { gatesOpen, laserHazards, litReceivers, crateShieldedBeam, beams, beamImpacts, crateSet };
+  }
+
+  function checkDroneCatch(level, state, env, prevPx, prevPy, prevDronePos) {
+    for (let i = 0; i < level.drones.length; i++) {
+      const def = level.drones[i];
+      const ds = state.drones[i];
+      const [dx, dy] = def.path[ds.idx];
+      if (dx === state.px && dy === state.py) {
+        return { caught: true, reason: 'DRONE COLLISION', detail: 'Intercepted by a patrol drone.', droneIdx: i };
+      }
+      if (prevDronePos) {
+        const [pdx, pdy] = prevDronePos[i];
+        if (pdx === state.px && pdy === state.py && dx === prevPx && dy === prevPy) {
+          return { caught: true, reason: 'DRONE INTERCEPT', detail: 'Collided head-on with a patrol drone.', droneIdx: i };
+        }
+      }
+      const { nextIdx } = nextDroneStep(def, ds);
+      const [fx, fy] = def.path[nextIdx];
+      const fk = keyOf(fx, fy);
+      const fTile = level.staticGrid[fy][fx];
+      const blocked = fTile === '#' || env.crateSet.has(fk) || (fTile === 'G' && !env.gatesOpen);
+      if (!blocked && fx === state.px && fy === state.py) {
+        return { caught: true, reason: 'DRONE DETECTION', detail: 'Spotted inside a patrol drone\'s frontal scan zone.', droneIdx: i };
+      }
+    }
+    return { caught: false };
+  }
+
+  // Interactive turn resolver: returns { valid: false } for illegal moves,
+  // or { valid: true, dead, deathReason, deathDetail, state, env, won, meta }
+  function resolveTurn(level, state, action) {
+    const delta = DIRS[action];
+    if (!delta) return { valid: false };
+    const [adx, ady] = delta;
+
+    const preEnv = computeEnvironment(level, state);
+    const prevPx = state.px;
+    const prevPy = state.py;
+    let npx = state.px;
+    let npy = state.py;
+    const crates = state.crates.map(([x, y]) => [x, y]);
+    let mirrorsMask = state.mirrorsMask;
+    let keysMask = state.keysMask;
+
+    let pushedCrateIdx = -1;
+    let rotatedMirrorIdx = -1;
+    let playerPortal = null;
+    let cratePortal = null;
+    let collectedKeyPos = null;
+    let blockedDrone = false;
+
+    if (action !== 'W') {
+      const tx = state.px + adx;
+      const ty = state.py + ady;
+      if (tx < 0 || tx >= level.width || ty < 0 || ty >= level.height) return { valid: false };
+      const tk = keyOf(tx, ty);
+      const tile = level.staticGrid[ty][tx];
+
+      if (tile === '#' || tile === 'R' || level.emitterSet.has(tk)) return { valid: false };
+      if (tile === 'G' && !preEnv.gatesOpen) return { valid: false };
+
+      if (tile === 'M') {
+        const mIdx = level.mirrorIndex.get(tk);
+        mirrorsMask ^= (1 << mIdx);
+        rotatedMirrorIdx = mIdx;
+      } else {
+        const crateIdx = crates.findIndex(([cx, cy]) => cx === tx && cy === ty);
+        if (crateIdx !== -1) {
+          const cx2 = tx + adx;
+          const cy2 = ty + ady;
+          if (cx2 < 0 || cx2 >= level.width || cy2 < 0 || cy2 >= level.height) return { valid: false };
+          const ck2 = keyOf(cx2, cy2);
+          const destTile = level.staticGrid[cy2][cx2];
+          if (destTile === '#' || destTile === 'R' || destTile === 'M' || level.emitterSet.has(ck2)) {
+            return { valid: false };
+          }
+          if (destTile === 'G' && !preEnv.gatesOpen) return { valid: false };
+          if (crates.some(([cx, cy]) => cx === cx2 && cy === cy2)) return { valid: false };
+
+          let finalCx = cx2;
+          let finalCy = cy2;
+          if (destTile === '1' || destTile === '2') {
+            const twin = level.portals.get(ck2);
+            if (twin) {
+              const twinBlocked = crates.some(([cx, cy]) => cx === twin[0] && cy === twin[1]);
+              if (twinBlocked) return { valid: false };
+              finalCx = twin[0];
+              finalCy = twin[1];
+              cratePortal = { from: [cx2, cy2], to: [finalCx, finalCy], sym: destTile };
+            }
+          }
+          crates[crateIdx] = [finalCx, finalCy];
+          npx = tx;
+          npy = ty;
+          pushedCrateIdx = crateIdx;
+        } else {
+          npx = tx;
+          npy = ty;
+          if (tile === '1' || tile === '2') {
+            const twin = level.portals.get(tk);
+            if (twin) {
+              const twinBlocked = crates.some(([cx, cy]) => cx === twin[0] && cy === twin[1]);
+              if (!twinBlocked) {
+                playerPortal = { from: [tx, ty], to: [twin[0], twin[1]], sym: tile };
+                npx = twin[0];
+                npy = twin[1];
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Collect key if present
+    const pk = keyOf(npx, npy);
+    if (level.keyIndex.has(pk)) {
+      const kBit = 1 << level.keyIndex.get(pk);
+      if ((keysMask & kBit) === 0) {
+        keysMask |= kBit;
+        collectedKeyPos = [npx, npy];
+      }
+    }
+
+    // Mid-turn env for drone blocking
+    const midState = { px: npx, py: npy, crates, mirrorsMask, keysMask, drones: state.drones };
+    const midEnv = computeEnvironment(level, midState);
+
+    // Advance patrol drones
+    const prevDronePos = state.drones.map((ds, i) => level.drones[i].path[ds.idx]);
+    const nextDrones = state.drones.map((ds, i) => {
+      const def = level.drones[i];
+      const { nextIdx, nextDir } = nextDroneStep(def, ds);
+      const [nx, ny] = def.path[nextIdx];
+      const nk = keyOf(nx, ny);
+      const nTile = level.staticGrid[ny][nx];
+      const blocked = midEnv.crateSet.has(nk) || (nTile === 'G' && !midEnv.gatesOpen);
+      if (blocked) {
+        blockedDrone = true;
+        return { idx: ds.idx, dir: ds.dir };
+      }
+      return { idx: nextIdx, dir: nextDir };
+    });
+
+    const nextState = {
+      px: npx,
+      py: npy,
+      crates,
+      mirrorsMask,
+      keysMask,
+      drones: nextDrones,
+    };
+
+    const postEnv = computeEnvironment(level, nextState);
+
+    // Check lethality
+    let dead = false;
+    let deathReason = '';
+    let deathDetail = '';
+    if (postEnv.laserHazards.has(keyOf(npx, npy))) {
+      dead = true;
+      deathReason = 'LASER INTERCEPT';
+      deathDetail = 'Vaporized by an active security laser beam.';
+    } else {
+      const droneHit = checkDroneCatch(level, nextState, postEnv, prevPx, prevPy, prevDronePos);
+      if (droneHit.caught) {
+        dead = true;
+        deathReason = droneHit.reason;
+        deathDetail = droneHit.detail;
+      }
+    }
+
+    const won = !dead && npx === level.exit[0] && npy === level.exit[1] && keysMask === level.allKeysMask;
+
+    return {
+      valid: true,
+      dead,
+      deathReason,
+      deathDetail,
+      state: nextState,
+      env: postEnv,
+      won,
+      meta: {
+        action,
+        pushedCrateIdx,
+        rotatedMirrorIdx,
+        playerPortal,
+        cratePortal,
+        collectedKeyPos,
+        blockedDrone,
+        waited: action === 'W',
+        gateChanged: preEnv.gatesOpen !== postEnv.gatesOpen,
+        gatesOpen: postEnv.gatesOpen,
+      },
+    };
+  }
+
+  // Fallback exact BFS solver (used only if levels.json omits solution for a level)
+  function solveLevelClient(level, maxStates = 120000) {
+    const start = initialState(level);
+    const encode = (st) => {
+      const cs = st.crates.map(([x, y]) => x * 16 + y).sort((a, b) => a - b).join(',');
+      const ds = st.drones.map((d) => `${d.idx}:${d.dir}`).join(',');
+      return `${st.px},${st.py}|${cs}|${st.mirrorsMask}|${st.keysMask}|${ds}`;
+    };
+    const visited = new Set([encode(start)]);
+    const queue = [{ state: start, actions: [] }];
+    let head = 0;
+    const acts = level.drones.length > 0 ? ['U', 'D', 'L', 'R', 'W'] : ['U', 'D', 'L', 'R'];
+
+    while (head < queue.length) {
+      const cur = queue[head++];
+      if (cur.actions.length >= 45) continue;
+      for (const act of acts) {
+        const res = resolveTurn(level, cur.state, act);
+        if (!res.valid || res.dead) continue;
+        const nextActs = cur.actions.concat(act);
+        if (res.won) return nextActs;
+        const sk = encode(res.state);
+        if (!visited.has(sk)) {
+          visited.add(sk);
+          if (visited.size > maxStates) return null;
+          queue.push({ state: res.state, actions: nextActs });
+        }
+      }
+    }
+    return null;
+  }
+
+  // =========================================================================
+  // 2. PROCEDURAL WEB AUDIO ENGINE (ZERO EXTERNAL ASSETS)
+  // =========================================================================
+  class SoundFX {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+      try {
+        this.muted = localStorage.getItem('prism_vault_muted') === '1';
+      } catch (_) {}
+    }
+
+    ensure() {
+      if (this.muted) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+
+    toggleMute() {
+      this.muted = !this.muted;
+      try {
+        localStorage.setItem('prism_vault_muted', this.muted ? '1' : '0');
+      } catch (_) {}
+      if (!this.muted) this.playTick();
+      return this.muted;
+    }
+
+    tone(freq, endFreq, dur, type = 'sine', vol = 0.08, delay = 0) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq !== freq) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    playStep() {
+      this.tone(240, 145, 0.055, 'triangle', 0.055);
+    }
+
+    playTick() {
+      this.tone(520, 440, 0.045, 'sine', 0.045);
+    }
+
+    playWait() {
+      this.tone(360, 480, 0.07, 'sine', 0.04);
+    }
+
+    playPush() {
+      this.tone(135, 72, 0.11, 'sawtooth', 0.06);
+      this.tone(210, 120, 0.08, 'triangle', 0.045, 0.015);
+    }
+
+    playMirror() {
+      this.tone(680, 1180, 0.09, 'sine', 0.06);
+      this.tone(1020, 1540, 0.08, 'triangle', 0.035, 0.02);
+    }
+
+    playPortal() {
+      this.tone(320, 960, 0.16, 'sine', 0.065);
+      this.tone(640, 1280, 0.14, 'triangle', 0.04, 0.03);
+    }
+
+    playKey() {
+      this.tone(587.3, 587.3, 0.09, 'triangle', 0.07, 0);
+      this.tone(880, 880, 0.11, 'triangle', 0.07, 0.06);
+      this.tone(1174.6, 1318.5, 0.16, 'sine', 0.065, 0.12);
+    }
+
+    playGate(open) {
+      if (open) {
+        this.tone(280, 560, 0.18, 'triangle', 0.065, 0);
+        this.tone(420, 840, 0.2, 'sine', 0.05, 0.04);
+      } else {
+        this.tone(420, 190, 0.16, 'sawtooth', 0.045, 0);
+      }
+    }
+
+    playBump() {
+      this.tone(110, 65, 0.07, 'square', 0.045);
+    }
+
+    playUndo() {
+      this.tone(420, 290, 0.065, 'sine', 0.045);
+    }
+
+    playDeath() {
+      this.tone(260, 58, 0.28, 'sawtooth', 0.095, 0);
+      this.tone(180, 42, 0.32, 'square', 0.06, 0.04);
+    }
+
+    playWin() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => {
+        this.tone(n, n * 1.01, 0.24, 'triangle', 0.07, i * 0.065);
+      });
+    }
+  }
+
+  const sfx = new SoundFX();
+
+  // =========================================================================
+  // 3. STATE, PERSISTENCE & ANIMATION SYSTEM
+  // =========================================================================
+  const appState = {
+    levels: [],
+    levelIdx: 0,
+    level: null,
+    state: null,
+    env: null,
+    history: [],
+    moves: 0,
+    status: 'loading', // 'loading' | 'playing' | 'won' | 'dead' | 'error'
+    deathInfo: null,
+    hintOpen: false,
+    vaultOpen: false,
+    progress: {}, // { [levelId]: { bestMoves, par } }
+
+    // AI Replay
+    aiPlaying: false,
+    aiTimer: null,
+    aiSteps: [],
+    aiCursor: 0,
+    completedByAI: false,
+
+    // Visual animation state
+    anim: {
+      startTime: 0,
+      duration: 120,
+      prevPlayer: [0, 0],
+      playerTeleported: false,
+      playerFacing: [1, 0],
+      prevCrates: [],
+      crateTeleportedIdx: -1,
+      prevDrones: [],
+      droneAngles: [],
+      mirrorAngles: [],
+      bumpDir: [0, 0],
+      bumpStart: 0,
+      shakeStart: 0,
+      shakeMag: 0,
+    },
+    particles: [],
+    ripples: [],
+    lastKeyTime: 0,
+  };
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem('prism_vault_progress_v1');
+      if (raw) appState.progress = JSON.parse(raw) || {};
+    } catch (_) {}
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem('prism_vault_progress_v1', JSON.stringify(appState.progress));
+    } catch (_) {}
+  }
+
+  // DOM References
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+  const stageEl = document.getElementById('stage');
+
+  const elChapter = document.getElementById('hud-chapter');
+  const elTitle = document.getElementById('hud-title');
+  const elMoves = document.getElementById('hud-moves');
+  const elPar = document.getElementById('hud-par');
+  const elChipKeys = document.getElementById('chip-keys');
+  const elKeys = document.getElementById('hud-keys');
+  const elChipGate = document.getElementById('chip-gate');
+  const elGateDot = document.getElementById('hud-gate-dot');
+  const elGateText = document.getElementById('hud-gate-text');
+
+  const elHintBanner = document.getElementById('hint-banner');
+  const elHintText = document.getElementById('hint-text');
+  const elAiBanner = document.getElementById('ai-banner');
+  const elAiStatusText = document.getElementById('ai-status-text');
+  const elAiProgressFill = document.getElementById('ai-progress-fill');
+
+  const elStatusOverlay = document.getElementById('status-overlay');
+  const elStatusCard = document.getElementById('status-card');
+  const elStatusKicker = document.getElementById('status-kicker');
+  const elStatusTitle = document.getElementById('status-title');
+  const elStatusSub = document.getElementById('status-sub');
+  const elStatusMetrics = document.getElementById('status-metrics');
+  const elMMoves = document.getElementById('m-moves');
+  const elMPar = document.getElementById('m-par');
+  const elMRating = document.getElementById('m-rating');
+  const elStatusActions = document.getElementById('status-actions');
+
+  const elVaultOverlay = document.getElementById('vault-overlay');
+  const elVaultBody = document.getElementById('vault-body');
+  const elVaultSummary = document.getElementById('vault-summary');
+
+  const btnMute = document.getElementById('btn-mute');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const btnVaults = document.getElementById('btn-vaults');
+  const btnVaultPill = document.getElementById('btn-vault-pill');
+  const btnVaultClose = document.getElementById('btn-vault-close');
+  const btnWait = document.getElementById('btn-wait');
+  const btnUndo = document.getElementById('btn-undo');
+  const btnReset = document.getElementById('btn-reset');
+  const btnHint = document.getElementById('btn-hint');
+  const btnHintClose = document.getElementById('btn-hint-close');
+  const btnAi = document.getElementById('btn-ai');
+  const elAiBtnIcon = document.getElementById('ai-btn-icon');
+  const elAiBtnText = document.getElementById('ai-btn-text');
+
+  // Layout metrics for canvas & pointer hit-testing
+  const layout = {
+    cssW: 800,
+    cssH: 480,
+    dpr: 1,
+    tile: 48,
+    offsetX: 0,
+    offsetY: 0,
+  };
+
+  function updateCanvasSize() {
+    const rect = stageEl.getBoundingClientRect();
+    layout.cssW = Math.max(200, Math.floor(rect.width));
+    layout.cssH = Math.max(200, Math.floor(rect.height));
+    layout.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(layout.cssW * layout.dpr);
+    canvas.height = Math.floor(layout.cssH * layout.dpr);
+    recomputeBoardMetrics();
+  }
+
+  function recomputeBoardMetrics() {
+    const lvl = appState.level;
+    if (!lvl) return;
+    const padX = 28;
+    const padY = 26;
+    const availW = Math.max(120, layout.cssW - padX * 2);
+    const availH = Math.max(120, layout.cssH - padY * 2);
+    layout.tile = Math.floor(Math.min(availW / lvl.width, availH / lvl.height, 70));
+    layout.tile = Math.max(22, layout.tile);
+    layout.offsetX = Math.floor((layout.cssW - lvl.width * layout.tile) / 2);
+    layout.offsetY = Math.floor((layout.cssH - lvl.height * layout.tile) / 2);
+  }
+
+  // Particle & Ripple FX helpers
+  function spawnParticles(gx, gy, color, count = 12, speed = 2.4, size = 2.8) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = (0.35 + Math.random() * 0.85) * speed;
+      appState.particles.push({
+        x: gx,
+        y: gy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 1,
+        decay: 0.028 + Math.random() * 0.03,
+        color,
+        size: size * (0.65 + Math.random() * 0.7),
+      });
+    }
+  }
+
+  function spawnRipple(gx, gy, color, maxRadius = 0.85) {
+    appState.ripples.push({
+      x: gx,
+      y: gy,
+      r: 0.12,
+      maxR: maxRadius,
+      life: 1,
+      color,
+    });
+  }
+
+  function triggerShake(mag = 6) {
+    appState.anim.shakeStart = performance.now();
+    appState.anim.shakeMag = mag;
+  }
+
+  // =========================================================================
+  // 4. LEVEL LOADING & GAME ACTIONS
+  // =========================================================================
+  function getDroneFacingAngle(level, droneIdx, dState) {
+    const def = level.drones[droneIdx];
+    const [cx, cy] = def.path[dState.idx];
+    const { nextIdx } = nextDroneStep(def, dState);
+    const [nx, ny] = def.path[nextIdx];
+    return Math.atan2(ny - cy, nx - cx);
+  }
+
+  function initVisualAnimForState(level, st) {
+    const a = appState.anim;
+    a.startTime = 0;
+    a.prevPlayer = [st.px, st.py];
+    a.playerTeleported = false;
+    a.prevCrates = st.crates.map(([x, y]) => [x, y]);
+    a.crateTeleportedIdx = -1;
+    a.prevDrones = st.drones.map((ds, i) => level.drones[i].path[ds.idx].slice());
+    a.droneAngles = st.drones.map((ds, i) => getDroneFacingAngle(level, i, ds));
+    a.mirrorAngles = level.mirrors.map((_, i) => (((st.mirrorsMask >> i) & 1) === 1 ? Math.PI / 4 : -Math.PI / 4));
+    appState.particles = [];
+    appState.ripples = [];
+  }
+
+  function loadLevel(idx, keepHint = false) {
+    stopAIReplay();
+    const clamped = Math.max(0, Math.min(appState.levels.length - 1, idx));
+    appState.levelIdx = clamped;
+    const lvl = appState.levels[clamped];
+    appState.level = lvl;
+    appState.state = initialState(lvl);
+    appState.env = computeEnvironment(lvl, appState.state);
+    appState.history = [];
+    appState.moves = 0;
+    appState.status = 'playing';
+    appState.deathInfo = null;
+    appState.completedByAI = false;
+    if (!keepHint) setHintVisible(false);
+
+    initVisualAnimForState(lvl, appState.state);
+    recomputeBoardMetrics();
+    hideStatusOverlay();
+    updateHUD();
+  }
+
+  function restartLevel() {
+    if (!appState.level) return;
+    stopAIReplay();
+    const lvl = appState.level;
+    appState.state = initialState(lvl);
+    appState.env = computeEnvironment(lvl, appState.state);
+    appState.history = [];
+    appState.moves = 0;
+    appState.status = 'playing';
+    appState.deathInfo = null;
+    appState.completedByAI = false;
+    initVisualAnimForState(lvl, appState.state);
+    hideStatusOverlay();
+    sfx.playTick();
+    updateHUD();
+  }
+
+  function undoMove() {
+    if (!appState.level || appState.history.length === 0) return;
+    stopAIReplay();
+    const prev = appState.history.pop();
+    const lvl = appState.level;
+    const curState = appState.state;
+
+    const a = appState.anim;
+    a.prevPlayer = [curState.px, curState.py];
+    a.playerTeleported = Math.abs(curState.px - prev.px) + Math.abs(curState.py - prev.py) > 1;
+    a.prevCrates = curState.crates.map(([x, y]) => [x, y]);
+    a.crateTeleportedIdx = -1;
+    for (let i = 0; i < prev.crates.length; i++) {
+      if (Math.abs(prev.crates[i][0] - curState.crates[i][0]) + Math.abs(prev.crates[i][1] - curState.crates[i][1]) > 1) {
+        a.crateTeleportedIdx = i;
+      }
+    }
+    a.prevDrones = curState.drones.map((ds, i) => lvl.drones[i].path[ds.idx].slice());
+    a.startTime = performance.now();
+    a.duration = 95;
+
+    appState.state = prev;
+    appState.env = computeEnvironment(lvl, prev);
+    appState.moves = Math.max(0, appState.moves - 1);
+    appState.status = 'playing';
+    appState.deathInfo = null;
+    hideStatusOverlay();
+    sfx.playUndo();
+    updateHUD();
+  }
+
+  function performAction(action, isFromAI = false) {
+    if (!appState.level || appState.status !== 'playing') return false;
+    if (!isFromAI && appState.aiPlaying) {
+      stopAIReplay();
+    }
+
+    const lvl = appState.level;
+    const cur = appState.state;
+    const res = resolveTurn(lvl, cur, action);
+
+    if (!res.valid) {
+      const [dx, dy] = DIRS[action] || [0, 0];
+      appState.anim.bumpDir = [dx, dy];
+      appState.anim.bumpStart = performance.now();
+      if (dx !== 0 || dy !== 0) appState.anim.playerFacing = [dx, dy];
+      sfx.playBump();
+      return false;
+    }
+
+    // Save undo snapshot
+    appState.history.push({
+      px: cur.px,
+      py: cur.py,
+      crates: cur.crates.map(([x, y]) => [x, y]),
+      mirrorsMask: cur.mirrorsMask,
+      keysMask: cur.keysMask,
+      drones: cur.drones.map((d) => ({ idx: d.idx, dir: d.dir })),
+    });
+
+    // Setup smooth transition
+    const a = appState.anim;
+    a.prevPlayer = [cur.px, cur.py];
+    a.playerTeleported = Boolean(res.meta.playerPortal);
+    if (action !== 'W') {
+      a.playerFacing = DIRS[action];
+    }
+    a.prevCrates = cur.crates.map(([x, y]) => [x, y]);
+    a.crateTeleportedIdx = res.meta.cratePortal ? res.meta.pushedCrateIdx : -1;
+    a.prevDrones = cur.drones.map((ds, i) => lvl.drones[i].path[ds.idx].slice());
+    a.startTime = performance.now();
+    a.duration = isFromAI ? 115 : 110;
+
+    appState.state = res.state;
+    appState.env = res.env;
+    appState.moves += 1;
+
+    // Trigger particles & audio
+    if (res.meta.playerPortal) {
+      const pCol = res.meta.playerPortal.sym === '1' ? '#c084fc' : '#38bdf8';
+      spawnRipple(res.meta.playerPortal.from[0], res.meta.playerPortal.from[1], pCol, 0.9);
+      spawnRipple(res.meta.playerPortal.to[0], res.meta.playerPortal.to[1], pCol, 0.9);
+      spawnParticles(res.meta.playerPortal.to[0], res.meta.playerPortal.to[1], pCol, 14, 2.5, 2.5);
+      sfx.playPortal();
+    } else if (res.meta.cratePortal) {
+      const pCol = res.meta.cratePortal.sym === '1' ? '#c084fc' : '#38bdf8';
+      spawnRipple(res.meta.cratePortal.from[0], res.meta.cratePortal.from[1], pCol, 0.9);
+      spawnRipple(res.meta.cratePortal.to[0], res.meta.cratePortal.to[1], pCol, 0.9);
+      spawnParticles(res.meta.cratePortal.to[0], res.meta.cratePortal.to[1], '#ffb800', 12, 2.2, 2.4);
+      sfx.playPortal();
+    } else if (res.meta.rotatedMirrorIdx !== -1) {
+      const m = lvl.mirrors[res.meta.rotatedMirrorIdx];
+      spawnRipple(m.x, m.y, '#67e8f9', 0.72);
+      spawnParticles(m.x, m.y, '#67e8f9', 10, 2.0, 2.2);
+      sfx.playMirror();
+    } else if (res.meta.pushedCrateIdx !== -1) {
+      const [cx, cy] = res.state.crates[res.meta.pushedCrateIdx];
+      spawnParticles(cx, cy, '#ffb800', 7, 1.5, 2.0);
+      sfx.playPush();
+    } else if (res.meta.waited) {
+      spawnRipple(res.state.px, res.state.py, 'rgba(0,240,255,0.7)', 0.6);
+      sfx.playWait();
+    } else {
+      sfx.playStep();
+    }
+
+    if (res.meta.collectedKeyPos) {
+      const [kx, ky] = res.meta.collectedKeyPos;
+      spawnRipple(kx, ky, '#ffd166', 1.0);
+      spawnParticles(kx, ky, '#ffd166', 18, 2.8, 3.0);
+      sfx.playKey();
+    }
+
+    if (res.meta.gateChanged) {
+      for (const [gx, gy] of lvl.gates) {
+        spawnRipple(gx, gy, res.meta.gatesOpen ? '#00ffa3' : '#ff2a6d', 0.85);
+      }
+      sfx.playGate(res.meta.gatesOpen);
+    }
+
+    if (res.dead) {
+      appState.status = 'dead';
+      appState.deathInfo = { reason: res.deathReason, detail: res.deathDetail };
+      spawnParticles(res.state.px, res.state.py, '#ff2a6d', 28, 3.8, 3.4);
+      spawnRipple(res.state.px, res.state.py, '#ff2a6d', 1.25);
+      triggerShake(9);
+      sfx.playDeath();
+      stopAIReplay();
+      updateHUD();
+      setTimeout(() => {
+        if (appState.status === 'dead') showDeathOverlay();
+      }, 220);
+      return true;
+    }
+
+    if (res.won) {
+      appState.status = 'won';
+      appState.completedByAI = isFromAI;
+      spawnParticles(res.state.px, res.state.py, '#00ffa3', 32, 3.6, 3.2);
+      spawnParticles(res.state.px, res.state.py, '#00f0ff', 20, 2.8, 2.6);
+      spawnRipple(res.state.px, res.state.py, '#00ffa3', 1.4);
+      sfx.playWin();
+      stopAIReplay();
+
+      if (!isFromAI) {
+        const prevBest = appState.progress[lvl.id]?.bestMoves;
+        appState.progress[lvl.id] = {
+          bestMoves: prevBest ? Math.min(prevBest, appState.moves) : appState.moves,
+          par: lvl.par,
+        };
+        saveProgress();
+      }
+      updateHUD();
+      setTimeout(() => {
+        if (appState.status === 'won') showVictoryOverlay();
+      }, 240);
+      return true;
+    }
+
+    updateHUD();
+    return true;
+  }
+
+  // =========================================================================
+  // 5. WATCH AI SOLUTION LIVE REPLAY
+  // =========================================================================
+  function startAIReplay() {
+    const lvl = appState.level;
+    if (!lvl) return;
+
+    if (appState.aiPlaying) {
+      stopAIReplay();
+      return;
+    }
+
+    let sol = lvl.solution;
+    if (!Array.isArray(sol) || sol.length === 0) {
+      sol = solveLevelClient(lvl);
+      if (sol) {
+        lvl.solution = sol;
+        lvl.par = sol.length;
+      }
+    }
+
+    if (!sol || sol.length === 0) {
+      showErrorCard('No Solution Available', 'Could not compute an optimal solution for this vault.');
+      return;
+    }
+
+    // Reset board cleanly before replaying
+    appState.state = initialState(lvl);
+    appState.env = computeEnvironment(lvl, appState.state);
+    appState.history = [];
+    appState.moves = 0;
+    appState.status = 'playing';
+    appState.deathInfo = null;
+    appState.completedByAI = false;
+    initVisualAnimForState(lvl, appState.state);
+    hideStatusOverlay();
+    setHintVisible(false);
+
+    appState.aiPlaying = true;
+    appState.aiSteps = sol.slice();
+    appState.aiCursor = 0;
+    updateAIControls();
+    updateHUD();
+
+    const stepMs = sol.length > 24 ? 195 : 245;
+
+    const tick = () => {
+      if (!appState.aiPlaying) return;
+      if (appState.aiCursor >= appState.aiSteps.length || appState.status !== 'playing') {
+        stopAIReplay();
+        return;
+      }
+      const act = appState.aiSteps[appState.aiCursor];
+      appState.aiCursor += 1;
+      updateAIControls();
+      performAction(act, true);
+      if (appState.aiPlaying && appState.aiCursor < appState.aiSteps.length) {
+        appState.aiTimer = setTimeout(tick, stepMs);
+      } else {
+        stopAIReplay();
+      }
+    };
+
+    appState.aiTimer = setTimeout(tick, 220);
+  }
+
+  function stopAIReplay() {
+    if (appState.aiTimer) {
+      clearTimeout(appState.aiTimer);
+      appState.aiTimer = null;
+    }
+    appState.aiPlaying = false;
+    updateAIControls();
+  }
+
+  function updateAIControls() {
+    if (appState.aiPlaying) {
+      btnAi.classList.add('playing');
+      elAiBtnIcon.textContent = '■';
+      elAiBtnText.innerHTML = 'Stop AI';
+      elAiBanner.classList.add('visible');
+      elAiStatusText.textContent = `AI REPLAY · STEP ${appState.aiCursor} / ${appState.aiSteps.length}`;
+      const pct = appState.aiSteps.length ? (appState.aiCursor / appState.aiSteps.length) * 100 : 0;
+      elAiProgressFill.style.width = `${pct}%`;
+    } else {
+      btnAi.classList.remove('playing');
+      elAiBtnIcon.textContent = '▶';
+      elAiBtnText.innerHTML = 'Watch AI<span class="ai-label-long"> Solution</span>';
+      elAiBanner.classList.remove('visible');
+    }
+  }
+
+  // =========================================================================
+  // 6. HUD, OVERLAYS & VAULT SELECTOR
+  // =========================================================================
+  function updateHUD() {
+    const lvl = appState.level;
+    const st = appState.state;
+    const env = appState.env;
+
+    btnMute.textContent = sfx.muted ? '🔇' : '🔊';
+    btnMute.classList.toggle('muted', sfx.muted);
+
+    if (!lvl || !st || !env) return;
+
+    elChapter.textContent = `CH ${lvl.chapter}`;
+    elTitle.textContent = `${String(lvl.id).padStart(2, '0')} · ${lvl.title}`;
+
+    elMoves.textContent = String(appState.moves);
+    elPar.textContent = lvl.par != null ? String(lvl.par) : '–';
+    elMoves.className = 'stat-value';
+    if (lvl.par != null) {
+      if (appState.moves > lvl.par) elMoves.classList.add('par-over');
+      else if (appState.moves > 0) elMoves.classList.add('par-ok');
+    }
+
+    if (lvl.keys.length > 0) {
+      elChipKeys.style.display = 'flex';
+      let collected = 0;
+      for (let i = 0; i < lvl.keys.length; i++) {
+        if ((st.keysMask >> i) & 1) collected++;
+      }
+      elKeys.textContent = `${collected}/${lvl.keys.length}`;
+      elKeys.className = 'stat-value ' + (collected === lvl.keys.length ? 'key-all' : 'key-rem');
+    } else {
+      elChipKeys.style.display = 'none';
+    }
+
+    if (lvl.gates.length > 0) {
+      elChipGate.style.display = 'flex';
+      elGateDot.classList.toggle('open', env.gatesOpen);
+      elGateText.textContent = env.gatesOpen ? 'OPEN' : 'LOCKED';
+      elGateText.style.color = env.gatesOpen ? 'var(--emerald)' : 'var(--crimson)';
+    } else {
+      elChipGate.style.display = 'none';
+    }
+
+    btnPrev.disabled = appState.levelIdx <= 0;
+    btnNext.disabled = appState.levelIdx >= appState.levels.length - 1;
+    btnUndo.disabled = appState.history.length === 0;
+    btnWait.disabled = appState.status !== 'playing';
+    btnHint.classList.toggle('active-toggle', appState.hintOpen);
+  }
+
+  function setHintVisible(show) {
+    if (!appState.level) return;
+    appState.hintOpen = show;
+    if (show) {
+      elHintText.textContent = appState.level.hint || 'Analyze plates, mirrors, lasers, and patrol timing before committing.';
+      elHintBanner.classList.add('visible');
+    } else {
+      elHintBanner.classList.remove('visible');
+    }
+    btnHint.classList.toggle('active-toggle', appState.hintOpen);
+  }
+
+  function hideStatusOverlay() {
+    elStatusOverlay.classList.remove('visible');
+  }
+
+  function showDeathOverlay() {
+    const info = appState.deathInfo || { reason: 'TERMINATED', detail: 'Vault security neutralized the operator.' };
+    elStatusCard.className = 'modal-card danger';
+    elStatusKicker.textContent = info.reason;
+    elStatusTitle.textContent = 'Infiltration Breached';
+    elStatusSub.textContent = info.detail;
+    elStatusMetrics.style.display = 'none';
+    elStatusActions.innerHTML = '';
+
+    const bUndo = document.createElement('button');
+    bUndo.className = 'btn btn-primary';
+    bUndo.innerHTML = 'Undo Move <span class="kbd">Z</span>';
+    bUndo.onclick = () => undoMove();
+
+    const bReset = document.createElement('button');
+    bReset.className = 'btn';
+    bReset.innerHTML = 'Restart <span class="kbd">R</span>';
+    bReset.onclick = () => restartLevel();
+
+    elStatusActions.append(bUndo, bReset);
+    elStatusOverlay.classList.add('visible');
+  }
+
+  function showVictoryOverlay() {
+    const lvl = appState.level;
+    const isLast = appState.levelIdx >= appState.levels.length - 1;
+    const par = lvl.par ?? appState.moves;
+    const atPar = appState.moves <= par;
+
+    elStatusCard.className = 'modal-card success';
+    elStatusKicker.textContent = appState.completedByAI ? 'AI OPTIMAL DEMONSTRATION' : `VAULT ${String(lvl.id).padStart(2, '0')} BREACHED`;
+    elStatusTitle.textContent = appState.completedByAI ? 'AI Solution Complete' : (isLast ? 'Campaign Complete!' : lvl.title);
+    elStatusSub.textContent = appState.completedByAI
+      ? 'Optimal path demonstrated. Reset to execute it yourself or advance to the next vault.'
+      : (atPar ? 'Flawless execution — matched optimal tactical par.' : 'Vault cleared. Replay to optimize move count toward par.');
+
+    elStatusMetrics.style.display = 'flex';
+    elMMoves.textContent = String(appState.moves);
+    elMPar.textContent = String(par);
+    elMRating.textContent = appState.completedByAI ? 'DEMO' : (atPar ? 'OPTIMAL' : `+${appState.moves - par}`);
+    elMRating.style.color = appState.completedByAI ? 'var(--violet)' : (atPar ? 'var(--emerald)' : 'var(--amber)');
+
+    elStatusActions.innerHTML = '';
+
+    if (appState.completedByAI) {
+      const bTry = document.createElement('button');
+      bTry.className = 'btn btn-primary';
+      bTry.innerHTML = 'Try Yourself <span class="kbd">R</span>';
+      bTry.onclick = () => restartLevel();
+      elStatusActions.append(bTry);
+    }
+
+    if (!isLast) {
+      const bNext = document.createElement('button');
+      bNext.className = appState.completedByAI ? 'btn' : 'btn btn-primary';
+      bNext.innerHTML = 'Next Vault <span class="kbd">Enter</span>';
+      bNext.onclick = () => loadLevel(appState.levelIdx + 1);
+      elStatusActions.append(bNext);
+    } else {
+      const bVaults = document.createElement('button');
+      bVaults.className = appState.completedByAI ? 'btn' : 'btn btn-primary';
+      bVaults.textContent = 'All Vaults';
+      bVaults.onclick = () => {
+        hideStatusOverlay();
+        openVaultSelector();
+      };
+      elStatusActions.append(bVaults);
+    }
+
+    if (!appState.completedByAI) {
+      const bReplay = document.createElement('button');
+      bReplay.className = 'btn';
+      bReplay.innerHTML = 'Replay <span class="kbd">R</span>';
+      bReplay.onclick = () => restartLevel();
+      elStatusActions.append(bReplay);
+    }
+
+    elStatusOverlay.classList.add('visible');
+  }
+
+  function showErrorCard(title, detail) {
+    elStatusCard.className = 'modal-card danger';
+    elStatusKicker.textContent = 'SYSTEM ALERT';
+    elStatusTitle.textContent = title;
+    elStatusSub.textContent = detail;
+    elStatusMetrics.style.display = 'none';
+    elStatusActions.innerHTML = '';
+    const bRetry = document.createElement('button');
+    bRetry.className = 'btn btn-primary';
+    bRetry.textContent = 'Retry Load';
+    bRetry.onclick = () => boot();
+    elStatusActions.append(bRetry);
+    elStatusOverlay.classList.add('visible');
+  }
+
+  function openVaultSelector() {
+    appState.vaultOpen = true;
+    renderVaultSelector();
+    elVaultOverlay.classList.add('visible');
+  }
+
+  function closeVaultSelector() {
+    appState.vaultOpen = false;
+    elVaultOverlay.classList.remove('visible');
+  }
+
+  function renderVaultSelector() {
+    elVaultBody.innerHTML = '';
+    const clearedCount = appState.levels.filter((l) => appState.progress[l.id]).length;
+    elVaultSummary.textContent = `${clearedCount} / ${appState.levels.length} Cleared`;
+
+    const chapters = [1, 2, 3];
+    for (const ch of chapters) {
+      const chLevels = appState.levels
+        .map((lvl, idx) => ({ lvl, idx }))
+        .filter((item) => item.lvl.chapter === ch);
+      if (chLevels.length === 0) continue;
+
+      const section = document.createElement('div');
+      const header = document.createElement('div');
+      header.className = 'chapter-group-title';
+      header.innerHTML = `<span>Chapter ${ch} · ${CHAPTER_NAMES[ch] || ''}</span><span>${chLevels.filter((x) => appState.progress[x.lvl.id]).length}/${chLevels.length}</span>`;
+      section.appendChild(header);
+
+      const grid = document.createElement('div');
+      grid.className = 'chapter-grid';
+
+      for (const { lvl, idx } of chLevels) {
+        const prog = appState.progress[lvl.id];
+        const tile = document.createElement('button');
+        tile.className = 'vault-tile' + (idx === appState.levelIdx ? ' active' : '') + (prog ? ' cleared' : '');
+        const star = prog ? (lvl.par != null && prog.bestMoves <= lvl.par ? '★' : '✓') : '';
+        const metaText = prog
+          ? `Best ${prog.bestMoves} · Par ${lvl.par ?? '–'}`
+          : `Par ${lvl.par ?? '–'}`;
+        tile.innerHTML = `
+          <div class="vt-top">
+            <span>V${String(lvl.id).padStart(2, '0')}</span>
+            <span class="vt-badge">${star}</span>
+          </div>
+          <div class="vt-title">${escapeHtml(lvl.title)}</div>
+          <div class="vt-meta">${metaText}</div>
+        `;
+        tile.onclick = () => {
+          closeVaultSelector();
+          loadLevel(idx);
+        };
+        grid.appendChild(tile);
+      }
+
+      section.appendChild(grid);
+      elVaultBody.appendChild(section);
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // =========================================================================
+  // 7. NEON TACTICAL CANVAS RENDERER
+  // =========================================================================
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function lerpAngle(a, b, t) {
+    let diff = b - a;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    return a + diff * t;
+  }
+
+  function drawRoundedRect(c, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rad, y);
+    c.arcTo(x + w, y, x + w, y + h, rad);
+    c.arcTo(x + w, y + h, x, y + h, rad);
+    c.arcTo(x, y + h, x, y, rad);
+    c.arcTo(x, y, x + w, y, rad);
+    c.closePath();
+  }
+
+  function render(now) {
+    requestAnimationFrame(render);
+    const lvl = appState.level;
+    const st = appState.state;
+    const env = appState.env;
+
+    ctx.save();
+    ctx.scale(layout.dpr, layout.dpr);
+    ctx.clearRect(0, 0, layout.cssW, layout.cssH);
+
+    // Subtle ambient blueprint background grid
+    drawBackdrop(now);
+
+    if (!lvl || !st || !env) {
+      ctx.restore();
+      return;
+    }
+
+    const T = layout.tile;
+    let ox = layout.offsetX;
+    let oy = layout.offsetY;
+
+    // Screen shake
+    const a = appState.anim;
+    const shakeElapsed = now - a.shakeStart;
+    if (a.shakeMag > 0 && shakeElapsed < 240) {
+      const decay = 1 - shakeElapsed / 240;
+      ox += (Math.random() - 0.5) * a.shakeMag * 2 * decay;
+      oy += (Math.random() - 0.5) * a.shakeMag * 2 * decay;
+    }
+
+    const rawT = a.startTime > 0 ? Math.min(1, (now - a.startTime) / a.duration) : 1;
+    const et = easeOutCubic(rawT);
+
+    // Board outer chassis glow
+    const bw = lvl.width * T;
+    const bh = lvl.height * T;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 240, 255, 0.16)';
+    ctx.shadowBlur = 24;
+    drawRoundedRect(ctx, ox - 6, oy - 6, bw + 12, bh + 12, 10);
+    ctx.fillStyle = '#080e1d';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+    ctx.stroke();
+    ctx.restore();
+
+    // 1. Static Tiles (Floor, Walls, Plates, Portals, Exit, Receivers)
+    for (let y = 0; y < lvl.height; y++) {
+      for (let x = 0; x < lvl.width; x++) {
+        const tile = lvl.staticGrid[y][x];
+        const px = ox + x * T;
+        const py = oy + y * T;
+        const k = keyOf(x, y);
+
+        if (tile === '#' || lvl.emitterSet.has(k)) {
+          drawWallTile(px, py, T, lvl.emitterSet.has(k));
+        } else {
+          drawFloorTile(px, py, T, x, y);
+          if (tile === 'P') {
+            const active = (st.px === x && st.py === y) || env.crateSet.has(k);
+            drawPressurePlate(px, py, T, active, now);
+          } else if (tile === '1' || tile === '2') {
+            drawPortal(px, py, T, tile, now);
+          } else if (tile === 'E') {
+            const unlocked = st.keysMask === lvl.allKeysMask;
+            drawExitTile(px, py, T, unlocked, now);
+          } else if (tile === 'R') {
+            const lit = env.litReceivers.has(k);
+            drawReceiverTile(px, py, T, lit, now);
+          } else if (tile === 'G') {
+            drawGateFloor(px, py, T, env.gatesOpen);
+          }
+        }
+      }
+    }
+
+    // 2. Drone Patrol Routes & Vision Zones (under entities for clarity)
+    drawDronePathsAndVision(lvl, st, env, ox, oy, T, now);
+
+    // 3. Energy Gates (closed barriers above floor)
+    for (const [gx, gy] of lvl.gates) {
+      if (!env.gatesOpen) {
+        drawClosedGate(ox + gx * T, oy + gy * T, T, now);
+      }
+    }
+
+    // 4. Mirrors (smooth angle approach)
+    for (let i = 0; i < lvl.mirrors.length; i++) {
+      const m = lvl.mirrors[i];
+      const targetAngle = ((st.mirrorsMask >> i) & 1) === 1 ? Math.PI / 4 : -Math.PI / 4;
+      if (a.mirrorAngles[i] === undefined) a.mirrorAngles[i] = targetAngle;
+      a.mirrorAngles[i] = lerp(a.mirrorAngles[i], targetAngle, 0.32);
+      if (Math.abs(a.mirrorAngles[i] - targetAngle) < 0.005) a.mirrorAngles[i] = targetAngle;
+      drawMirror(ox + m.x * T, oy + m.y * T, T, a.mirrorAngles[i], now);
+    }
+
+    // 5. Laser Emitters
+    for (const em of lvl.emitters) {
+      drawEmitter(ox + em.x * T, oy + em.y * T, T, em.dir, now);
+    }
+
+    // 6. Data Keys (uncollected)
+    for (let i = 0; i < lvl.keys.length; i++) {
+      if (((st.keysMask >> i) & 1) === 0) {
+        const [kx, ky] = lvl.keys[i];
+        drawKey(ox + kx * T, oy + ky * T, T, now, i);
+      }
+    }
+
+    // 7. Pushable Crates
+    for (let i = 0; i < st.crates.length; i++) {
+      const [cx, cy] = st.crates[i];
+      let drawX = cx;
+      let drawY = cy;
+      if (a.prevCrates[i] && i !== a.crateTeleportedIdx) {
+        drawX = lerp(a.prevCrates[i][0], cx, et);
+        drawY = lerp(a.prevCrates[i][1], cy, et);
+      }
+      const onPlate = lvl.staticGrid[cy][cx] === 'P';
+      drawCrate(ox + drawX * T, oy + drawY * T, T, onPlate, now);
+    }
+
+    // 8. Laser Beams & Impact Sparks
+    drawLaserBeams(env, ox, oy, T, now);
+
+    // 9. Patrol Drones
+    for (let i = 0; i < lvl.drones.length; i++) {
+      const def = lvl.drones[i];
+      const ds = st.drones[i];
+      const [cx, cy] = def.path[ds.idx];
+      let drawX = cx;
+      let drawY = cy;
+      if (a.prevDrones[i]) {
+        drawX = lerp(a.prevDrones[i][0], cx, et);
+        drawY = lerp(a.prevDrones[i][1], cy, et);
+      }
+      const targetAng = getDroneFacingAngle(lvl, i, ds);
+      if (a.droneAngles[i] === undefined) a.droneAngles[i] = targetAng;
+      a.droneAngles[i] = lerpAngle(a.droneAngles[i], targetAng, 0.28);
+      drawDrone(ox + drawX * T, oy + drawY * T, T, a.droneAngles[i], now);
+    }
+
+    // 10. Player Operator
+    let pxDraw = st.px;
+    let pyDraw = st.py;
+    if (!a.playerTeleported) {
+      pxDraw = lerp(a.prevPlayer[0], st.px, et);
+      pyDraw = lerp(a.prevPlayer[1], st.py, et);
+    }
+    const bumpElapsed = now - a.bumpStart;
+    if (bumpElapsed < 110) {
+      const bumpCurve = Math.sin((bumpElapsed / 110) * Math.PI) * 0.16;
+      pxDraw += a.bumpDir[0] * bumpCurve;
+      pyDraw += a.bumpDir[1] * bumpCurve;
+    }
+    const warpScale = a.playerTeleported ? Math.min(1, 0.45 + et * 0.55) : 1;
+    drawPlayer(ox + pxDraw * T, oy + pyDraw * T, T, a.playerFacing, warpScale, appState.status === 'dead', now);
+
+    // 11. Ripples & Particles
+    drawRipplesAndParticles(ox, oy, T);
+
+    ctx.restore();
+  }
+
+  function drawBackdrop(now) {
+    const step = 32;
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.035)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0; x < layout.cssW; x += step) {
+      ctx.moveTo(x + 0.5, 0);
+      ctx.lineTo(x + 0.5, layout.cssH);
+    }
+    for (let y = 0; y < layout.cssH; y += step) {
+      ctx.moveTo(0, y + 0.5);
+      ctx.lineTo(layout.cssW, y + 0.5);
+    }
+    ctx.stroke();
+
+    // Subtle slow radar sweep line
+    const sweepY = ((now * 0.03) % (layout.cssH + 120)) - 60;
+    const grad = ctx.createLinearGradient(0, sweepY - 35, 0, sweepY + 35);
+    grad.addColorStop(0, 'rgba(0, 240, 255, 0)');
+    grad.addColorStop(0.5, 'rgba(0, 240, 255, 0.03)');
+    grad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, sweepY - 35, layout.cssW, 70);
+  }
+
+  function drawFloorTile(px, py, T, gx, gy) {
+    ctx.fillStyle = (gx + gy) % 2 === 0 ? '#0c1426' : '#0f192e';
+    ctx.fillRect(px, py, T, T);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.07)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(px + 0.5, py + 0.5, T - 1, T - 1);
+  }
+
+  function drawWallTile(px, py, T, isEmitterHost) {
+    const pad = 1.5;
+    ctx.fillStyle = '#070c18';
+    ctx.fillRect(px, py, T, T);
+
+    const grad = ctx.createLinearGradient(px, py, px, py + T);
+    grad.addColorStop(0, isEmitterHost ? '#252640' : '#1f3052');
+    grad.addColorStop(1, isEmitterHost ? '#151629' : '#121d35');
+    drawRoundedRect(ctx, px + pad, py + pad, T - pad * 2, T - pad * 2, 4);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.strokeStyle = isEmitterHost ? 'rgba(255, 42, 109, 0.32)' : 'rgba(99, 155, 224, 0.24)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Top specular highlight
+    ctx.fillStyle = 'rgba(186, 230, 253, 0.1)';
+    ctx.fillRect(px + pad + 3, py + pad + 1.5, T - (pad + 3) * 2, 2);
+
+    // Subtle interior panel recess
+    const inset = Math.max(5, T * 0.2);
+    ctx.strokeStyle = 'rgba(5, 10, 22, 0.45)';
+    ctx.strokeRect(px + inset, py + inset, T - inset * 2, T - inset * 2);
+  }
+
+  function drawPressurePlate(px, py, T, active, now) {
+    const cx = px + T / 2;
+    const cy = py + T / 2;
+    const s = T * 0.66;
+    const col = active ? '#00ffa3' : '#f59e0b';
+    const pulse = 0.72 + Math.sin(now * 0.006) * 0.28;
+
+    ctx.save();
+    drawRoundedRect(ctx, cx - s / 2, cy - s / 2, s, s, 6);
+    ctx.fillStyle = active ? 'rgba(0, 255, 163, 0.18)' : 'rgba(245, 158, 11, 0.09)';
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = active ? `rgba(0, 255, 163, ${0.7 + pulse * 0.3})` : 'rgba(245, 158, 11, 0.55)';
+    ctx.stroke();
+
+    // Center sensor ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, T * (active ? 0.17 : 0.13), 0, Math.PI * 2);
+    ctx.fillStyle = active ? col : 'rgba(245, 158, 11, 0.35)';
+    if (active) {
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 12;
+    }
+    ctx.fill();
+
+    // 4 corner ticks
+    const cOff = s * 0.35;
+    const tick = Math.max(3, T * 0.09);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      ctx.moveTo(cx + sx * cOff, cy + sy * (cOff - tick));
+      ctx.lineTo(cx + sx * cOff, cy + sy * cOff);
+      ctx.lineTo(cx + sx * (cOff - tick), cy + sy * cOff);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawGateFloor(px, py, T, open) {
+    const pad = T * 0.12;
+    ctx.save();
+    ctx.fillStyle = open ? 'rgba(0, 255, 163, 0.08)' : 'rgba(255, 42, 109, 0.09)';
+    ctx.fillRect(px + 2, py + 2, T - 4, T - 4);
+
+    // Side emitter posts
+    ctx.fillStyle = open ? '#00ffa3' : '#ff2a6d';
+    ctx.fillRect(px + 2, py + pad, 3.5, T - pad * 2);
+    ctx.fillRect(px + T - 5.5, py + pad, 3.5, T - pad * 2);
+
+    if (open) {
+      ctx.strokeStyle = 'rgba(0, 255, 163, 0.35)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(px + 6, py + 6, T - 12, T - 12);
+    }
+    ctx.restore();
+  }
+
+  function drawClosedGate(px, py, T, now) {
+    const flicker = 0.78 + Math.sin(now * 0.018) * 0.22;
+    ctx.save();
+    ctx.fillStyle = `rgba(255, 42, 109, ${0.16 * flicker})`;
+    ctx.fillRect(px + 3, py + 3, T - 6, T - 6);
+
+    ctx.shadowColor = '#ff2a6d';
+    ctx.shadowBlur = 12;
+    ctx.strokeStyle = `rgba(255, 62, 120, ${0.9 * flicker})`;
+    ctx.lineWidth = Math.max(2, T * 0.065);
+
+    for (let i = 1; i <= 3; i++) {
+      const y = py + (T * i) / 4;
+      ctx.beginPath();
+      ctx.moveTo(px + 5, y);
+      ctx.lineTo(px + T - 5, y);
+      ctx.stroke();
+    }
+
+    // Center lock diamond
+    const cx = px + T / 2;
+    const cy = py + T / 2;
+    const r = T * 0.14;
+    ctx.fillStyle = '#190915';
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r);
+    ctx.lineTo(cx + r, cy);
+    ctx.lineTo(cx, cy + r);
+    ctx.lineTo(cx - r, cy);
+    ctx.closePath();
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#ff9bb8';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPortal(px, py, T, sym, now) {
+    const cx = px + T / 2;
+    const cy = py + T / 2;
+    const isOne = sym === '1';
+    const col = isOne ? '#c084fc' : '#38bdf8';
+    const colGlow = isOne ? 'rgba(192, 132, 252, 0.35)' : 'rgba(56, 189, 248, 0.35)';
+    const rot = now * (isOne ? 0.0028 : -0.0028);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Ambient vortex glow
+    const grad = ctx.createRadialGradient(0, 0, T * 0.05, 0, 0, T * 0.42);
+    grad.addColorStop(0, colGlow);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, T * 0.42, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outer dashed ring
+    ctx.save();
+    ctx.rotate(rot);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2;
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 10;
+    ctx.setLineDash([T * 0.2, T * 0.12]);
+    ctx.beginPath();
+    ctx.arc(0, 0, T * 0.33, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Inner counter-rotating ring
+    ctx.save();
+    ctx.rotate(-rot * 1.6);
+    ctx.strokeStyle = '#ffffff';
+    ctx.globalAlpha = 0.65;
+    ctx.lineWidth = 1.3;
+    ctx.setLineDash([T * 0.12, T * 0.14]);
+    ctx.beginPath();
+    ctx.arc(0, 0, T * 0.21, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Portal numeral label
+    ctx.fillStyle = col;
+    ctx.font = `700 ${Math.max(10, Math.floor(T * 0.24))}px ${getComputedStyle(document.body).getPropertyValue('--font-mono') || 'monospace'}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(sym, 0, 0.5);
+
+    ctx.restore();
+  }
+
+  function drawExitTile(px, py, T, unlocked, now) {
+    const cx = px + T / 2;
+    const cy = py + T / 2;
+    const col = unlocked ? '#00ffa3' : '#f59e0b';
+    const pulse = 0.6 + Math.sin(now * 0.0055) * 0.4;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    const grad = ctx.createRadialGradient(0, 0, T * 0.06, 0, 0, T * 0.46);
+    grad.addColorStop(0, unlocked ? `rgba(0, 255, 163, ${0.34 * pulse})` : 'rgba(245, 158, 11, 0.18)');
+    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(-T / 2, -T / 2, T, T);
+
+    // Outer octagon / ring
+    ctx.save();
+    ctx.rotate(unlocked ? now * 0.0016 : 0);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2;
+    if (unlocked) {
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 12;
+    }
+    ctx.beginPath();
+    const r = T * 0.36;
+    for (let i = 0; i < 8; i++) {
+      const ang = (i * Math.PI) / 4 + Math.PI / 8;
+      const vx = Math.cos(ang) * r;
+      const vy = Math.sin(ang) * r;
+      if (i === 0) ctx.moveTo(vx, vy);
+      else ctx.lineTo(vx, vy);
+    }
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+
+    // Inner vault beacon
+    const ir = T * (unlocked ? 0.16 + pulse * 0.04 : 0.15);
+    ctx.beginPath();
+    ctx.moveTo(0, -ir);
+    ctx.lineTo(ir, 0);
+    ctx.lineTo(0, ir);
+    ctx.lineTo(-ir, 0);
+    ctx.closePath();
+    ctx.fillStyle = unlocked ? col : 'rgba(245, 158, 11, 0.35)';
+    ctx.fill();
+
+    // Subtle E/Lock label
+    ctx.fillStyle = unlocked ? '#032016' : '#fef3c7';
+    ctx.font = `800 ${Math.max(9, Math.floor(T * 0.19))}px monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(unlocked ? 'E' : '🔒', 0, 0.5);
+
+    ctx.restore();
+  }
+
+  function drawReceiverTile(px, py, T, lit, now) {
+    const cx = px + T / 2;
+    const cy = py + T / 2;
+    const pad = T * 0.1;
+
+    ctx.save();
+    drawRoundedRect(ctx, px + pad, py + pad, T - pad * 2, T - pad * 2, 7);
+    ctx.fillStyle = lit ? '#0c2d2e' : '#141e33';
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = lit ? '#00ffa3' : '#475569';
+    if (lit) {
+      ctx.shadowColor = '#00ffa3';
+      ctx.shadowBlur = 14;
+    }
+    ctx.stroke();
+
+    // Collector lens
+    const r = T * 0.21;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = lit ? '#00ffa3' : '#1e293b';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = lit ? '#ffffff' : '#64748b';
+    ctx.stroke();
+
+    if (lit) {
+      const pulse = 0.7 + Math.sin(now * 0.012) * 0.3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * (1.25 + pulse * 0.25), 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(0, 255, 163, 0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawMirror(px, py, T, angle, now) {
+    const cx = px + T / 2;
+    const cy = py + T / 2;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Turret socket
+    ctx.beginPath();
+    ctx.arc(0, 0, T * 0.3, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(17, 30, 56, 0.92)';
+    ctx.fill();
+    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = 'rgba(103, 232, 249, 0.38)';
+    ctx.stroke();
+
+    // Rotated crystal mirror blade
+    ctx.rotate(angle);
+    const halfLen = T * 0.38;
+    const thick = Math.max(4, T * 0.13);
+
+    ctx.shadowColor = '#00f0ff';
+    ctx.shadowBlur = 10;
+    drawRoundedRect(ctx, -halfLen, -thick / 2, halfLen * 2, thick, thick / 2);
+    const grad = ctx.createLinearGradient(-halfLen, 0, halfLen, 0);
+    grad.addColorStop(0, '#0891b2');
+    grad.addColorStop(0.5, '#e0f2fe');
+    grad.addColorStop(1, '#0891b2');
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Center pivot pin
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(0, 0, T * 0.08, 0, Math.PI * 2);
+    ctx.fillStyle = '#0e172a';
+    ctx.fill();
+    ctx.strokeStyle = '#67e8f9';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawEmitter(px, py, T, dir, now) {
+    const cx = px + T / 2;
+    const cy = py + T / 2;
+    const [dx, dy] = COMPASS[dir];
+    const ang = Math.atan2(dy, dx);
+    const pulse = 0.7 + Math.sin(now * 0.01) * 0.3;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(ang);
+
+    // Emitter turret housing
+    ctx.fillStyle = '#1e1b33';
+    ctx.strokeStyle = '#ff2a6d';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, T * 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Nozzle barrel
+    ctx.fillStyle = '#ff2a6d';
+    ctx.shadowColor = '#ff2a6d';
+    ctx.shadowBlur = 10 * pulse;
+    ctx.fillRect(T * 0.12, -T * 0.1, T * 0.26, T * 0.2);
+
+    // Core glow
+    ctx.fillStyle = '#ffe4ec';
+    ctx.beginPath();
+    ctx.arc(T * 0.34, 0, T * 0.075, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawKey(px, py, T, now, idx) {
+    const cx = px + T / 2;
+    const bob = Math.sin(now * 0.005 + idx * 1.4) * (T * 0.055);
+    const cy = py + T / 2 + bob;
+    const r = T * 0.23;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Halo
+    const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, T * 0.38);
+    grad.addColorStop(0, 'rgba(255, 209, 102, 0.35)');
+    grad.addColorStop(1, 'rgba(255, 209, 102, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, T * 0.38, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Diamond data shard
+    ctx.shadowColor = '#ffb800';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.moveTo(0, -r);
+    ctx.lineTo(r * 0.72, 0);
+    ctx.lineTo(0, r);
+    ctx.lineTo(-r * 0.72, 0);
+    ctx.closePath();
+    ctx.fillStyle = '#ffd166';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#fffbeb';
+    ctx.stroke();
+
+    // Inner facet
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.48);
+    ctx.lineTo(r * 0.32, 0);
+    ctx.lineTo(0, r * 0.48);
+    ctx.lineTo(-r * 0.32, 0);
+    ctx.closePath();
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawCrate(px, py, T, onPlate, now) {
+    const pad = T * 0.13;
+    const s = T - pad * 2;
+    const accent = onPlate ? '#00ffa3' : '#f59e0b';
+
+    ctx.save();
+    if (onPlate) {
+      ctx.shadowColor = 'rgba(0, 255, 163, 0.45)';
+      ctx.shadowBlur = 12;
+    }
+
+    drawRoundedRect(ctx, px + pad, py + pad, s, s, 6);
+    const grad = ctx.createLinearGradient(px + pad, py + pad, px + pad, py + pad + s);
+    grad.addColorStop(0, onPlate ? '#16453c' : '#3d2c15');
+    grad.addColorStop(1, onPlate ? '#0b2622' : '#23180b');
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = accent;
+    ctx.stroke();
+
+    // Diagonal tactical bracing
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = onPlate ? 'rgba(0, 255, 163, 0.35)' : 'rgba(245, 158, 11, 0.35)';
+    ctx.lineWidth = 1.4;
+    const bi = pad + s * 0.22;
+    ctx.beginPath();
+    ctx.moveTo(px + bi, py + bi);
+    ctx.lineTo(px + T - bi, py + T - bi);
+    ctx.moveTo(px + T - bi, py + bi);
+    ctx.lineTo(px + bi, py + T - bi);
+    ctx.stroke();
+
+    // Center core indicator
+    const cx = px + T / 2;
+    const cy = py + T / 2;
+    ctx.fillStyle = accent;
+    ctx.fillRect(cx - T * 0.08, cy - T * 0.08, T * 0.16, T * 0.16);
+    ctx.restore();
+  }
+
+  function drawLaserBeams(env, ox, oy, T, now) {
+    if (!env.beams || env.beams.length === 0) return;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    for (const segs of env.beams) {
+      if (segs.length < 2) continue;
+
+      const tracePath = () => {
+        ctx.beginPath();
+        for (let i = 0; i < segs.length; i++) {
+          const sx = ox + (segs[i][0] + 0.5) * T;
+          const sy = oy + (segs[i][1] + 0.5) * T;
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+      };
+
+      // Outer neon bloom
+      tracePath();
+      ctx.strokeStyle = 'rgba(255, 42, 109, 0.24)';
+      ctx.lineWidth = Math.max(8, T * 0.24);
+      ctx.stroke();
+
+      // Mid plasma beam
+      tracePath();
+      ctx.shadowColor = '#ff2a6d';
+      ctx.shadowBlur = 12;
+      ctx.strokeStyle = '#ff2a6d';
+      ctx.lineWidth = Math.max(3.5, T * 0.095);
+      ctx.stroke();
+
+      // Bright inner core
+      tracePath();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#ffd6e5';
+      ctx.lineWidth = Math.max(1.5, T * 0.036);
+      ctx.stroke();
+
+      // Animated energy pulse dashes along beam direction
+      tracePath();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.lineWidth = Math.max(1.5, T * 0.04);
+      ctx.setLineDash([T * 0.18, T * 0.45]);
+      ctx.lineDashOffset = -(now * 0.075);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Impact sparks
+    const pulse = 0.75 + Math.sin(now * 0.025) * 0.25;
+    for (const imp of env.beamImpacts) {
+      const ix = ox + (imp.x + 0.5) * T;
+      const iy = oy + (imp.y + 0.5) * T;
+      const col = imp.type === 'receiver' ? '#00ffa3' : imp.type === 'mirror' ? '#67e8f9' : '#ff5c8a';
+      ctx.beginPath();
+      ctx.arc(ix, iy, Math.max(3, T * 0.09) * pulse, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 10;
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function drawDronePathsAndVision(lvl, st, env, ox, oy, T, now) {
+    if (!lvl.drones.length) return;
+    const pulse = 0.65 + Math.sin(now * 0.008) * 0.35;
+
+    ctx.save();
+    for (let i = 0; i < lvl.drones.length; i++) {
+      const def = lvl.drones[i];
+      const ds = st.drones[i];
+
+      // Subtle patrol track
+      ctx.beginPath();
+      for (let p = 0; p < def.path.length; p++) {
+        const px = ox + (def.path[p][0] + 0.5) * T;
+        const py = oy + (def.path[p][1] + 0.5) * T;
+        if (p === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      if (def.mode === 'loop') ctx.closePath();
+      ctx.strokeStyle = 'rgba(255, 75, 110, 0.22)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Waypoint nodes
+      for (const [wx, wy] of def.path) {
+        ctx.beginPath();
+        ctx.arc(ox + (wx + 0.5) * T, oy + (wy + 0.5) * T, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 75, 110, 0.32)';
+        ctx.fill();
+      }
+
+      // 1-tile frontal vision zone
+      const [dx, dy] = def.path[ds.idx];
+      const { nextIdx } = nextDroneStep(def, ds);
+      const [fx, fy] = def.path[nextIdx];
+      const fk = keyOf(fx, fy);
+      const fTile = lvl.staticGrid[fy][fx];
+      const blocked = fTile === '#' || env.crateSet.has(fk) || (fTile === 'G' && !env.gatesOpen);
+
+      if (!blocked) {
+        const vx = ox + fx * T;
+        const vy = oy + fy * T;
+
+        // Hazard fill
+        ctx.fillStyle = `rgba(255, 42, 109, ${0.14 + pulse * 0.08})`;
+        ctx.fillRect(vx + 3, vy + 3, T - 6, T - 6);
+
+        // Scan cone from drone toward vision tile
+        const dcx = ox + (dx + 0.5) * T;
+        const dcy = oy + (dy + 0.5) * T;
+        const fcx = vx + T / 2;
+        const fcy = vy + T / 2;
+        const perpX = -(fy - dy) * T * 0.36;
+        const perpY = (fx - dx) * T * 0.36;
+
+        const coneGrad = ctx.createLinearGradient(dcx, dcy, fcx, fcy);
+        coneGrad.addColorStop(0, 'rgba(255, 42, 109, 0.34)');
+        coneGrad.addColorStop(1, 'rgba(255, 42, 109, 0.04)');
+        ctx.fillStyle = coneGrad;
+        ctx.beginPath();
+        ctx.moveTo(dcx, dcy);
+        ctx.lineTo(fcx + perpX, fcy + perpY);
+        ctx.lineTo(fcx - perpX, fcy - perpY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Corner target brackets on danger tile
+        const m = 5;
+        const b = Math.max(5, T * 0.16);
+        ctx.strokeStyle = `rgba(255, 68, 120, ${0.65 + pulse * 0.35})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        // Top-left
+        ctx.moveTo(vx + m, vy + m + b); ctx.lineTo(vx + m, vy + m); ctx.lineTo(vx + m + b, vy + m);
+        // Top-right
+        ctx.moveTo(vx + T - m - b, vy + m); ctx.lineTo(vx + T - m, vy + m); ctx.lineTo(vx + T - m, vy + m + b);
+        // Bottom-right
+        ctx.moveTo(vx + T - m, vy + T - m - b); ctx.lineTo(vx + T - m, vy + T - m); ctx.lineTo(vx + T - m - b, vy + T - m);
+        // Bottom-left
+        ctx.moveTo(vx + m + b, vy + T - m); ctx.lineTo(vx + m, vy + T - m); ctx.lineTo(vx + m, vy + T - m - b);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawDrone(px, py, T, angle, now) {
+    const cx = px + T / 2;
+    const cy = py + T / 2;
+    const r = T * 0.31;
+    const hover = Math.sin(now * 0.008) * 1.2;
+
+    ctx.save();
+    ctx.translate(cx, cy + hover);
+    ctx.rotate(angle);
+
+    // Armored triangular/hexagonal drone hull
+    ctx.shadowColor = '#ff2a6d';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.moveTo(r * 1.15, 0);
+    ctx.lineTo(-r * 0.35, -r * 0.92);
+    ctx.lineTo(-r * 0.95, -r * 0.45);
+    ctx.lineTo(-r * 0.95, r * 0.45);
+    ctx.lineTo(-r * 0.35, r * 0.92);
+    ctx.closePath();
+
+    const grad = ctx.createLinearGradient(-r, 0, r, 0);
+    grad.addColorStop(0, '#3a0d1d');
+    grad.addColorStop(1, '#7a1232');
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = '#ff386b';
+    ctx.stroke();
+
+    // Glowing scanner eye
+    ctx.fillStyle = '#ffd1dc';
+    ctx.beginPath();
+    ctx.arc(r * 0.36, 0, r * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Core dot
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#ff2a6d';
+    ctx.beginPath();
+    ctx.arc(r * 0.44, 0, r * 0.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawPlayer(px, py, T, facing, scale, isDead, now) {
+    const cx = px + T / 2;
+    const cy = py + T / 2;
+    const r = T * 0.31 * scale;
+    const pulse = 0.8 + Math.sin(now * 0.006) * 0.2;
+    const ang = Math.atan2(facing[1], facing[0]);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (isDead) ctx.globalAlpha = 0.45;
+
+    // Aura glow
+    const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, T * 0.48);
+    grad.addColorStop(0, isDead ? 'rgba(255, 42, 109, 0.35)' : `rgba(0, 240, 255, ${0.28 * pulse})`);
+    grad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, T * 0.48, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outer tactical chassis ring
+    ctx.shadowColor = isDead ? '#ff2a6d' : '#00f0ff';
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = isDead ? '#2e0b18' : '#082538';
+    ctx.fill();
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = isDead ? '#ff2a6d' : '#00f0ff';
+    ctx.stroke();
+
+    // Directional visor chevron
+    ctx.rotate(ang);
+    ctx.beginPath();
+    ctx.moveTo(r * 0.68, 0);
+    ctx.lineTo(-r * 0.28, -r * 0.48);
+    ctx.lineTo(-r * 0.05, 0);
+    ctx.lineTo(-r * 0.28, r * 0.48);
+    ctx.closePath();
+    ctx.fillStyle = isDead ? '#ff7aa2' : '#e0faff';
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawRipplesAndParticles(ox, oy, T) {
+    // Ripples
+    for (let i = appState.ripples.length - 1; i >= 0; i--) {
+      const rp = appState.ripples[i];
+      rp.r += (rp.maxR - rp.r) * 0.16;
+      rp.life -= 0.045;
+      if (rp.life <= 0) {
+        appState.ripples.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, rp.life);
+      ctx.strokeStyle = rp.color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(ox + (rp.x + 0.5) * T, oy + (rp.y + 0.5) * T, rp.r * T, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Particles
+    for (let i = appState.particles.length - 1; i >= 0; i--) {
+      const p = appState.particles[i];
+      p.x += p.vx * 0.025;
+      p.y += p.vy * 0.025;
+      p.vx *= 0.92;
+      p.vy *= 0.92;
+      p.life -= p.decay;
+      if (p.life <= 0) {
+        appState.particles.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      ctx.arc(ox + (p.x + 0.5) * T, oy + (p.y + 0.5) * T, p.size * p.life, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // 8. INPUT HANDLING (KEYBOARD, CLICK, TOUCH SWIPE & BUTTONS)
+  // =========================================================================
+  function handleKeyDown(e) {
+    if (e.metaKey || e.ctrlKey) {
+      if (e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undoMove();
+      }
+      return;
+    }
+
+    const key = e.key;
+    const lower = key.toLowerCase();
+
+    if (appState.vaultOpen) {
+      if (key === 'Escape') {
+        e.preventDefault();
+        closeVaultSelector();
+      }
+      return;
+    }
+
+    if (key === 'Escape') {
+      if (appState.aiPlaying) {
+        e.preventDefault();
+        stopAIReplay();
+      } else if (appState.hintOpen) {
+        e.preventDefault();
+        setHintVisible(false);
+      }
+      return;
+    }
+
+    if (lower === 'm' && !e.repeat) {
+      e.preventDefault();
+      sfx.toggleMute();
+      updateHUD();
+      return;
+    }
+
+    if (lower === 'h' && !e.repeat) {
+      e.preventDefault();
+      setHintVisible(!appState.hintOpen);
+      return;
+    }
+
+    if (lower === 'r' && !e.repeat) {
+      e.preventDefault();
+      restartLevel();
+      return;
+    }
+
+    if (lower === 'z') {
+      e.preventDefault();
+      undoMove();
+      return;
+    }
+
+    if (key === 'Enter' && !e.repeat) {
+      if (appState.status === 'won') {
+        e.preventDefault();
+        if (appState.levelIdx < appState.levels.length - 1) {
+          loadLevel(appState.levelIdx + 1);
+        } else {
+          hideStatusOverlay();
+          openVaultSelector();
+        }
+        return;
+      }
+      if (appState.status === 'dead') {
+        e.preventDefault();
+        restartLevel();
+        return;
+      }
+    }
+
+    if (appState.status !== 'playing') return;
+
+    const now = performance.now();
+    if (e.repeat && now - appState.lastKeyTime < 120) {
+      e.preventDefault();
+      return;
+    }
+
+    let action = null;
+    if (key === 'ArrowUp' || lower === 'w') action = 'U';
+    else if (key === 'ArrowDown' || lower === 's') action = 'D';
+    else if (key === 'ArrowLeft' || lower === 'a') action = 'L';
+    else if (key === 'ArrowRight' || lower === 'd') action = 'R';
+    else if (key === ' ' || e.code === 'Space') action = 'W';
+
+    if (action) {
+      e.preventDefault();
+      appState.lastKeyTime = now;
+      performAction(action, false);
+    }
+  }
+
+  // Click adjacent tile to move / click self to wait
+  let touchStart = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (appState.status !== 'playing' || !appState.level) return;
+    touchStart = { x: e.clientX, y: e.clientY, time: performance.now() };
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    if (!touchStart || appState.status !== 'playing' || !appState.level) return;
+    const dx = e.clientX - touchStart.x;
+    const dy = e.clientY - touchStart.y;
+    const dist = Math.hypot(dx, dy);
+    touchStart = null;
+
+    if (dist > 26) {
+      // Swipe gesture
+      if (Math.abs(dx) > Math.abs(dy)) {
+        performAction(dx > 0 ? 'R' : 'L', false);
+      } else {
+        performAction(dy > 0 ? 'D' : 'U', false);
+      }
+      return;
+    }
+
+    // Tap/click on grid cell
+    const rect = canvas.getBoundingClientRect();
+    const gx = Math.floor((e.clientX - rect.left - layout.offsetX) / layout.tile);
+    const gy = Math.floor((e.clientY - rect.top - layout.offsetY) / layout.tile);
+    const st = appState.state;
+    const mdx = gx - st.px;
+    const mdy = gy - st.py;
+
+    if (mdx === 0 && mdy === 0) {
+      performAction('W', false);
+    } else if (Math.abs(mdx) + Math.abs(mdy) === 1) {
+      if (mdx === 1) performAction('R', false);
+      else if (mdx === -1) performAction('L', false);
+      else if (mdy === 1) performAction('D', false);
+      else if (mdy === -1) performAction('U', false);
+    }
+  });
+
+  // Button bindings
+  window.addEventListener('keydown', handleKeyDown);
+  btnMute.addEventListener('click', () => { sfx.toggleMute(); updateHUD(); });
+  btnPrev.addEventListener('click', () => { if (appState.levelIdx > 0) loadLevel(appState.levelIdx - 1); });
+  btnNext.addEventListener('click', () => { if (appState.levelIdx < appState.levels.length - 1) loadLevel(appState.levelIdx + 1); });
+  btnVaults.addEventListener('click', openVaultSelector);
+  btnVaultPill.addEventListener('click', openVaultSelector);
+  btnVaultClose.addEventListener('click', closeVaultSelector);
+  elVaultOverlay.addEventListener('click', (e) => { if (e.target === elVaultOverlay) closeVaultSelector(); });
+  btnWait.addEventListener('click', () => performAction('W', false));
+  btnUndo.addEventListener('click', undoMove);
+  btnReset.addEventListener('click', restartLevel);
+  btnHint.addEventListener('click', () => setHintVisible(!appState.hintOpen));
+  btnHintClose.addEventListener('click', () => setHintVisible(false));
+  btnAi.addEventListener('click', startAIReplay);
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(updateCanvasSize).observe(stageEl);
+  }
+  window.addEventListener('resize', updateCanvasSize);
+
+  // =========================================================================
+  // 9. BOOTSTRAP
+  // =========================================================================
+  async function boot() {
+    loadProgress();
+    updateCanvasSize();
+    updateHUD();
+
+    try {
+      const resp = await fetch('./levels.json', { cache: 'no-store' });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      if (!data || !Array.isArray(data.levels) || data.levels.length === 0) {
+        throw new Error('Invalid levels.json schema (no levels found)');
+      }
+      appState.levels = data.levels.map(parseLevel);
+
+      // Optional ?level=N query param support
+      let startIdx = 0;
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qLvl = Number(params.get('level'));
+        if (qLvl) {
+          const found = appState.levels.findIndex((l) => l.id === qLvl);
+          if (found !== -1) startIdx = found;
+        }
+      } catch (_) {}
+
+      loadLevel(startIdx);
+    } catch (err) {
+      appState.status = 'error';
+      showErrorCard('Failed to Load Campaign', `Could not load ./levels.json (${err.message}). Ensure the game is served over HTTP with levels.json alongside index.html.`);
+    }
+  }
+
+  requestAnimationFrame(render);
+  boot();
+})();
+</script>
+</body>
+</html>

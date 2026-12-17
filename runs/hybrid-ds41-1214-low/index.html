@@ -1,0 +1,3351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>PRISM VAULT</title>
+<style>
+  :root {
+    --bg-void: #050811;
+    --bg-panel: #0b1120;
+    --bg-panel-2: #111a2e;
+    --border-dim: rgba(56, 189, 248, 0.18);
+    --border-bright: rgba(56, 189, 248, 0.45);
+    --cyan: #22d3ee;
+    --cyan-glow: rgba(34, 211, 238, 0.35);
+    --magenta: #f43f5e;
+    --violet: #c084fc;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --text-main: #e2e8f0;
+    --text-dim: #7c93b5;
+    --font-ui: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-void);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100dvh;
+    height: 100vh;
+    background:
+      radial-gradient(ellipse at 50% 45%, rgba(16, 36, 68, 0.55) 0%, rgba(5, 8, 17, 0.98) 72%),
+      var(--bg-void);
+    overflow: hidden;
+  }
+
+  /* ── TOP HUD ───────────────────────────────────────────── */
+  .hud-top {
+    flex: 0 0 auto;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 10px;
+    background: linear-gradient(180deg, rgba(13, 21, 39, 0.96), rgba(9, 15, 29, 0.92));
+    border-bottom: 1px solid var(--border-dim);
+    z-index: 20;
+  }
+
+  .hud-left, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--cyan);
+    text-shadow: 0 0 10px var(--cyan-glow);
+    white-space: nowrap;
+    padding-right: 4px;
+  }
+
+  .brand-prism {
+    width: 14px;
+    height: 14px;
+    display: inline-block;
+    background: linear-gradient(135deg, #22d3ee, #c084fc 55%, #f43f5e);
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    box-shadow: 0 0 8px var(--cyan-glow);
+    flex-shrink: 0;
+  }
+
+  .level-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: rgba(15, 25, 45, 0.9);
+    border: 1px solid var(--border-dim);
+    border-radius: 7px;
+    padding: 2px;
+    min-width: 0;
+  }
+
+  .nav-arrow {
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.15s, color 0.15s;
+    flex-shrink: 0;
+  }
+
+  .nav-arrow:hover:not(:disabled) {
+    background: rgba(34, 211, 238, 0.14);
+    color: var(--cyan);
+  }
+
+  .nav-arrow:disabled {
+    opacity: 0.28;
+    cursor: default;
+  }
+
+  .level-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    padding: 2px 7px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    min-width: 0;
+    transition: background 0.15s;
+  }
+
+  .level-pill:hover {
+    background: rgba(34, 211, 238, 0.12);
+  }
+
+  .ch-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(34, 211, 238, 0.16);
+    color: var(--cyan);
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+
+  .ch-tag.ch2 {
+    background: rgba(192, 132, 252, 0.18);
+    color: var(--violet);
+  }
+
+  .ch-tag.ch3 {
+    background: rgba(244, 63, 94, 0.2);
+    color: #fb7185;
+  }
+
+  .level-title {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 170px;
+  }
+
+  .stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 7px;
+    background: rgba(15, 25, 45, 0.85);
+    border: 1px solid var(--border-dim);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  .stat-chip strong {
+    color: var(--text-main);
+    font-weight: 700;
+  }
+
+  .stat-chip.good strong { color: var(--emerald); }
+  .stat-chip.warn strong { color: var(--amber); }
+  .stat-chip.danger strong { color: var(--magenta); }
+  .stat-chip.hidden { display: none; }
+
+  .icon-btn {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    border: 1px solid var(--border-dim);
+    background: rgba(15, 25, 45, 0.85);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--border-bright);
+    background: rgba(34, 211, 238, 0.14);
+    color: var(--cyan);
+  }
+
+  .icon-btn.muted {
+    color: var(--text-dim);
+    opacity: 0.7;
+  }
+
+  /* ── MAIN STAGE ────────────────────────────────────────── */
+  .stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    overflow: hidden;
+  }
+
+  #gameCanvas {
+    display: block;
+    border-radius: 10px;
+    box-shadow:
+      0 0 0 1px rgba(56, 189, 248, 0.22),
+      0 14px 40px rgba(0, 0, 0, 0.65),
+      0 0 36px rgba(34, 211, 238, 0.08);
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  /* Floating Hint Banner */
+  .hint-toast {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    max-width: min(520px, calc(100% - 24px));
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: rgba(10, 18, 35, 0.94);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65), 0 0 16px rgba(251, 191, 36, 0.12);
+    font-size: 12px;
+    line-height: 1.35;
+    color: #fef3c7;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 15;
+  }
+
+  .hint-toast.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .hint-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--amber);
+    background: rgba(251, 191, 36, 0.15);
+    padding: 2px 5px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .hint-close {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    padding: 2px 4px;
+    margin-left: auto;
+  }
+
+  .hint-close:hover { color: var(--text-main); }
+
+  /* Floating AI Replay Pill */
+  .ai-pill {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(9, 17, 34, 0.94);
+    border: 1px solid rgba(192, 132, 252, 0.6);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.65), 0 0 18px rgba(192, 132, 252, 0.22);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #f3e8ff;
+    z-index: 16;
+  }
+
+  .ai-pill.visible { display: inline-flex; }
+
+  .ai-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--violet);
+    box-shadow: 0 0 8px var(--violet);
+    animation: pulseDot 1s ease-in-out infinite;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.55; }
+  }
+
+  /* Quick Status Micro-Toast (e.g. "Collect all Data Keys first") */
+  .micro-toast {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%) translateY(6px);
+    padding: 5px 11px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--cyan);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s, transform 0.16s;
+    z-index: 16;
+    white-space: nowrap;
+  }
+
+  .micro-toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Win / Fail Overlay */
+  .overlay-card {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(4, 8, 18, 0.56);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    z-index: 25;
+    padding: 12px;
+  }
+
+  .overlay-card.visible { display: flex; }
+
+  .modal-box {
+    width: 100%;
+    max-width: 340px;
+    background: linear-gradient(180deg, rgba(14, 23, 42, 0.98), rgba(8, 14, 28, 0.98));
+    border: 1px solid var(--border-bright);
+    border-radius: 12px;
+    padding: 16px 18px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 28px rgba(34, 211, 238, 0.15);
+    animation: popIn 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  }
+
+  .modal-box.fail {
+    border-color: rgba(244, 63, 94, 0.6);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 28px rgba(244, 63, 94, 0.2);
+  }
+
+  .modal-box.win {
+    border-color: rgba(52, 211, 153, 0.6);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 28px rgba(52, 211, 153, 0.2);
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.94) translateY(6px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .modal-box.win .modal-eyebrow { color: var(--emerald); }
+  .modal-box.fail .modal-eyebrow { color: var(--magenta); }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #f8fafc;
+  }
+
+  .modal-desc {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+
+  .modal-metrics {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .metric-box {
+    flex: 1;
+    background: rgba(15, 25, 45, 0.85);
+    border: 1px solid var(--border-dim);
+    border-radius: 8px;
+    padding: 7px 8px;
+  }
+
+  .metric-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .metric-val {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-top: 2px;
+  }
+
+  .metric-val.par-hit { color: var(--emerald); }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  /* ── BOTTOM CONTROL BAR ────────────────────────────────── */
+  .hud-bottom {
+    flex: 0 0 auto;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 10px;
+    background: linear-gradient(0deg, rgba(13, 21, 39, 0.96), rgba(9, 15, 29, 0.92));
+    border-top: 1px solid var(--border-dim);
+    z-index: 20;
+  }
+
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border-dim);
+    background: rgba(16, 26, 48, 0.9);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    border-color: var(--border-bright);
+    background: rgba(34, 211, 238, 0.14);
+    color: #fff;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .btn.active {
+    border-color: rgba(251, 191, 36, 0.65);
+    background: rgba(251, 191, 36, 0.16);
+    color: #fde68a;
+  }
+
+  .btn-primary {
+    border-color: rgba(52, 211, 153, 0.55);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(6, 182, 212, 0.28));
+    color: #ecfdf5;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    border-color: var(--emerald);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.42), rgba(6, 182, 212, 0.42));
+  }
+
+  .btn-ai {
+    border-color: rgba(192, 132, 252, 0.52);
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(34, 211, 238, 0.2));
+    color: #f3e8ff;
+    box-shadow: 0 0 12px rgba(139, 92, 246, 0.14);
+  }
+
+  .btn-ai:hover:not(:disabled) {
+    border-color: var(--violet);
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.4), rgba(34, 211, 238, 0.3));
+    box-shadow: 0 0 16px rgba(192, 132, 252, 0.28);
+  }
+
+  .btn-ai.running {
+    border-color: rgba(244, 63, 94, 0.7);
+    background: rgba(244, 63, 94, 0.24);
+    color: #ffe4e6;
+  }
+
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text-dim);
+    line-height: 1.2;
+  }
+
+  .key-legend {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    white-space: nowrap;
+    margin-right: 4px;
+  }
+
+  /* ── VAULT SELECTOR DRAWER ─────────────────────────────── */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 7, 16, 0.72);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 40;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .drawer-backdrop.open { display: flex; }
+
+  .drawer {
+    width: 100%;
+    max-width: 640px;
+    max-height: calc(100dvh - 28px);
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #0d1527, #080e1c);
+    border: 1px solid var(--border-bright);
+    border-radius: 12px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(34, 211, 238, 0.14);
+    overflow: hidden;
+    animation: popIn 0.16s ease;
+  }
+
+  .drawer-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-dim);
+    background: rgba(15, 24, 44, 0.8);
+  }
+
+  .drawer-title {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--cyan);
+  }
+
+  .drawer-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-left: 8px;
+    font-family: var(--font-mono);
+  }
+
+  .drawer-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 10px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .chapter-block h3 {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .chapter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 6px;
+  }
+
+  .vault-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border-dim);
+    background: rgba(15, 25, 45, 0.72);
+    color: var(--text-main);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.14s;
+  }
+
+  .vault-card:hover {
+    border-color: var(--cyan);
+    background: rgba(34, 211, 238, 0.12);
+    transform: translateY(-1px);
+  }
+
+  .vault-card.current {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 1px var(--cyan-glow), inset 0 0 14px rgba(34, 211, 238, 0.12);
+  }
+
+  .vault-card.cleared {
+    border-color: rgba(52, 211, 153, 0.45);
+  }
+
+  .vc-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+
+  .vc-badge {
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .vc-badge.par { color: var(--emerald); }
+  .vc-badge.done { color: var(--cyan); }
+
+  .vc-name {
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+  }
+
+  .vc-meta {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+
+  /* Error Banner */
+  .load-error {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    padding: 20px;
+    color: #fecdd3;
+    z-index: 30;
+  }
+
+  .load-error.visible { display: flex; }
+
+  /* Responsive Tuning for Compact / Side-by-Side 580px Iframes */
+  @media (max-width: 780px) {
+    .key-legend { display: none; }
+    .brand-text { display: none; }
+    .level-title { max-width: 120px; }
+  }
+
+  @media (max-width: 610px) {
+    .hud-top, .hud-bottom { padding: 0 6px; gap: 4px; }
+    .btn { padding: 0 7px; font-size: 11px; gap: 4px; }
+    .kbd { display: none; }
+    .stat-chip { padding: 0 6px; font-size: 10.5px; }
+    .level-title { max-width: 96px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- TOP HUD -->
+  <header class="hud-top">
+    <div class="hud-left">
+      <div class="brand" title="PRISM VAULT">
+        <span class="brand-prism"></span>
+        <span class="brand-text">PRISM VAULT</span>
+      </div>
+
+      <div class="level-nav">
+        <button id="btnPrev" class="nav-arrow" title="Previous Vault" aria-label="Previous Vault">&#8249;</button>
+        <button id="btnLevelPill" class="level-pill" title="Open Vault Selector">
+          <span id="chTag" class="ch-tag">CH1 · 01</span>
+          <span id="lvlTitle" class="level-title">Loading...</span>
+        </button>
+        <button id="btnNext" class="nav-arrow" title="Next Vault" aria-label="Next Vault">&#8250;</button>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div id="chipMoves" class="stat-chip" title="Moves taken vs. optimal Par">
+        <span>MOVES</span><strong id="valMoves">0</strong><span>/</span><span id="valPar">--</span>
+      </div>
+      <div id="chipKeys" class="stat-chip hidden" title="Data Keys collected">
+        <span>KEYS</span><strong id="valKeys">0/0</strong>
+      </div>
+      <div id="chipGate" class="stat-chip hidden" title="Energy Gate status">
+        <span>GATE</span><strong id="valGate">LOCK</strong>
+      </div>
+      <button id="btnMute" class="icon-btn" title="Toggle Sound Effects (M)" aria-label="Toggle Sound">
+        <svg id="iconSoundOn" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="iconSoundOff" style="display:none" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CANVAS STAGE -->
+  <main id="stage" class="stage">
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="hintToast" class="hint-toast" role="status">
+      <span class="hint-badge">INTEL</span>
+      <span id="hintText"></span>
+      <button id="btnCloseHint" class="hint-close" aria-label="Close hint">&times;</button>
+    </div>
+
+    <div id="aiPill" class="ai-pill">
+      <span class="ai-dot"></span>
+      <span id="aiPillText">AI REPLAY · 0/0</span>
+    </div>
+
+    <div id="microToast" class="micro-toast"></div>
+
+    <!-- VICTORY / FAILURE MODAL -->
+    <div id="overlayCard" class="overlay-card">
+      <div id="modalBox" class="modal-box">
+        <div id="modalEyebrow" class="modal-eyebrow">VAULT BREACHED</div>
+        <div id="modalTitle" class="modal-title">First Contact</div>
+        <div id="modalDesc" class="modal-desc">Optimal infiltration achieved.</div>
+        <div id="modalMetrics" class="modal-metrics">
+          <div class="metric-box">
+            <div class="metric-label">Moves</div>
+            <div id="metricMoves" class="metric-val">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Optimal Par</div>
+            <div id="metricPar" class="metric-val">0</div>
+          </div>
+        </div>
+        <div id="modalActions" class="modal-actions"></div>
+      </div>
+    </div>
+
+    <!-- LOAD ERROR -->
+    <div id="loadError" class="load-error">
+      <div style="font-family: var(--font-mono); font-size: 13px; font-weight: 700;">UNABLE TO LOAD ./levels.json</div>
+      <div id="loadErrorDetail" style="font-size: 12px; color: var(--text-dim); max-width: 380px;"></div>
+      <button id="btnRetryLoad" class="btn btn-primary">Retry Fetch</button>
+    </div>
+  </main>
+
+  <!-- BOTTOM CONTROLS -->
+  <footer class="hud-bottom">
+    <div class="ctrl-group">
+      <button id="btnWait" class="btn" title="Wait 1 Turn (Space)">
+        <span>Wait</span><span class="kbd">Space</span>
+      </button>
+      <button id="btnUndo" class="btn" title="Undo Move (Z)">
+        <span>Undo</span><span class="kbd">Z</span>
+      </button>
+      <button id="btnReset" class="btn" title="Restart Vault (R)">
+        <span>Reset</span><span class="kbd">R</span>
+      </button>
+      <button id="btnHint" class="btn" title="Toggle Tactical Hint (H)">
+        <span>Hint</span><span class="kbd">H</span>
+      </button>
+      <button id="btnVaults" class="btn" title="Select Vault">
+        <span>Vaults</span>
+      </button>
+    </div>
+
+    <div class="ctrl-group">
+      <span class="key-legend">WASD / Arrows: Move</span>
+      <button id="btnAI" class="btn btn-ai" title="Animate verified optimal solution live on board">
+        <span id="btnAILabel">Watch AI Solution</span>
+      </button>
+    </div>
+  </footer>
+</div>
+
+<!-- VAULT SELECTOR DRAWER -->
+<div id="drawerBackdrop" class="drawer-backdrop">
+  <div class="drawer" role="dialog" aria-label="Vault Selector">
+    <div class="drawer-head">
+      <div style="display:flex;align-items:center;">
+        <span class="drawer-title">VAULT DIRECTORY</span>
+        <span id="drawerProgress" class="drawer-sub">0/15 CLEARED</span>
+      </div>
+      <button id="btnCloseDrawer" class="icon-btn" aria-label="Close">&times;</button>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // =========================================================================
+  // 1. DETERMINISTIC ENGINE (1:1 PARITY WITH SPEC.md & tools/verifier.mjs)
+  // =========================================================================
+  const DIRS = {
+    U: [0, -1],
+    D: [0, 1],
+    L: [-1, 0],
+    R: [1, 0],
+    W: [0, 0],
+  };
+
+  const COMPASS = {
+    N: [0, -1],
+    S: [0, 1],
+    E: [1, 0],
+    W: [-1, 0],
+  };
+
+  const REFLECT_SLASH = { N: "E", E: "N", S: "W", W: "S" };     // '/'
+  const REFLECT_BACKSLASH = { N: "W", W: "N", S: "E", E: "S" }; // '\'
+
+  const CHAPTER_NAMES = {
+    1: "Chapter 1 — Spatial Vaults",
+    2: "Chapter 2 — Optics & Portals",
+    3: "Chapter 3 — Patrol Synthesis",
+  };
+
+  function keyOf(x, y) {
+    return `${x},${y}`;
+  }
+
+  function parseLevel(raw) {
+    const grid = raw.grid;
+    const height = grid.length;
+    const width = grid[0].length;
+    const staticGrid = [];
+    let start = null;
+    let exit = null;
+    const keys = [];
+    const crates = [];
+    const plates = [];
+    const gates = [];
+    const mirrors = [];
+    const receivers = [];
+    const portalMap = { "1": [], "2": [] };
+
+    for (let y = 0; y < height; y++) {
+      const row = grid[y];
+      const staticRow = [];
+      for (let x = 0; x < width; x++) {
+        const ch = row[x];
+        if (ch === "S") {
+          start = [x, y];
+          staticRow.push(".");
+        } else if (ch === "E") {
+          exit = [x, y];
+          staticRow.push("E");
+        } else if (ch === "K") {
+          keys.push([x, y]);
+          staticRow.push(".");
+        } else if (ch === "B") {
+          crates.push([x, y]);
+          staticRow.push(".");
+        } else if (ch === "P") {
+          plates.push([x, y]);
+          staticRow.push("P");
+        } else if (ch === "G") {
+          gates.push([x, y]);
+          staticRow.push("G");
+        } else if (ch === "/" || ch === "\\") {
+          mirrors.push({ x, y, initial: ch === "/" ? 0 : 1 });
+          staticRow.push("M");
+        } else if (ch === "R") {
+          receivers.push([x, y]);
+          staticRow.push("R");
+        } else if (ch === "1" || ch === "2") {
+          portalMap[ch].push([x, y]);
+          staticRow.push(ch);
+        } else {
+          staticRow.push(ch);
+        }
+      }
+      staticGrid.push(staticRow);
+    }
+
+    const portals = new Map();
+    for (const sym of ["1", "2"]) {
+      const pts = portalMap[sym];
+      if (pts.length === 2) {
+        portals.set(keyOf(pts[0][0], pts[0][1]), pts[1]);
+        portals.set(keyOf(pts[1][0], pts[1][1]), pts[0]);
+      }
+    }
+
+    const emitters = (raw.emitters || []).map((e) => ({ x: e.x, y: e.y, dir: e.dir }));
+    const emitterSet = new Set(emitters.map((e) => keyOf(e.x, e.y)));
+
+    const drones = (raw.drones || []).map((d) => ({
+      path: d.path.map(([x, y]) => [x, y]),
+      mode: d.mode === "loop" ? "loop" : "pingpong",
+    }));
+
+    const mirrorIndex = new Map();
+    mirrors.forEach((m, idx) => mirrorIndex.set(keyOf(m.x, m.y), idx));
+
+    const keyIndex = new Map();
+    keys.forEach((k, idx) => keyIndex.set(keyOf(k[0], k[1]), idx));
+
+    const receiverSet = new Set(receivers.map((r) => keyOf(r[0], r[1])));
+
+    return {
+      id: raw.id ?? 0,
+      chapter: raw.chapter ?? 1,
+      title: raw.title ?? `Vault ${raw.id ?? "?"}`,
+      hint: raw.hint ?? "",
+      par: typeof raw.par === "number" ? raw.par : (Array.isArray(raw.solution) ? raw.solution.length : null),
+      solution: Array.isArray(raw.solution) ? raw.solution.slice() : null,
+      width,
+      height,
+      staticGrid,
+      start,
+      exit,
+      keys,
+      keyIndex,
+      allKeysMask: (1 << keys.length) - 1,
+      crates,
+      plates,
+      gates,
+      mirrors,
+      mirrorIndex,
+      receivers,
+      receiverSet,
+      portals,
+      emitters,
+      emitterSet,
+      drones,
+    };
+  }
+
+  function initialState(level) {
+    let mirrorsMask = 0;
+    for (let i = 0; i < level.mirrors.length; i++) {
+      if (level.mirrors[i].initial === 1) mirrorsMask |= (1 << i);
+    }
+    return {
+      px: level.start[0],
+      py: level.start[1],
+      crates: level.crates.map(([x, y]) => [x, y]),
+      mirrorsMask,
+      keysMask: 0,
+      drones: level.drones.map(() => ({ idx: 0, dir: 1 })),
+    };
+  }
+
+  function cloneState(s) {
+    return {
+      px: s.px,
+      py: s.py,
+      crates: s.crates.map(([x, y]) => [x, y]),
+      mirrorsMask: s.mirrorsMask,
+      keysMask: s.keysMask,
+      drones: s.drones.map((d) => ({ idx: d.idx, dir: d.dir })),
+    };
+  }
+
+  function nextDroneStep(droneDef, dState) {
+    const n = droneDef.path.length;
+    if (droneDef.mode === "loop") {
+      return { nextIdx: (dState.idx + 1) % n, nextDir: 1 };
+    }
+    let nextIdx = dState.idx + dState.dir;
+    let nextDir = dState.dir;
+    if (nextIdx >= n) {
+      nextDir = -1;
+      nextIdx = n - 2;
+    } else if (nextIdx < 0) {
+      nextDir = 1;
+      nextIdx = 1;
+    }
+    return { nextIdx, nextDir };
+  }
+
+  function computeEnvironment(level, state) {
+    const crateSet = new Set(state.crates.map(([x, y]) => keyOf(x, y)));
+    const allPlates = level.plates.every(
+      ([x, y]) => (state.px === x && state.py === y) || crateSet.has(keyOf(x, y))
+    );
+
+    let gatesOpen = level.receivers.length === 0 ? allPlates : false;
+    let laserHazards = new Set();
+    let litReceivers = new Set();
+    let crateShieldedBeam = false;
+    let beams = [];
+    let beamVisuals = [];
+
+    for (let pass = 0; pass < 4; pass++) {
+      laserHazards = new Set();
+      litReceivers = new Set();
+      crateShieldedBeam = false;
+      beams = [];
+      beamVisuals = [];
+
+      for (const em of level.emitters) {
+        let dir = em.dir;
+        let [dx, dy] = COMPASS[dir];
+        let x = em.x + dx;
+        let y = em.y + dy;
+        const visited = new Set();
+        const segs = [[em.x, em.y]];
+        // Visual path starts at emitter aperture edge
+        const vPts = [[em.x + dx * 0.42, em.y + dy * 0.42]];
+        const bounces = [];
+        let impact = null;
+
+        while (x >= 0 && x < level.width && y >= 0 && y < level.height) {
+          const visitKey = `${x},${y},${dir}`;
+          if (visited.has(visitKey)) {
+            vPts.push([x - dx * 0.5, y - dy * 0.5]);
+            break;
+          }
+          visited.add(visitKey);
+
+          const k = keyOf(x, y);
+          const tile = level.staticGrid[y][x];
+          if (tile === "#" || level.emitterSet.has(k)) {
+            const ix = x - dx * 0.48;
+            const iy = y - dy * 0.48;
+            vPts.push([ix, iy]);
+            impact = { x: ix, y: iy, type: "wall", dx, dy };
+            break;
+          }
+          if (crateSet.has(k)) {
+            crateShieldedBeam = true;
+            const ix = x - dx * 0.42;
+            const iy = y - dy * 0.42;
+            vPts.push([ix, iy]);
+            impact = { x: ix, y: iy, type: "crate", dx, dy, tileX: x, tileY: y };
+            break;
+          }
+          if (tile === "G" && !gatesOpen) {
+            const ix = x - dx * 0.44;
+            const iy = y - dy * 0.44;
+            vPts.push([ix, iy]);
+            impact = { x: ix, y: iy, type: "gate", dx, dy };
+            break;
+          }
+
+          segs.push([x, y]);
+
+          if (tile === "R") {
+            litReceivers.add(k);
+            vPts.push([x, y]);
+            impact = { x, y, type: "receiver", dx, dy };
+            break;
+          }
+          if (tile === "M") {
+            vPts.push([x, y]);
+            bounces.push([x, y]);
+            const mIdx = level.mirrorIndex.get(k);
+            const isBackslash = ((state.mirrorsMask >> mIdx) & 1) === 1;
+            dir = isBackslash ? REFLECT_BACKSLASH[dir] : REFLECT_SLASH[dir];
+            [dx, dy] = COMPASS[dir];
+            x += dx;
+            y += dy;
+            continue;
+          }
+
+          laserHazards.add(k);
+          x += dx;
+          y += dy;
+          if (x < 0 || x >= level.width || y < 0 || y >= level.height) {
+            vPts.push([x - dx * 0.5, y - dy * 0.5]);
+          }
+        }
+
+        beams.push(segs);
+        beamVisuals.push({ points: vPts, bounces, impact });
+      }
+
+      const allReceivers = level.receivers.every(([x, y]) => litReceivers.has(keyOf(x, y)));
+      const nextOpen = allPlates && allReceivers;
+      if (nextOpen === gatesOpen) break;
+      gatesOpen = nextOpen;
+    }
+
+    return {
+      gatesOpen,
+      allPlates,
+      laserHazards,
+      litReceivers,
+      crateShieldedBeam,
+      beams,
+      beamVisuals,
+      crateSet,
+    };
+  }
+
+  function checkDroneCatch(level, state, env, prevPx, prevPy, prevDronePos) {
+    for (let i = 0; i < level.drones.length; i++) {
+      const def = level.drones[i];
+      const ds = state.drones[i];
+      const [dx, dy] = def.path[ds.idx];
+      if (dx === state.px && dy === state.py) {
+        return { caught: true, reason: "Intercepted by patrol drone", droneIdx: i };
+      }
+      if (prevDronePos) {
+        const [pdx, pdy] = prevDronePos[i];
+        if (pdx === state.px && pdy === state.py && dx === prevPx && dy === prevPy) {
+          return { caught: true, reason: "Collided head-on with patrol drone", droneIdx: i };
+        }
+      }
+      const { nextIdx } = nextDroneStep(def, ds);
+      const [fx, fy] = def.path[nextIdx];
+      const fk = keyOf(fx, fy);
+      const fTile = level.staticGrid[fy][fx];
+      const blocked = fTile === "#" || env.crateSet.has(fk) || (fTile === "G" && !env.gatesOpen);
+      if (!blocked && fx === state.px && fy === state.py) {
+        return { caught: true, reason: "Detected inside patrol drone frontal sensor", droneIdx: i };
+      }
+    }
+    return { caught: false, reason: null, droneIdx: -1 };
+  }
+
+  /**
+   * Executes one deterministic turn.
+   * Returns:
+   *  - { valid: false } if blocked by wall/closed-gate/receiver/emitter/unpushable crate
+   *  - { valid: true, dead: boolean, deathReason, deathType, won, state, env, meta }
+   */
+  function stepStateInteractive(level, state, action) {
+    const delta = DIRS[action];
+    if (!delta) return { valid: false };
+    const [adx, ady] = delta;
+
+    const preEnv = computeEnvironment(level, state);
+    const prevPx = state.px;
+    const prevPy = state.py;
+    let npx = state.px;
+    let npy = state.py;
+    const crates = state.crates.map(([x, y]) => [x, y]);
+    let mirrorsMask = state.mirrorsMask;
+    let keysMask = state.keysMask;
+
+    let pushedCrateIdx = -1;
+    let cratePortalFrom = null;
+    let cratePortalTo = null;
+    let playerPortalFrom = null;
+    let playerPortalTo = null;
+    let rotatedMirrorIdx = -1;
+    let collectedKey = false;
+    let blockedDrones = [];
+
+    if (action !== "W") {
+      const tx = state.px + adx;
+      const ty = state.py + ady;
+      if (tx < 0 || tx >= level.width || ty < 0 || ty >= level.height) return { valid: false };
+      const tk = keyOf(tx, ty);
+      const tile = level.staticGrid[ty][tx];
+
+      if (tile === "#" || tile === "R" || level.emitterSet.has(tk)) return { valid: false };
+      if (tile === "G" && !preEnv.gatesOpen) return { valid: false };
+
+      if (tile === "M") {
+        const mIdx = level.mirrorIndex.get(tk);
+        mirrorsMask ^= (1 << mIdx);
+        rotatedMirrorIdx = mIdx;
+      } else {
+        const crateIdx = crates.findIndex(([cx, cy]) => cx === tx && cy === ty);
+        if (crateIdx !== -1) {
+          const cx2 = tx + adx;
+          const cy2 = ty + ady;
+          if (cx2 < 0 || cx2 >= level.width || cy2 < 0 || cy2 >= level.height) return { valid: false };
+          const ck2 = keyOf(cx2, cy2);
+          const destTile = level.staticGrid[cy2][cx2];
+          if (destTile === "#" || destTile === "R" || destTile === "M" || level.emitterSet.has(ck2)) {
+            return { valid: false };
+          }
+          if (destTile === "G" && !preEnv.gatesOpen) return { valid: false };
+          if (crates.some(([cx, cy]) => cx === cx2 && cy === cy2)) return { valid: false };
+
+          let finalCx = cx2;
+          let finalCy = cy2;
+          if (destTile === "1" || destTile === "2") {
+            const twin = level.portals.get(ck2);
+            if (twin) {
+              const twinBlocked = crates.some(([cx, cy]) => cx === twin[0] && cy === twin[1]);
+              if (twinBlocked) return { valid: false };
+              cratePortalFrom = [cx2, cy2];
+              cratePortalTo = [twin[0], twin[1]];
+              finalCx = twin[0];
+              finalCy = twin[1];
+            }
+          }
+          crates[crateIdx] = [finalCx, finalCy];
+          npx = tx;
+          npy = ty;
+          pushedCrateIdx = crateIdx;
+        } else {
+          npx = tx;
+          npy = ty;
+          if (tile === "1" || tile === "2") {
+            const twin = level.portals.get(tk);
+            if (twin) {
+              const twinBlocked = crates.some(([cx, cy]) => cx === twin[0] && cy === twin[1]);
+              if (!twinBlocked) {
+                playerPortalFrom = [tx, ty];
+                playerPortalTo = [twin[0], twin[1]];
+                npx = twin[0];
+                npy = twin[1];
+              }
+            }
+          }
+        }
+      }
+    }
+
+    const pk = keyOf(npx, npy);
+    if (level.keyIndex.has(pk)) {
+      const bit = 1 << level.keyIndex.get(pk);
+      if ((keysMask & bit) === 0) {
+        keysMask |= bit;
+        collectedKey = true;
+      }
+    }
+
+    const midState = { px: npx, py: npy, crates, mirrorsMask, keysMask, drones: state.drones };
+    const midEnv = computeEnvironment(level, midState);
+
+    const prevDronePos = state.drones.map((ds, i) => level.drones[i].path[ds.idx]);
+    const nextDrones = state.drones.map((ds, i) => {
+      const def = level.drones[i];
+      const { nextIdx, nextDir } = nextDroneStep(def, ds);
+      const [nx, ny] = def.path[nextIdx];
+      const nk = keyOf(nx, ny);
+      const nTile = level.staticGrid[ny][nx];
+      const blocked = midEnv.crateSet.has(nk) || (nTile === "G" && !midEnv.gatesOpen);
+      if (blocked) {
+        blockedDrones.push(i);
+        return { idx: ds.idx, dir: ds.dir };
+      }
+      return { idx: nextIdx, dir: nextDir };
+    });
+
+    const nextState = {
+      px: npx,
+      py: npy,
+      crates,
+      mirrorsMask,
+      keysMask,
+      drones: nextDrones,
+    };
+
+    const postEnv = computeEnvironment(level, nextState);
+    let dead = false;
+    let deathReason = null;
+    let deathType = null;
+
+    if (postEnv.laserHazards.has(keyOf(npx, npy))) {
+      dead = true;
+      deathReason = "Vaporized by high-energy laser beam";
+      deathType = "laser";
+    } else {
+      const droneHit = checkDroneCatch(level, nextState, postEnv, prevPx, prevPy, prevDronePos);
+      if (droneHit.caught) {
+        dead = true;
+        deathReason = droneHit.reason;
+        deathType = "drone";
+      }
+    }
+
+    const won = !dead && npx === level.exit[0] && npy === level.exit[1] && keysMask === level.allKeysMask;
+
+    return {
+      valid: true,
+      dead,
+      deathReason,
+      deathType,
+      won,
+      state: nextState,
+      env: postEnv,
+      meta: {
+        action,
+        pushedCrateIdx,
+        cratePortalFrom,
+        cratePortalTo,
+        playerPortalFrom,
+        playerPortalTo,
+        rotatedMirrorIdx,
+        collectedKey,
+        blockedDrones,
+        gatesChanged: postEnv.gatesOpen !== preEnv.gatesOpen,
+        gatesOpen: postEnv.gatesOpen,
+      },
+    };
+  }
+
+  // Fallback Exact BFS Solver (if a level in levels.json lacks a precomputed solution)
+  function encodeState(state) {
+    const cratesSorted = state.crates
+      .map(([x, y]) => x * 16 + y)
+      .sort((a, b) => a - b)
+      .join(",");
+    const dronesStr = state.drones.map((d) => `${d.idx}:${d.dir}`).join(",");
+    return `${state.px},${state.py}|${cratesSorted}|${state.mirrorsMask}|${state.keysMask}|${dronesStr}`;
+  }
+
+  function solveLevelBFS(level, maxStates = 140000) {
+    const start = initialState(level);
+    const visited = new Set([encodeState(start)]);
+    const queue = [{ state: start, actions: [] }];
+    let head = 0;
+    const actionOrder = level.drones.length > 0 ? ["U", "D", "L", "R", "W"] : ["U", "D", "L", "R"];
+
+    while (head < queue.length) {
+      const cur = queue[head++];
+      if (cur.actions.length >= 45) continue;
+      for (const act of actionOrder) {
+        const res = stepStateInteractive(level, cur.state, act);
+        if (!res.valid || res.dead) continue;
+        const nextActions = cur.actions.concat(act);
+        if (res.won) return nextActions;
+        const sk = encodeState(res.state);
+        if (!visited.has(sk)) {
+          visited.add(sk);
+          if (visited.size > maxStates) return null;
+          queue.push({ state: res.state, actions: nextActions });
+        }
+      }
+    }
+    return null;
+  }
+
+  // =========================================================================
+  // 2. PROCEDURAL WEB AUDIO SYNTHESIZER (ZERO EXTERNAL ASSETS)
+  // =========================================================================
+  const SFX = (() => {
+    let ctx = null;
+    let muted = false;
+
+    try {
+      muted = localStorage.getItem("prism_vault_muted") === "1";
+    } catch (_) {}
+
+    function ensureCtx() {
+      if (muted) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+      }
+      if (ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function tone(freqStart, freqEnd, dur, type = "sine", vol = 0.08, delay = 0) {
+      const c = ensureCtx();
+      if (!c) return;
+      try {
+        const t0 = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, t0);
+        if (freqEnd !== freqStart) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t0 + dur);
+        }
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.linearRampToValueAtTime(vol, t0 + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.015);
+      } catch (_) {}
+    }
+
+    return {
+      isMuted: () => muted,
+      toggleMute() {
+        muted = !muted;
+        try { localStorage.setItem("prism_vault_muted", muted ? "1" : "0"); } catch (_) {}
+        if (!muted) tone(520, 660, 0.06, "triangle", 0.05);
+        return muted;
+      },
+      step: () => tone(240, 310, 0.045, "triangle", 0.05),
+      wait: () => tone(480, 440, 0.05, "sine", 0.045),
+      bump: () => tone(110, 62, 0.075, "sawtooth", 0.055),
+      push: () => {
+        tone(135, 195, 0.085, "triangle", 0.075);
+        tone(90, 72, 0.07, "sine", 0.06, 0.02);
+      },
+      mirror: () => {
+        tone(780, 1240, 0.09, "sine", 0.065);
+        tone(1170, 1560, 0.08, "triangle", 0.04, 0.025);
+      },
+      portal: () => {
+        tone(300, 920, 0.14, "sine", 0.07);
+        tone(460, 1280, 0.12, "triangle", 0.045, 0.03);
+      },
+      key: () => {
+        tone(660, 660, 0.07, "triangle", 0.065, 0);
+        tone(990, 990, 0.08, "triangle", 0.065, 0.055);
+        tone(1320, 1480, 0.12, "sine", 0.07, 0.11);
+      },
+      gateOpen: () => {
+        tone(260, 520, 0.14, "triangle", 0.065);
+        tone(390, 780, 0.16, "sine", 0.05, 0.04);
+      },
+      gateClose: () => tone(380, 190, 0.12, "triangle", 0.05),
+      undo: () => tone(380, 250, 0.06, "sine", 0.05),
+      zap: () => {
+        tone(220, 52, 0.24, "sawtooth", 0.095);
+        tone(165, 42, 0.22, "square", 0.06, 0.02);
+      },
+      win: () => {
+        const notes = [523.25, 659.25, 783.99, 987.77, 1174.66];
+        notes.forEach((n, idx) => tone(n, n * 1.01, 0.18, "triangle", 0.065, idx * 0.065));
+      },
+    };
+  })();
+
+  // =========================================================================
+  // 3. GAME CONTROLLER & VISUAL ANIMATION STATE
+  // =========================================================================
+  const PROGRESS_KEY = "prism_vault_progress_v1";
+  let progress = {};
+  try {
+    progress = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}") || {};
+  } catch (_) {
+    progress = {};
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+    } catch (_) {}
+  }
+
+  let levels = [];
+  let currentLevelIdx = 0;
+  let level = null;
+  let state = null;
+  let env = null;
+  let history = [];
+  let status = "playing"; // "playing" | "won" | "dead"
+  let deathInfo = null;
+  let hintOpen = false;
+
+  // AI Replay state
+  let aiTimer = null;
+  let aiActive = false;
+  let aiMoves = [];
+  let aiStepIdx = 0;
+
+  // Visual interpolation & FX state
+  let visPlayer = { x: 0, y: 0, bumpX: 0, bumpY: 0, facingX: 1, facingY: 0 };
+  let visCrates = [];
+  let visMirrors = []; // angles in radians: -PI/4 for '/', +PI/4 for '\'
+  let visDrones = [];
+  let visGateOpen = 0; // 0 = closed, 1 = open
+  let particles = [];
+  let shockwaves = [];
+  let screenShake = 0;
+  let microToastTimer = null;
+
+  // Canvas & layout metrics
+  const stageEl = document.getElementById("stage");
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+  let boardLayout = { tile: 48, padX: 14, padY: 14, cssW: 400, cssH: 300, dpr: 1 };
+
+  // DOM References
+  const btnPrev = document.getElementById("btnPrev");
+  const btnNext = document.getElementById("btnNext");
+  const btnLevelPill = document.getElementById("btnLevelPill");
+  const chTag = document.getElementById("chTag");
+  const lvlTitle = document.getElementById("lvlTitle");
+  const chipMoves = document.getElementById("chipMoves");
+  const valMoves = document.getElementById("valMoves");
+  const valPar = document.getElementById("valPar");
+  const chipKeys = document.getElementById("chipKeys");
+  const valKeys = document.getElementById("valKeys");
+  const chipGate = document.getElementById("chipGate");
+  const valGate = document.getElementById("valGate");
+  const btnMute = document.getElementById("btnMute");
+  const iconSoundOn = document.getElementById("iconSoundOn");
+  const iconSoundOff = document.getElementById("iconSoundOff");
+
+  const btnWait = document.getElementById("btnWait");
+  const btnUndo = document.getElementById("btnUndo");
+  const btnReset = document.getElementById("btnReset");
+  const btnHint = document.getElementById("btnHint");
+  const btnVaults = document.getElementById("btnVaults");
+  const btnAI = document.getElementById("btnAI");
+  const btnAILabel = document.getElementById("btnAILabel");
+
+  const hintToast = document.getElementById("hintToast");
+  const hintText = document.getElementById("hintText");
+  const btnCloseHint = document.getElementById("btnCloseHint");
+  const aiPill = document.getElementById("aiPill");
+  const aiPillText = document.getElementById("aiPillText");
+  const microToast = document.getElementById("microToast");
+
+  const overlayCard = document.getElementById("overlayCard");
+  const modalBox = document.getElementById("modalBox");
+  const modalEyebrow = document.getElementById("modalEyebrow");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalDesc = document.getElementById("modalDesc");
+  const modalMetrics = document.getElementById("modalMetrics");
+  const metricMoves = document.getElementById("metricMoves");
+  const metricPar = document.getElementById("metricPar");
+  const modalActions = document.getElementById("modalActions");
+
+  const drawerBackdrop = document.getElementById("drawerBackdrop");
+  const drawerBody = document.getElementById("drawerBody");
+  const drawerProgress = document.getElementById("drawerProgress");
+  const btnCloseDrawer = document.getElementById("btnCloseDrawer");
+
+  const loadError = document.getElementById("loadError");
+  const loadErrorDetail = document.getElementById("loadErrorDetail");
+  const btnRetryLoad = document.getElementById("btnRetryLoad");
+
+  // =========================================================================
+  // 4. PARTICLES & VISUAL FEEDBACK HELPERS
+  // =========================================================================
+  function spawnParticles(gx, gy, color, count = 14, speed = 2.6, life = 0.45) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+      const spd = speed * (0.4 + Math.random() * 0.9);
+      particles.push({
+        x: gx,
+        y: gy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        color,
+        life,
+        maxLife: life,
+        size: 1.8 + Math.random() * 2.4,
+      });
+    }
+  }
+
+  function spawnShockwave(gx, gy, color, maxR = 0.95, dur = 0.35) {
+    shockwaves.push({ x: gx, y: gy, color, r: 0.12, maxR, life: dur, maxLife: dur });
+  }
+
+  function showMicroToast(msg, duration = 1800) {
+    microToast.textContent = msg;
+    microToast.classList.add("visible");
+    clearTimeout(microToastTimer);
+    microToastTimer = setTimeout(() => {
+      microToast.classList.remove("visible");
+    }, duration);
+  }
+
+  function snapVisualsToState() {
+    if (!level || !state) return;
+    visPlayer.x = state.px;
+    visPlayer.y = state.py;
+    visPlayer.bumpX = 0;
+    visPlayer.bumpY = 0;
+    visCrates = state.crates.map(([x, y]) => ({ x, y }));
+    visMirrors = level.mirrors.map((_, i) => (((state.mirrorsMask >> i) & 1) === 1 ? Math.PI / 4 : -Math.PI / 4));
+    visDrones = state.drones.map((ds, i) => {
+      const def = level.drones[i];
+      const [dx, dy] = def.path[ds.idx];
+      const { nextIdx } = nextDroneStep(def, ds);
+      const [fx, fy] = def.path[nextIdx];
+      return { x: dx, y: dy, angle: Math.atan2(fy - dy, fx - dx), blockedFlash: 0 };
+    });
+    visGateOpen = env.gatesOpen ? 1 : 0;
+  }
+
+  // =========================================================================
+  // 5. LEVEL MANAGEMENT & HUD UPDATES
+  // =========================================================================
+  function stopAIReplay() {
+    if (aiTimer !== null) {
+      clearTimeout(aiTimer);
+      aiTimer = null;
+    }
+    aiActive = false;
+    aiMoves = [];
+    aiStepIdx = 0;
+    btnAI.classList.remove("running");
+    btnAILabel.textContent = "Watch AI Solution";
+    aiPill.classList.remove("visible");
+  }
+
+  function setHintOpen(open) {
+    hintOpen = open;
+    btnHint.classList.toggle("active", open);
+    if (open && level) {
+      hintText.textContent = level.hint || "Analyze laser lines, pressure plates, and drone timing.";
+      hintToast.classList.add("visible");
+    } else {
+      hintToast.classList.remove("visible");
+    }
+  }
+
+  function loadLevel(idx, keepHint = false) {
+    if (idx < 0 || idx >= levels.length) return;
+    stopAIReplay();
+    currentLevelIdx = idx;
+    level = levels[idx];
+    state = initialState(level);
+    env = computeEnvironment(level, state);
+    history = [];
+    status = "playing";
+    deathInfo = null;
+    particles = [];
+    shockwaves = [];
+    screenShake = 0;
+    visPlayer.facingX = 1;
+    visPlayer.facingY = 0;
+
+    if (!keepHint) setHintOpen(false);
+    else if (hintOpen) setHintOpen(true);
+
+    hideOverlay();
+    snapVisualsToState();
+    resizeCanvas();
+    updateHUD();
+  }
+
+  function restartLevel() {
+    if (!level) return;
+    stopAIReplay();
+    state = initialState(level);
+    env = computeEnvironment(level, state);
+    history = [];
+    status = "playing";
+    deathInfo = null;
+    particles = [];
+    shockwaves = [];
+    screenShake = 0;
+    hideOverlay();
+    snapVisualsToState();
+    updateHUD();
+    SFX.undo();
+  }
+
+  function undoMove() {
+    if (!level || history.length === 0) return;
+    stopAIReplay();
+    const prev = history.pop();
+    state = prev;
+    env = computeEnvironment(level, state);
+    status = "playing";
+    deathInfo = null;
+    hideOverlay();
+    // Snap visual items that jumped far (e.g. portals)
+    if (Math.hypot(visPlayer.x - state.px, visPlayer.y - state.py) > 1.6) {
+      visPlayer.x = state.px;
+      visPlayer.y = state.py;
+    }
+    state.crates.forEach(([cx, cy], i) => {
+      if (visCrates[i] && Math.hypot(visCrates[i].x - cx, visCrates[i].y - cy) > 1.6) {
+        visCrates[i].x = cx;
+        visCrates[i].y = cy;
+      }
+    });
+    updateHUD();
+    SFX.undo();
+  }
+
+  function countBits(mask) {
+    let c = 0;
+    let m = mask;
+    while (m) { c += m & 1; m >>= 1; }
+    return c;
+  }
+
+  function updateHUD() {
+    if (!level || !state || !env) return;
+
+    const numStr = String(level.id).padStart(2, "0");
+    chTag.textContent = `CH${level.chapter} · ${numStr}`;
+    chTag.className = "ch-tag" + (level.chapter === 2 ? " ch2" : level.chapter === 3 ? " ch3" : "");
+    lvlTitle.textContent = level.title;
+
+    btnPrev.disabled = currentLevelIdx <= 0;
+    btnNext.disabled = currentLevelIdx >= levels.length - 1;
+
+    const moves = history.length;
+    const par = level.par;
+    valMoves.textContent = String(moves);
+    valPar.textContent = par != null ? `PAR ${par}` : "--";
+    chipMoves.classList.remove("good", "warn");
+    if (par != null && moves > 0) {
+      chipMoves.classList.add(moves <= par ? "good" : "warn");
+    }
+
+    if (level.keys.length > 0) {
+      chipKeys.classList.remove("hidden");
+      const collected = countBits(state.keysMask);
+      valKeys.textContent = `${collected}/${level.keys.length}`;
+      chipKeys.classList.toggle("good", collected === level.keys.length);
+    } else {
+      chipKeys.classList.add("hidden");
+    }
+
+    if (level.gates.length > 0) {
+      chipGate.classList.remove("hidden");
+      valGate.textContent = env.gatesOpen ? "OPEN" : "LOCK";
+      chipGate.classList.toggle("good", env.gatesOpen);
+      chipGate.classList.toggle("danger", !env.gatesOpen);
+    } else {
+      chipGate.classList.add("hidden");
+    }
+
+    btnUndo.disabled = history.length === 0;
+    btnWait.disabled = status !== "playing";
+  }
+
+  function hideOverlay() {
+    overlayCard.classList.remove("visible");
+  }
+
+  function showWinOverlay(fromAI = false) {
+    const moves = history.length;
+    const par = level.par ?? moves;
+    const hitPar = moves <= par;
+
+    modalBox.className = "modal-box win";
+    modalEyebrow.textContent = fromAI ? "AI SOLUTION COMPLETE" : (hitPar ? "OPTIMAL BREACH" : "VAULT BREACHED");
+    modalTitle.textContent = level.title;
+    modalDesc.textContent = fromAI
+      ? `Verified optimal sequence completed in ${moves} moves.`
+      : (hitPar
+          ? "Flawless execution within optimal Par."
+          : `Vault cleared! Try matching Par (${par}) for an optimal badge.`);
+
+    modalMetrics.style.display = "flex";
+    metricMoves.textContent = String(moves);
+    metricMoves.className = "metric-val" + (hitPar ? " par-hit" : "");
+    metricPar.textContent = String(par);
+
+    modalActions.innerHTML = "";
+    const replayBtn = document.createElement("button");
+    replayBtn.className = "btn";
+    replayBtn.textContent = fromAI ? "Play Vault" : "Replay";
+    replayBtn.onclick = () => restartLevel();
+    modalActions.appendChild(replayBtn);
+
+    if (currentLevelIdx < levels.length - 1) {
+      const nextBtn = document.createElement("button");
+      nextBtn.className = "btn btn-primary";
+      nextBtn.textContent = "Next Vault →";
+      nextBtn.onclick = () => loadLevel(currentLevelIdx + 1);
+      modalActions.appendChild(nextBtn);
+    } else {
+      const dirBtn = document.createElement("button");
+      dirBtn.className = "btn btn-primary";
+      dirBtn.textContent = "All Vaults";
+      dirBtn.onclick = () => { hideOverlay(); openDrawer(); };
+      modalActions.appendChild(dirBtn);
+    }
+
+    overlayCard.classList.add("visible");
+  }
+
+  function showFailOverlay(reason) {
+    modalBox.className = "modal-box fail";
+    modalEyebrow.textContent = "INFILTRATION FAILED";
+    modalTitle.textContent = deathInfo?.type === "laser" ? "Laser Containment Triggered" : "Captured by Patrol Drone";
+    modalDesc.textContent = reason || "Security grid terminated the run.";
+    modalMetrics.style.display = "none";
+
+    modalActions.innerHTML = "";
+    const undoBtn = document.createElement("button");
+    undoBtn.className = "btn btn-primary";
+    undoBtn.textContent = "Undo (Z)";
+    undoBtn.onclick = () => undoMove();
+    modalActions.appendChild(undoBtn);
+
+    const rstBtn = document.createElement("button");
+    rstBtn.className = "btn";
+    rstBtn.textContent = "Restart (R)";
+    rstBtn.onclick = () => restartLevel();
+    modalActions.appendChild(rstBtn);
+
+    overlayCard.classList.add("visible");
+  }
+
+  // =========================================================================
+  // 6. PERFORM ACTION & LIVE AI SOLUTION REPLAY
+  // =========================================================================
+  function performAction(action, isAI = false) {
+    if (!level || !state || status !== "playing") return false;
+    if (!isAI && aiActive) stopAIReplay();
+
+    const [adx, ady] = DIRS[action] || [0, 0];
+    if (adx !== 0 || ady !== 0) {
+      visPlayer.facingX = adx;
+      visPlayer.facingY = ady;
+    }
+
+    const res = stepStateInteractive(level, state, action);
+    if (!res.valid) {
+      if (!isAI) {
+        visPlayer.bumpX = adx * 0.22;
+        visPlayer.bumpY = ady * 0.22;
+        SFX.bump();
+      }
+      return false;
+    }
+
+    history.push(cloneState(state));
+    state = res.state;
+    env = res.env;
+
+    // Trigger animations & SFX
+    const m = res.meta;
+    if (m.playerPortalFrom && m.playerPortalTo) {
+      spawnParticles(m.playerPortalFrom[0], m.playerPortalFrom[1], "#22d3ee", 14, 2.8, 0.35);
+      spawnShockwave(m.playerPortalFrom[0], m.playerPortalFrom[1], "#22d3ee", 0.75, 0.28);
+      visPlayer.x = m.playerPortalTo[0];
+      visPlayer.y = m.playerPortalTo[1];
+      spawnParticles(m.playerPortalTo[0], m.playerPortalTo[1], "#c084fc", 16, 3.0, 0.42);
+      spawnShockwave(m.playerPortalTo[0], m.playerPortalTo[1], "#c084fc", 0.9, 0.34);
+      SFX.portal();
+    } else if (m.cratePortalFrom && m.cratePortalTo && m.pushedCrateIdx !== -1) {
+      spawnParticles(m.cratePortalFrom[0], m.cratePortalFrom[1], "#fbbf24", 12, 2.5, 0.32);
+      visCrates[m.pushedCrateIdx].x = m.cratePortalTo[0];
+      visCrates[m.pushedCrateIdx].y = m.cratePortalTo[1];
+      spawnParticles(m.cratePortalTo[0], m.cratePortalTo[1], "#38bdf8", 16, 2.8, 0.4);
+      spawnShockwave(m.cratePortalTo[0], m.cratePortalTo[1], "#38bdf8", 0.9, 0.34);
+      SFX.portal();
+    } else if (m.rotatedMirrorIdx !== -1) {
+      const mir = level.mirrors[m.rotatedMirrorIdx];
+      spawnParticles(mir.x, mir.y, "#38bdf8", 10, 2.2, 0.3);
+      spawnShockwave(mir.x, mir.y, "#38bdf8", 0.65, 0.24);
+      SFX.mirror();
+    } else if (m.pushedCrateIdx !== -1) {
+      const [cx, cy] = state.crates[m.pushedCrateIdx];
+      spawnParticles(cx, cy, "#fbbf24", 7, 1.8, 0.26);
+      SFX.push();
+    } else if (action === "W") {
+      spawnShockwave(state.px, state.py, "rgba(34,211,238,0.65)", 0.62, 0.28);
+      SFX.wait();
+    } else {
+      SFX.step();
+    }
+
+    if (m.collectedKey) {
+      spawnParticles(state.px, state.py, "#fbbf24", 20, 3.3, 0.5);
+      spawnShockwave(state.px, state.py, "#fbbf24", 1.1, 0.4);
+      SFX.key();
+    }
+
+    if (m.gatesChanged) {
+      level.gates.forEach(([gx, gy]) => {
+        spawnShockwave(gx, gy, m.gatesOpen ? "#34d399" : "#f43f5e", 0.9, 0.35);
+      });
+      if (m.gatesOpen) SFX.gateOpen();
+      else SFX.gateClose();
+    }
+
+    if (m.blockedDrones.length > 0) {
+      m.blockedDrones.forEach((di) => {
+        if (visDrones[di]) visDrones[di].blockedFlash = 1;
+      });
+    }
+
+    // Warn player if standing on Exit without all keys
+    if (!res.dead && !res.won && state.px === level.exit[0] && state.py === level.exit[1] && state.keysMask !== level.allKeysMask) {
+      const rem = level.keys.length - countBits(state.keysMask);
+      showMicroToast(`Exit locked — collect ${rem} remaining Data Key${rem > 1 ? "s" : ""}`);
+    }
+
+    if (res.dead) {
+      status = "dead";
+      deathInfo = { type: res.deathType, reason: res.deathReason };
+      screenShake = 10;
+      spawnParticles(state.px, state.py, "#f43f5e", 26, 4.2, 0.6);
+      spawnShockwave(state.px, state.py, "#f43f5e", 1.3, 0.45);
+      SFX.zap();
+      updateHUD();
+      setTimeout(() => {
+        if (status === "dead") showFailOverlay(res.deathReason);
+      }, 280);
+      return true;
+    }
+
+    if (res.won) {
+      status = "won";
+      spawnParticles(state.px, state.py, "#34d399", 30, 4.0, 0.7);
+      spawnShockwave(state.px, state.py, "#34d399", 1.5, 0.55);
+      SFX.win();
+      if (!isAI) {
+        const key = String(level.id);
+        const moves = history.length;
+        const prevBest = progress[key]?.bestMoves;
+        progress[key] = {
+          cleared: true,
+          bestMoves: prevBest != null ? Math.min(prevBest, moves) : moves,
+        };
+        saveProgress();
+      }
+      updateHUD();
+      setTimeout(() => {
+        if (status === "won") showWinOverlay(isAI);
+      }, 320);
+      return true;
+    }
+
+    updateHUD();
+    return true;
+  }
+
+  function startAIReplay() {
+    if (!level) return;
+    if (aiActive) {
+      stopAIReplay();
+      return;
+    }
+
+    let sol = level.solution;
+    if (!Array.isArray(sol) || sol.length === 0) {
+      sol = solveLevelBFS(level);
+      if (sol) {
+        level.solution = sol;
+        if (level.par == null) level.par = sol.length;
+      }
+    }
+
+    if (!sol || sol.length === 0) {
+      showMicroToast("No verified solution found for this vault");
+      return;
+    }
+
+    // Reset board cleanly before starting replay
+    state = initialState(level);
+    env = computeEnvironment(level, state);
+    history = [];
+    status = "playing";
+    deathInfo = null;
+    hideOverlay();
+    snapVisualsToState();
+    updateHUD();
+
+    aiActive = true;
+    aiMoves = sol.slice();
+    aiStepIdx = 0;
+    btnAI.classList.add("running");
+    btnAILabel.textContent = "Stop AI";
+    aiPill.classList.add("visible");
+    aiPillText.textContent = `AI REPLAY · 0/${aiMoves.length}`;
+
+    const stepDelay = aiMoves.length > 22 ? 260 : 340;
+
+    function tickAI() {
+      if (!aiActive) return;
+      if (aiStepIdx >= aiMoves.length || status !== "playing") {
+        stopAIReplay();
+        return;
+      }
+      const act = aiMoves[aiStepIdx++];
+      aiPillText.textContent = `AI REPLAY · ${aiStepIdx}/${aiMoves.length} (${act})`;
+      performAction(act, true);
+
+      if (aiStepIdx >= aiMoves.length || status !== "playing") {
+        aiTimer = setTimeout(() => {
+          stopAIReplay();
+        }, 300);
+      } else {
+        aiTimer = setTimeout(tickAI, stepDelay);
+      }
+    }
+
+    aiTimer = setTimeout(tickAI, 240);
+  }
+
+  // =========================================================================
+  // 7. VAULT SELECTOR DRAWER
+  // =========================================================================
+  function openDrawer() {
+    if (!levels.length) return;
+    stopAIReplay();
+    drawerBody.innerHTML = "";
+
+    let clearedCount = 0;
+    levels.forEach((l) => {
+      if (progress[String(l.id)]?.cleared) clearedCount++;
+    });
+    drawerProgress.textContent = `${clearedCount}/${levels.length} CLEARED`;
+
+    const chapters = [1, 2, 3];
+    for (const ch of chapters) {
+      const chLevels = levels.filter((l) => l.chapter === ch);
+      if (chLevels.length === 0) continue;
+
+      const block = document.createElement("div");
+      block.className = "chapter-block";
+
+      const h3 = document.createElement("h3");
+      const dot = document.createElement("span");
+      dot.className = "ch-tag" + (ch === 2 ? " ch2" : ch === 3 ? " ch3" : "");
+      dot.textContent = `CH${ch}`;
+      h3.appendChild(dot);
+      h3.appendChild(document.createTextNode(CHAPTER_NAMES[ch] || `Chapter ${ch}`));
+      block.appendChild(h3);
+
+      const grid = document.createElement("div");
+      grid.className = "chapter-grid";
+
+      chLevels.forEach((lvl) => {
+        const idx = levels.indexOf(lvl);
+        const rec = progress[String(lvl.id)];
+        const isCurrent = idx === currentLevelIdx;
+        const hitPar = rec?.cleared && lvl.par != null && rec.bestMoves <= lvl.par;
+
+        const card = document.createElement("button");
+        card.className = "vault-card" + (isCurrent ? " current" : "") + (rec?.cleared ? " cleared" : "");
+        card.onclick = () => {
+          closeDrawer();
+          loadLevel(idx);
+        };
+
+        const badge = hitPar
+          ? `<span class="vc-badge par">★ PAR</span>`
+          : rec?.cleared
+            ? `<span class="vc-badge done">✓ ${rec.bestMoves}</span>`
+            : "";
+
+        card.innerHTML = `
+          <div class="vc-top">
+            <span>VAULT ${String(lvl.id).padStart(2, "0")}</span>
+            ${badge}
+          </div>
+          <div class="vc-name">${escapeHtml(lvl.title)}</div>
+          <div class="vc-meta">PAR ${lvl.par ?? "--"}</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      block.appendChild(grid);
+      drawerBody.appendChild(block);
+    }
+
+    drawerBackdrop.classList.add("open");
+  }
+
+  function closeDrawer() {
+    drawerBackdrop.classList.remove("open");
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // =========================================================================
+  // 8. CANVAS RESIZE & NEON TACTICAL RENDERER
+  // =========================================================================
+  function resizeCanvas() {
+    if (!level) return;
+    const rect = stageEl.getBoundingClientRect();
+    const availW = Math.max(200, rect.width - 16);
+    const availH = Math.max(160, rect.height - 12);
+
+    const pad = 12;
+    const tileW = Math.floor((availW - pad * 2) / level.width);
+    const tileH = Math.floor((availH - pad * 2) / level.height);
+    const tile = Math.max(24, Math.min(72, tileW, tileH));
+
+    const cssW = tile * level.width + pad * 2;
+    const cssH = tile * level.height + pad * 2;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    boardLayout = { tile, padX: pad, padY: pad, cssW, cssH, dpr };
+    canvas.style.width = `${cssW}px`;
+    canvas.style.height = `${cssH}px`;
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+  }
+
+  function tileCenter(gx, gy) {
+    return [
+      boardLayout.padX + (gx + 0.5) * boardLayout.tile,
+      boardLayout.padY + (gy + 0.5) * boardLayout.tile,
+    ];
+  }
+
+  function roundRectPath(c, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.arcTo(x + w, y, x + w, y + h, rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.arcTo(x, y, x + w, y, rr);
+    c.closePath();
+  }
+
+  function renderFrame(timeMs, dt) {
+    if (!level || !state || !env) return;
+
+    // Smoothly interpolate visual entities
+    const lerp = 1 - Math.exp(-dt * 20);
+    visPlayer.x += (state.px - visPlayer.x) * lerp;
+    visPlayer.y += (state.py - visPlayer.y) * lerp;
+    visPlayer.bumpX *= Math.exp(-dt * 18);
+    visPlayer.bumpY *= Math.exp(-dt * 18);
+
+    for (let i = 0; i < state.crates.length; i++) {
+      const [cx, cy] = state.crates[i];
+      if (!visCrates[i]) visCrates[i] = { x: cx, y: cy };
+      visCrates[i].x += (cx - visCrates[i].x) * lerp;
+      visCrates[i].y += (cy - visCrates[i].y) * lerp;
+    }
+
+    for (let i = 0; i < level.mirrors.length; i++) {
+      const targetAng = ((state.mirrorsMask >> i) & 1) === 1 ? Math.PI / 4 : -Math.PI / 4;
+      if (visMirrors[i] == null) visMirrors[i] = targetAng;
+      visMirrors[i] += (targetAng - visMirrors[i]) * (1 - Math.exp(-dt * 22));
+    }
+
+    for (let i = 0; i < state.drones.length; i++) {
+      const def = level.drones[i];
+      const ds = state.drones[i];
+      const [dx, dy] = def.path[ds.idx];
+      const { nextIdx } = nextDroneStep(def, ds);
+      const [fx, fy] = def.path[nextIdx];
+      const targetAng = Math.atan2(fy - dy, fx - dx);
+      if (!visDrones[i]) visDrones[i] = { x: dx, y: dy, angle: targetAng, blockedFlash: 0 };
+      visDrones[i].x += (dx - visDrones[i].x) * lerp;
+      visDrones[i].y += (dy - visDrones[i].y) * lerp;
+      // Shortest angle interpolation
+      let diff = targetAng - visDrones[i].angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      visDrones[i].angle += diff * lerp;
+      visDrones[i].blockedFlash = Math.max(0, visDrones[i].blockedFlash - dt * 3.2);
+    }
+
+    const targetGate = env.gatesOpen ? 1 : 0;
+    visGateOpen += (targetGate - visGateOpen) * (1 - Math.exp(-dt * 14));
+    screenShake = Math.max(0, screenShake - dt * 28);
+
+    // Update particles & shockwaves
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+      } else {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= 0.94;
+        p.vy *= 0.94;
+      }
+    }
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const sw = shockwaves[i];
+      sw.life -= dt;
+      if (sw.life <= 0) {
+        shockwaves.splice(i, 1);
+      } else {
+        const t = 1 - sw.life / sw.maxLife;
+        sw.r = 0.12 + (sw.maxR - 0.12) * (1 - (1 - t) * (1 - t));
+      }
+    }
+
+    const { tile: T, padX, padY, cssW, cssH, dpr } = boardLayout;
+    const tSec = timeMs * 0.001;
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    // Screen shake on capture/zap
+    if (screenShake > 0.1) {
+      ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+    }
+
+    // Board Backdrop
+    ctx.fillStyle = "#070c18";
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    // Subtle Outer Tactical Frame
+    ctx.strokeStyle = "rgba(34, 211, 238, 0.15)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(padX - 4, padY - 4, level.width * T + 8, level.height * T + 8);
+
+    // ── LAYER 1: FLOOR & WALLS ──────────────────────────────
+    for (let y = 0; y < level.height; y++) {
+      for (let x = 0; x < level.width; x++) {
+        const tx = padX + x * T;
+        const ty = padY + y * T;
+        const ch = level.staticGrid[y][x];
+        const isWall = ch === "#";
+
+        if (isWall) {
+          drawWallTile(tx, ty, T, x, y);
+        } else {
+          drawFloorTile(tx, ty, T, x, y);
+        }
+      }
+    }
+
+    // ── LAYER 2: DRONE PATROL RAILS ─────────────────────────
+    drawDronePaths(T, tSec);
+
+    // ── LAYER 3: STATIC FLOOR MECHANICS (Plates, Portals, Exit, Gates, Receivers, Mirrors)
+    for (let y = 0; y < level.height; y++) {
+      for (let x = 0; x < level.width; x++) {
+        const ch = level.staticGrid[y][x];
+        const k = keyOf(x, y);
+        if (ch === "P") drawPressurePlate(x, y, T, tSec, (state.px === x && state.py === y) || env.crateSet.has(k));
+        else if (ch === "1" || ch === "2") drawPortal(x, y, T, tSec, ch);
+        else if (ch === "E") drawExitTile(x, y, T, tSec, state.keysMask === level.allKeysMask);
+        else if (ch === "G") drawGateTile(x, y, T, tSec, visGateOpen);
+        else if (ch === "R") drawReceiverTile(x, y, T, tSec, env.litReceivers.has(k));
+        else if (ch === "M") drawMirrorTile(x, y, T, level.mirrorIndex.get(k));
+      }
+    }
+
+    // ── LAYER 4: DRONE FRONTAL VISION INDICATORS ────────────
+    drawDroneVisionIndicators(T, tSec);
+
+    // ── LAYER 5: DATA KEYS ──────────────────────────────────
+    level.keys.forEach(([kx, ky], idx) => {
+      if (((state.keysMask >> idx) & 1) === 0) {
+        drawKey(kx, ky, T, tSec);
+      }
+    });
+
+    // ── LAYER 6: PUSHABLE CRATES ────────────────────────────
+    const shieldedTiles = new Set();
+    env.beamVisuals.forEach((bv) => {
+      if (bv.impact && bv.impact.type === "crate") {
+        shieldedTiles.add(keyOf(bv.impact.tileX, bv.impact.tileY));
+      }
+    });
+    state.crates.forEach(([cx, cy], i) => {
+      const vc = visCrates[i] || { x: cx, y: cy };
+      const onPlate = level.staticGrid[cy][cx] === "P";
+      const shielding = shieldedTiles.has(keyOf(cx, cy));
+      drawCrate(vc.x, vc.y, T, tSec, onPlate, shielding);
+    });
+
+    // ── LAYER 7: LASER EMITTERS & BEAMS ─────────────────────
+    drawEmitters(T, tSec);
+    drawLaserBeams(T, tSec);
+
+    // ── LAYER 8: PATROL DRONES ──────────────────────────────
+    state.drones.forEach((_, i) => {
+      const vd = visDrones[i];
+      if (vd) drawDrone(vd, T, tSec);
+    });
+
+    // ── LAYER 9: PLAYER AVATAR ──────────────────────────────
+    drawPlayer(visPlayer.x + visPlayer.bumpX, visPlayer.y + visPlayer.bumpY, T, tSec);
+
+    // ── LAYER 10: SHOCKWAVES & PARTICLES ────────────────────
+    shockwaves.forEach((sw) => {
+      const [cx, cy] = tileCenter(sw.x, sw.y);
+      const alpha = Math.max(0, sw.life / sw.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.8;
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, sw.r * T, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    particles.forEach((p) => {
+      const [cx, cy] = tileCenter(p.x, p.y);
+      const alpha = Math.max(0, p.life / p.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(cx, cy, p.size * alpha, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    ctx.restore();
+  }
+
+  function drawFloorTile(tx, ty, T, gx, gy) {
+    const checker = (gx + gy) % 2 === 0;
+    ctx.fillStyle = checker ? "#0b1324" : "#0d1629";
+    ctx.fillRect(tx, ty, T, T);
+
+    // Subtle grid hairline
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.065)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(tx + 0.5, ty + 0.5, T - 1, T - 1);
+
+    // Tiny corner micro-dot
+    ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
+    ctx.fillRect(tx + 2, ty + 2, 1.5, 1.5);
+  }
+
+  function drawWallTile(tx, ty, T, gx, gy) {
+    const k = keyOf(gx, gy);
+    ctx.fillStyle = "#141f35";
+    ctx.fillRect(tx, ty, T, T);
+
+    // Inner beveled armor block
+    const m = Math.max(2, T * 0.07);
+    const grad = ctx.createLinearGradient(tx, ty, tx + T, ty + T);
+    grad.addColorStop(0, "#1d2c48");
+    grad.addColorStop(1, "#0f172a");
+    ctx.fillStyle = grad;
+    roundRectPath(ctx, tx + m, ty + m, T - m * 2, T - m * 2, 4);
+    ctx.fill();
+
+    // Subtle diagonal tactical hatch
+    if (!level.emitterSet.has(k)) {
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.07)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(tx + m + 4, ty + T - m - 2);
+      ctx.lineTo(tx + T - m - 2, ty + m + 4);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = "rgba(71, 102, 148, 0.32)";
+    ctx.lineWidth = 1;
+    roundRectPath(ctx, tx + m + 0.5, ty + m + 0.5, T - m * 2 - 1, T - m * 2 - 1, 4);
+    ctx.stroke();
+  }
+
+  function drawPressurePlate(gx, gy, T, tSec, active) {
+    const [cx, cy] = tileCenter(gx, gy);
+    const r = T * 0.34;
+    const pulse = 0.5 + 0.5 * Math.sin(tSec * 4.5);
+
+    ctx.save();
+    // Base pad
+    ctx.fillStyle = active ? "rgba(16, 185, 129, 0.24)" : "rgba(245, 158, 11, 0.1)";
+    roundRectPath(ctx, cx - r, cy - r, r * 2, r * 2, 5);
+    ctx.fill();
+
+    ctx.strokeStyle = active ? "#34d399" : `rgba(251, 191, 36, ${0.55 + pulse * 0.25})`;
+    ctx.lineWidth = active ? 2 : 1.5;
+    if (active) {
+      ctx.shadowColor = "#34d399";
+      ctx.shadowBlur = 10;
+    }
+    roundRectPath(ctx, cx - r, cy - r, r * 2, r * 2, 5);
+    ctx.stroke();
+
+    // Inner diamond indicator
+    const ir = r * 0.45;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - ir);
+    ctx.lineTo(cx + ir, cy);
+    ctx.lineTo(cx, cy + ir);
+    ctx.lineTo(cx - ir, cy);
+    ctx.closePath();
+    ctx.fillStyle = active ? "#34d399" : "rgba(251, 191, 36, 0.45)";
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPortal(gx, gy, T, tSec, sym) {
+    const [cx, cy] = tileCenter(gx, gy);
+    const isOne = sym === "1";
+    const cMain = isOne ? "#00e5ff" : "#e879f9";
+    const cDim = isOne ? "rgba(0, 229, 255, 0.16)" : "rgba(232, 121, 249, 0.18)";
+    const r = T * 0.36;
+
+    ctx.save();
+    // Ambient vortex glow
+    const grad = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r * 1.15);
+    grad.addColorStop(0, cMain);
+    grad.addColorStop(0.45, cDim);
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 1.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outer rotating dashed ring
+    ctx.translate(cx, cy);
+    ctx.save();
+    ctx.rotate(tSec * (isOne ? 1.8 : -1.8));
+    ctx.strokeStyle = cMain;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([r * 0.55, r * 0.32]);
+    ctx.shadowColor = cMain;
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.88, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Inner counter-rotating ring
+    ctx.save();
+    ctx.rotate(-tSec * (isOne ? 2.6 : -2.6));
+    ctx.strokeStyle = "#ffffff";
+    ctx.globalAlpha = 0.7;
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([r * 0.3, r * 0.35]);
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.52, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Portal numeral label
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `700 ${Math.max(9, Math.round(T * 0.22))}px ${getComputedStyle(document.body).getPropertyValue("--font-mono")}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(sym, 0, 0.5);
+    ctx.restore();
+  }
+
+  function drawExitTile(gx, gy, T, tSec, unlocked) {
+    const [cx, cy] = tileCenter(gx, gy);
+    const r = T * 0.38;
+    const pulse = 0.5 + 0.5 * Math.sin(tSec * 4.2);
+    const col = unlocked ? "#34d399" : "#f59e0b";
+
+    ctx.save();
+    const grad = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r * 1.25);
+    grad.addColorStop(0, unlocked ? "rgba(52, 211, 153, 0.42)" : "rgba(245, 158, 11, 0.22)");
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 1.25, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hexagonal vault iris
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2;
+    ctx.shadowColor = col;
+    ctx.shadowBlur = unlocked ? 12 : 6;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i - Math.PI / 6;
+      const px = cx + Math.cos(a) * r;
+      const py = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.stroke();
+
+    // Animated inner beacon ring when unlocked
+    if (unlocked) {
+      const waveR = r * (0.35 + 0.5 * ((tSec * 0.9) % 1));
+      ctx.globalAlpha = 1 - ((tSec * 0.9) % 1);
+      ctx.beginPath();
+      ctx.arc(cx, cy, waveR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // Center glyph
+    ctx.fillStyle = unlocked ? `rgba(209, 250, 229, ${0.75 + pulse * 0.25})` : "#fde68a";
+    ctx.font = `800 ${Math.max(9, Math.round(T * 0.22))}px monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(unlocked ? "EXIT" : "KEY", cx, cy + 0.5);
+    ctx.restore();
+  }
+
+  function drawGateTile(gx, gy, T, tSec, openAmt) {
+    const tx = boardLayout.padX + gx * T;
+    const ty = boardLayout.padY + gy * T;
+    const [cx, cy] = tileCenter(gx, gy);
+    const closedAmt = 1 - openAmt;
+
+    // Detect if gate sits horizontally (walls left/right) or vertically (walls top/bottom)
+    const wallL = gx > 0 && level.staticGrid[gy][gx - 1] === "#";
+    const wallR = gx < level.width - 1 && level.staticGrid[gy][gx + 1] === "#";
+    const horizontalBars = wallL || wallR;
+
+    ctx.save();
+    // Floor threshold glow
+    ctx.fillStyle = openAmt > 0.5 ? "rgba(52, 211, 153, 0.14)" : "rgba(244, 63, 94, 0.16)";
+    ctx.fillRect(tx + 2, ty + 2, T - 4, T - 4);
+
+    // Side pylons
+    ctx.fillStyle = "#334155";
+    ctx.strokeStyle = openAmt > 0.5 ? "#34d399" : "#f43f5e";
+    ctx.lineWidth = 1.5;
+    if (horizontalBars) {
+      ctx.fillRect(tx + 2, ty + T * 0.2, 5, T * 0.6);
+      ctx.fillRect(tx + T - 7, ty + T * 0.2, 5, T * 0.6);
+    } else {
+      ctx.fillRect(tx + T * 0.2, ty + 2, T * 0.6, 5);
+      ctx.fillRect(tx + T * 0.2, ty + T - 7, T * 0.6, 5);
+    }
+
+    // Energy barrier bars (retract smoothly when opening)
+    if (closedAmt > 0.04) {
+      const flicker = 0.8 + 0.2 * Math.sin(tSec * 22 + gx * 3 + gy);
+      ctx.strokeStyle = `rgba(251, 113, 133, ${closedAmt * flicker})`;
+      ctx.shadowColor = "#f43f5e";
+      ctx.shadowBlur = 10 * closedAmt;
+      ctx.lineWidth = 2.4;
+
+      const span = (T * 0.42) * closedAmt;
+      [-0.2, 0, 0.2].forEach((offset) => {
+        ctx.beginPath();
+        if (horizontalBars) {
+          const yPos = cy + offset * T;
+          ctx.moveTo(tx + 6, yPos);
+          ctx.lineTo(tx + 6 + span, yPos);
+          ctx.moveTo(tx + T - 6, yPos);
+          ctx.lineTo(tx + T - 6 - span, yPos);
+        } else {
+          const xPos = cx + offset * T;
+          ctx.moveTo(xPos, ty + 6);
+          ctx.lineTo(xPos, ty + 6 + span);
+          ctx.moveTo(xPos, ty + T - 6);
+          ctx.lineTo(xPos, ty + T - 6 - span);
+        }
+        ctx.stroke();
+      });
+
+      // Center barrier diamond when closed
+      if (closedAmt > 0.5) {
+        const dr = T * 0.13 * closedAmt;
+        ctx.fillStyle = "#f43f5e";
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - dr);
+        ctx.lineTo(cx + dr, cy);
+        ctx.lineTo(cx, cy + dr);
+        ctx.lineTo(cx - dr, cy);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawReceiverTile(gx, gy, T, tSec, lit) {
+    const tx = boardLayout.padX + gx * T;
+    const ty = boardLayout.padY + gy * T;
+    const [cx, cy] = tileCenter(gx, gy);
+    const m = Math.max(3, T * 0.08);
+
+    ctx.save();
+    // Solid metallic receiver housing
+    ctx.fillStyle = "#131f36";
+    roundRectPath(ctx, tx + m, ty + m, T - m * 2, T - m * 2, 6);
+    ctx.fill();
+    ctx.strokeStyle = lit ? "#34d399" : "rgba(148, 163, 184, 0.35)";
+    ctx.lineWidth = lit ? 2 : 1.5;
+    if (lit) {
+      ctx.shadowColor = "#34d399";
+      ctx.shadowBlur = 12;
+    }
+    ctx.stroke();
+
+    // Receiver optical core
+    const r = T * 0.24;
+    if (lit) {
+      const grad = ctx.createRadialGradient(cx, cy, 1, cx, cy, r * 1.45);
+      grad.addColorStop(0, "#ffffff");
+      grad.addColorStop(0.35, "#34d399");
+      grad.addColorStop(1, "rgba(52, 211, 153, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rotating charge ring
+      ctx.translate(cx, cy);
+      ctx.rotate(tSec * 3);
+      ctx.strokeStyle = "#a7f3d0";
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.05, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(56, 189, 248, 0.2)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawMirrorTile(gx, gy, T, mIdx) {
+    const [cx, cy] = tileCenter(gx, gy);
+    const angle = visMirrors[mIdx] ?? -Math.PI / 4;
+    const r = T * 0.34;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Circular turret pedestal
+    ctx.fillStyle = "rgba(15, 29, 52, 0.92)";
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.3)";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Subtle rotation guide notches
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.22)";
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Reflective glass blade
+    ctx.rotate(angle);
+    const len = T * 0.36;
+    ctx.shadowColor = "#38bdf8";
+    ctx.shadowBlur = 10;
+    ctx.strokeStyle = "#0ea5e9";
+    ctx.lineWidth = Math.max(4, T * 0.11);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-len, 0);
+    ctx.lineTo(len, 0);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#e0f2fe";
+    ctx.lineWidth = Math.max(1.8, T * 0.045);
+    ctx.beginPath();
+    ctx.moveTo(-len * 0.88, 0);
+    ctx.lineTo(len * 0.88, 0);
+    ctx.stroke();
+
+    // Center pivot pin
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.max(2, T * 0.05), 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawKey(gx, gy, T, tSec) {
+    const [cx, cy] = tileCenter(gx, gy);
+    const bob = Math.sin(tSec * 3.8 + gx + gy) * T * 0.055;
+    const r = T * 0.22;
+
+    ctx.save();
+    ctx.translate(cx, cy + bob);
+
+    // Halo glow
+    const grad = ctx.createRadialGradient(0, 0, 1, 0, 0, r * 1.8);
+    grad.addColorStop(0, "rgba(251, 191, 36, 0.45)");
+    grad.addColorStop(1, "rgba(251, 191, 36, 0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Diamond crystal
+    ctx.shadowColor = "#fbbf24";
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = "#fbbf24";
+    ctx.strokeStyle = "#fef3c7";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -r);
+    ctx.lineTo(r * 0.78, 0);
+    ctx.lineTo(0, r);
+    ctx.lineTo(-r * 0.78, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner gleam
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.45);
+    ctx.lineTo(r * 0.3, 0);
+    ctx.lineTo(0, r * 0.45);
+    ctx.lineTo(-r * 0.3, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCrate(gx, gy, T, tSec, onPlate, shielding) {
+    const [cx, cy] = tileCenter(gx, gy);
+    const size = T * 0.74;
+    const x = cx - size / 2;
+    const y = cy - size / 2;
+    const accent = onPlate ? "#34d399" : (shielding ? "#38bdf8" : "#f59e0b");
+
+    ctx.save();
+    // Subtle drop shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+    roundRectPath(ctx, x + 2, y + 3, size, size, 6);
+    ctx.fill();
+
+    // Armored body
+    const grad = ctx.createLinearGradient(x, y, x + size, y + size);
+    grad.addColorStop(0, "#263550");
+    grad.addColorStop(1, "#131c31");
+    ctx.fillStyle = grad;
+    roundRectPath(ctx, x, y, size, size, 6);
+    ctx.fill();
+
+    // Neon trim border
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = onPlate || shielding ? 2.2 : 1.7;
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = onPlate || shielding ? 10 : 4;
+    roundRectPath(ctx, x, y, size, size, 6);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Cross reinforcement braces
+    const pad = size * 0.22;
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(x + pad, y + pad);
+    ctx.lineTo(x + size - pad, y + size - pad);
+    ctx.moveTo(x + size - pad, y + pad);
+    ctx.lineTo(x + pad, y + size - pad);
+    ctx.stroke();
+
+    // Center lock core
+    ctx.fillStyle = accent;
+    const cr = size * 0.13;
+    roundRectPath(ctx, cx - cr, cy - cr, cr * 2, cr * 2, 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawEmitters(T, tSec) {
+    const pulse = 0.65 + 0.35 * Math.sin(tSec * 7);
+    level.emitters.forEach((em) => {
+      const [cx, cy] = tileCenter(em.x, em.y);
+      const [dx, dy] = COMPASS[em.dir];
+      const ang = Math.atan2(dy, dx);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(ang);
+
+      // Emitter housing
+      ctx.fillStyle = "#1e1b30";
+      ctx.strokeStyle = "#f43f5e";
+      ctx.lineWidth = 1.8;
+      ctx.shadowColor = "#f43f5e";
+      ctx.shadowBlur = 8;
+      roundRectPath(ctx, -T * 0.3, -T * 0.26, T * 0.56, T * 0.52, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Nozzle barrel pointing +x
+      ctx.fillStyle = "#fb7185";
+      ctx.fillRect(T * 0.2, -T * 0.13, T * 0.24, T * 0.26);
+
+      // Glowing core lens
+      ctx.fillStyle = `rgba(255, 228, 236, ${pulse})`;
+      ctx.beginPath();
+      ctx.arc(T * 0.04, 0, T * 0.11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  function drawLaserBeams(T, tSec) {
+    if (!env.beamVisuals.length) return;
+    const flicker = 0.88 + 0.12 * Math.sin(tSec * 28);
+
+    env.beamVisuals.forEach((bv) => {
+      if (bv.points.length < 2) return;
+      const pts = bv.points.map(([gx, gy]) => tileCenter(gx, gy));
+
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      // Wide outer magenta bloom
+      ctx.strokeStyle = `rgba(244, 63, 94, ${0.32 * flicker})`;
+      ctx.lineWidth = Math.max(8, T * 0.24);
+      ctx.shadowColor = "#f43f5e";
+      ctx.shadowBlur = 16;
+      tracePolyline(pts);
+      ctx.stroke();
+
+      // Mid crimson-pink plasma
+      ctx.strokeStyle = `rgba(255, 94, 153, ${0.85 * flicker})`;
+      ctx.lineWidth = Math.max(3.5, T * 0.095);
+      ctx.shadowBlur = 8;
+      tracePolyline(pts);
+      ctx.stroke();
+
+      // Hot white inner core
+      ctx.strokeStyle = "#fff1f5";
+      ctx.lineWidth = Math.max(1.4, T * 0.038);
+      ctx.shadowBlur = 0;
+      tracePolyline(pts);
+      ctx.stroke();
+
+      // Animated directional energy pulses
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+      ctx.lineWidth = Math.max(1.6, T * 0.045);
+      ctx.setLineDash([T * 0.16, T * 0.42]);
+      ctx.lineDashOffset = -tSec * T * 3.4;
+      tracePolyline(pts);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Reflection sparks at mirror bounces
+      bv.bounces.forEach(([bx, by]) => {
+        const [px, py] = tileCenter(bx, by);
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = "#38bdf8";
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(px, py, Math.max(3, T * 0.085) * flicker, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Impact flare at endpoint
+      if (bv.impact) {
+        const [ix, iy] = tileCenter(bv.impact.x, bv.impact.y);
+        const col = bv.impact.type === "receiver" ? "#34d399" : (bv.impact.type === "crate" ? "#38bdf8" : "#fb7185");
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(ix, iy, Math.max(3.2, T * 0.095) * flicker, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    });
+  }
+
+  function tracePolyline(pts) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) {
+      ctx.lineTo(pts[i][0], pts[i][1]);
+    }
+  }
+
+  function drawDronePaths(T, tSec) {
+    level.drones.forEach((def) => {
+      if (def.path.length < 2) return;
+      ctx.save();
+      ctx.strokeStyle = "rgba(251, 113, 133, 0.18)";
+      ctx.lineWidth = Math.max(1.5, T * 0.04);
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath();
+      def.path.forEach(([px, py], idx) => {
+        const [cx, cy] = tileCenter(px, py);
+        if (idx === 0) ctx.moveTo(cx, cy);
+        else ctx.lineTo(cx, cy);
+      });
+      if (def.mode === "loop") ctx.closePath();
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Small waypoint nodes
+      ctx.fillStyle = "rgba(251, 113, 133, 0.25)";
+      def.path.forEach(([px, py]) => {
+        const [cx, cy] = tileCenter(px, py);
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(2, T * 0.055), 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    });
+  }
+
+  function drawDroneVisionIndicators(T, tSec) {
+    const pulse = 0.5 + 0.5 * Math.sin(tSec * 6);
+    level.drones.forEach((def, i) => {
+      const ds = state.drones[i];
+      const [dx, dy] = def.path[ds.idx];
+      const { nextIdx } = nextDroneStep(def, ds);
+      const [fx, fy] = def.path[nextIdx];
+      const fk = keyOf(fx, fy);
+      const fTile = level.staticGrid[fy][fx];
+      const blocked = fTile === "#" || env.crateSet.has(fk) || (fTile === "G" && !env.gatesOpen);
+
+      const vd = visDrones[i] || { x: dx, y: dy };
+      const [dcx, dcy] = tileCenter(vd.x, vd.y);
+      const [fcx, fcy] = tileCenter(fx, fy);
+      const ftx = boardLayout.padX + fx * T;
+      const fty = boardLayout.padY + fy * T;
+
+      ctx.save();
+      if (!blocked) {
+        // Vision scanner cone from drone toward target tile
+        const ang = Math.atan2(fcy - dcy, fcx - dcx);
+        const coneGrad = ctx.createRadialGradient(dcx, dcy, T * 0.12, dcx, dcy, T * 1.15);
+        coneGrad.addColorStop(0, "rgba(244, 63, 94, 0.34)");
+        coneGrad.addColorStop(1, "rgba(244, 63, 94, 0.04)");
+        ctx.fillStyle = coneGrad;
+        ctx.beginPath();
+        ctx.moveTo(dcx, dcy);
+        ctx.arc(dcx, dcy, T * 1.02, ang - 0.38, ang + 0.38);
+        ctx.closePath();
+        ctx.fill();
+
+        // Highlighted lethal danger tile
+        const inset = Math.max(3, T * 0.08);
+        ctx.fillStyle = `rgba(244, 63, 94, ${0.14 + pulse * 0.1})`;
+        roundRectPath(ctx, ftx + inset, fty + inset, T - inset * 2, T - inset * 2, 5);
+        ctx.fill();
+
+        ctx.strokeStyle = `rgba(251, 113, 133, ${0.55 + pulse * 0.35})`;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 3]);
+        roundRectPath(ctx, ftx + inset, fty + inset, T - inset * 2, T - inset * 2, 5);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Warning crosshair in danger tile
+        const cr = T * 0.12;
+        ctx.strokeStyle = `rgba(254, 205, 211, ${0.45 + pulse * 0.3})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(fcx - cr, fcy);
+        ctx.lineTo(fcx + cr, fcy);
+        ctx.moveTo(fcx, fcy - cr);
+        ctx.lineTo(fcx, fcy + cr);
+        ctx.stroke();
+      } else {
+        // Blocked sensor indicator (amber stub showing crate/gate blocks drone)
+        const midX = (dcx + fcx) * 0.5;
+        const midY = (dcy + fcy) * 0.5;
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(dcx, dcy);
+        ctx.lineTo(midX, midY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    });
+  }
+
+  function drawDrone(vd, T, tSec) {
+    const [cx, cy] = tileCenter(vd.x, vd.y);
+    const hover = Math.sin(tSec * 5 + vd.x * 2) * T * 0.03;
+    const r = T * 0.31;
+
+    ctx.save();
+    ctx.translate(cx, cy + hover);
+
+    // Shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
+    ctx.beginPath();
+    ctx.ellipse(0, r * 0.85, r * 0.72, r * 0.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Blocked feedback ring
+    if (vd.blockedFlash > 0.02) {
+      ctx.strokeStyle = `rgba(251, 191, 36, ${vd.blockedFlash})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.28, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.rotate(vd.angle);
+
+    // Hovering diamond/arrow chassis pointing +x
+    ctx.shadowColor = "#f43f5e";
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = "#241326";
+    ctx.strokeStyle = "#fb7185";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(r * 1.15, 0);
+    ctx.lineTo(-r * 0.25, -r * 0.88);
+    ctx.lineTo(-r * 0.9, -r * 0.35);
+    ctx.lineTo(-r * 0.65, 0);
+    ctx.lineTo(-r * 0.9, r * 0.35);
+    ctx.lineTo(-r * 0.25, r * 0.88);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing red frontal optic eye
+    ctx.fillStyle = "#fff1f2";
+    ctx.shadowColor = "#f43f5e";
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(r * 0.35, 0, r * 0.26, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#f43f5e";
+    ctx.beginPath();
+    ctx.arc(r * 0.43, 0, r * 0.13, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawPlayer(gx, gy, T, tSec) {
+    const [cx, cy] = tileCenter(gx, gy);
+    const pulse = 0.5 + 0.5 * Math.sin(tSec * 4.5);
+    const r = T * 0.3;
+    const isDead = status === "dead";
+    const cMain = isDead ? "#f43f5e" : "#22d3ee";
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Aura glow
+    const grad = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.6);
+    grad.addColorStop(0, isDead ? "rgba(244, 63, 94, 0.45)" : "rgba(34, 211, 238, 0.38)");
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outer tactical ring
+    ctx.strokeStyle = isDead ? "rgba(251, 113, 133, 0.8)" : `rgba(34, 211, 238, ${0.45 + pulse * 0.35})`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.05, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Prism Runner Core
+    const ang = Math.atan2(visPlayer.facingY, visPlayer.facingX);
+    ctx.rotate(ang);
+    ctx.shadowColor = cMain;
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = isDead ? "#9f1239" : "#083344";
+    ctx.strokeStyle = cMain;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(r * 1.02, 0);
+    ctx.lineTo(-r * 0.35, -r * 0.78);
+    ctx.lineTo(-r * 0.72, 0);
+    ctx.lineTo(-r * 0.35, r * 0.78);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Bright visor core
+    ctx.fillStyle = "#ecfeff";
+    ctx.beginPath();
+    ctx.arc(r * 0.16, 0, r * 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Animation loop
+  let lastFrameMs = performance.now();
+  function loop(nowMs) {
+    const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameMs) / 1000));
+    lastFrameMs = nowMs;
+    renderFrame(nowMs, dt);
+    requestAnimationFrame(loop);
+  }
+
+  // =========================================================================
+  // 9. INPUT HANDLING (KEYBOARD, BUTTONS, POINTER TAP ON BOARD)
+  // =========================================================================
+  function syncMuteUI() {
+    const m = SFX.isMuted();
+    btnMute.classList.toggle("muted", m);
+    iconSoundOn.style.display = m ? "none" : "block";
+    iconSoundOff.style.display = m ? "block" : "none";
+  }
+
+  window.addEventListener("keydown", (e) => {
+    // Allow browser shortcuts (Ctrl/Cmd+R, etc.)
+    if (e.metaKey || e.ctrlKey || e.altKey) {
+      if ((e.metaKey || e.ctrlKey) && e.code === "KeyZ") {
+        e.preventDefault();
+        undoMove();
+      }
+      return;
+    }
+
+    if (drawerBackdrop.classList.contains("open")) {
+      if (e.code === "Escape") {
+        e.preventDefault();
+        closeDrawer();
+      }
+      return;
+    }
+
+    switch (e.code) {
+      case "ArrowUp":
+      case "KeyW":
+        e.preventDefault();
+        performAction("U");
+        break;
+      case "ArrowDown":
+      case "KeyS":
+        e.preventDefault();
+        performAction("D");
+        break;
+      case "ArrowLeft":
+      case "KeyA":
+        e.preventDefault();
+        performAction("L");
+        break;
+      case "ArrowRight":
+      case "KeyD":
+        e.preventDefault();
+        performAction("R");
+        break;
+      case "Space":
+        e.preventDefault();
+        performAction("W");
+        break;
+      case "KeyZ":
+        e.preventDefault();
+        undoMove();
+        break;
+      case "KeyR":
+        e.preventDefault();
+        restartLevel();
+        break;
+      case "KeyH":
+        e.preventDefault();
+        setHintOpen(!hintOpen);
+        break;
+      case "KeyM":
+        e.preventDefault();
+        SFX.toggleMute();
+        syncMuteUI();
+        break;
+      case "Escape":
+        e.preventDefault();
+        if (aiActive) stopAIReplay();
+        else if (hintOpen) setHintOpen(false);
+        break;
+      case "Enter":
+        if (status === "won" && currentLevelIdx < levels.length - 1) {
+          e.preventDefault();
+          loadLevel(currentLevelIdx + 1);
+        }
+        break;
+    }
+  });
+
+  // Click/tap adjacent tile to move or click player to wait
+  canvas.addEventListener("pointerdown", (e) => {
+    if (!level || !state || status !== "playing") return;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const gx = Math.floor((x - boardLayout.padX) / boardLayout.tile);
+    const gy = Math.floor((y - boardLayout.padY) / boardLayout.tile);
+    if (gx < 0 || gx >= level.width || gy < 0 || gy >= level.height) return;
+
+    const dx = gx - state.px;
+    const dy = gy - state.py;
+    if (dx === 0 && dy === 0) {
+      performAction("W");
+    } else if (Math.abs(dx) + Math.abs(dy) === 1) {
+      if (dx === 1) performAction("R");
+      else if (dx === -1) performAction("L");
+      else if (dy === 1) performAction("D");
+      else if (dy === -1) performAction("U");
+    }
+  });
+
+  // Button bindings
+  btnPrev.onclick = () => loadLevel(currentLevelIdx - 1);
+  btnNext.onclick = () => loadLevel(currentLevelIdx + 1);
+  btnLevelPill.onclick = () => openDrawer();
+  btnVaults.onclick = () => openDrawer();
+  btnCloseDrawer.onclick = () => closeDrawer();
+  drawerBackdrop.onclick = (e) => { if (e.target === drawerBackdrop) closeDrawer(); };
+
+  btnWait.onclick = () => performAction("W");
+  btnUndo.onclick = () => undoMove();
+  btnReset.onclick = () => restartLevel();
+  btnHint.onclick = () => setHintOpen(!hintOpen);
+  btnCloseHint.onclick = () => setHintOpen(false);
+  btnAI.onclick = () => startAIReplay();
+  btnMute.onclick = () => {
+    SFX.toggleMute();
+    syncMuteUI();
+  };
+  btnRetryLoad.onclick = () => initGame();
+
+  // Responsive layout observer
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(() => resizeCanvas()).observe(stageEl);
+  }
+  window.addEventListener("resize", resizeCanvas);
+
+  // =========================================================================
+  // 10. BOOTSTRAP & FETCH ./levels.json
+  // =========================================================================
+  async function initGame() {
+    loadError.classList.remove("visible");
+    syncMuteUI();
+    try {
+      const resp = await fetch("./levels.json", { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
+      const data = await resp.json();
+      if (!data || !Array.isArray(data.levels) || data.levels.length === 0) {
+        throw new Error("Invalid levels.json: missing levels array");
+      }
+      levels = data.levels
+        .map((raw) => parseLevel(raw))
+        .sort((a, b) => a.id - b.id);
+
+      // Compute par fallback for first level if missing
+      if (levels[0].par == null && !levels[0].solution) {
+        const sol = solveLevelBFS(levels[0]);
+        if (sol) {
+          levels[0].solution = sol;
+          levels[0].par = sol.length;
+        }
+      }
+
+      loadLevel(0);
+    } catch (err) {
+      loadErrorDetail.textContent = `${err.message}. Serve this directory over HTTP (e.g., npx serve or python3 -m http.server) so ./levels.json can be fetched.`;
+      loadError.classList.add("visible");
+    }
+  }
+
+  initGame();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

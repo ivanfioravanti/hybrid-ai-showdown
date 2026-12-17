@@ -9,7 +9,7 @@ Tracks tokens separately for:
 Subcommands:
   record-frontier  — Log Frontier coding-agent tokens (Antigravity / manual / custom).
   import-frontier  — Auto-import exact tokens from Claude Code or Codex session logs.
-  report           — Aggregate both runs, run verifier.mjs, print table, write compare/report.json.
+  report           — Verify runs, build the experiment dashboard and generate X cards.
 """
 
 from __future__ import annotations
@@ -17,12 +17,20 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import glob
+import hashlib
 import json
 import os
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+
+if __package__:
+    from .experiments import discover, group_runs, load_comparisons, run_id
+    from .scorecards import generate_cards
+else:
+    from experiments import discover, group_runs, load_comparisons, run_id
+    from scorecards import generate_cards
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT_DIR / "config.json"
@@ -81,7 +89,7 @@ def append_event(run_name: str, event: dict[str, Any]) -> Path:
 def cmd_record_frontier(args: argparse.Namespace) -> int:
     cfg = load_config()
     total = args.input_tokens + args.output_tokens
-    cost = estimate_frontier_cost(args.model, args.input_tokens, args.output_tokens, args.cached_tokens, cfg)
+    costs = estimate_frontier_cost_breakdown(args.model, args.input_tokens, args.output_tokens, args.cached_tokens, cfg)
     event = {
         "ts": now_iso(),
         "run": args.run,
@@ -97,12 +105,12 @@ def cmd_record_frontier(args: argparse.Namespace) -> int:
         "total_tokens": total,
         "latency_ms": args.latency_ms,
         "tok_per_sec": 0,
-        "cost_usd": cost,
+        **costs,
         "note": args.note or "",
     }
     path = append_event(args.run, event)
-    print(f"Recorded Frontier usage -> {path}: {total:,} tokens (in={args.input_tokens:,}, out={args.output_tokens:,}, cached={args.cached_tokens:,}, est=${cost:.4f})")
-    return 0
+    print(f"Recorded Frontier usage -> {path}: {total:,} tokens (in={args.input_tokens:,}, out={args.output_tokens:,}, cached={args.cached_tokens:,}, est=${costs['cost_usd']:.4f})")
+    return cmd_report()
 
 
 def find_latest_file(patterns: list[str]) -> Path | None:
@@ -330,7 +338,7 @@ def cmd_import_frontier(args: argparse.Namespace) -> int:
                 }
                 append_event(args.run, ev)
             print(f"Recorded {len(turns)} per-turn Frontier rows -> {log_path} | active={tot_active:,} tok | est=${tot_cost:.4f}")
-            return 0
+            return cmd_report()
         parsed = parse_antigravity_session(
             session_path,
             steps=step_set,
@@ -365,7 +373,8 @@ def summarize_tier(events: list[dict[str, Any]]) -> dict[str, Any]:
     cached = sum(int(e.get("cached_tokens", 0)) for e in events)
     total = sum(int(e.get("total_tokens", 0)) for e in events)
     latency_ms = sum(int(e.get("latency_ms", 0)) for e in events)
-    cost_usd = round(sum(float(e.get("cost_usd", 0.0)) for e in events), 4)
+    costs = [e.get("cost_usd", 0.0) for e in events]
+    cost_usd = None if None in costs else round(sum(map(float, costs)), 4)
     speeds = [float(e["tok_per_sec"]) for e in events if float(e.get("tok_per_sec", 0)) > 0]
     avg_tps = round(sum(speeds) / len(speeds), 1) if speeds else 0.0
     models = sorted({str(e.get("model", "unknown")) for e in events if e.get("model")})
@@ -399,6 +408,27 @@ def summarize_tier(events: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def replay_summary(run_dir: Path, verify: dict | None) -> dict | None:
+    """Only count browser wins at verifier par for the exact build tested."""
+    path = run_dir / "metrics" / "replays.json"
+    if not verify or not path.is_file():
+        return None
+    try:
+        evidence = json.loads(path.read_text(encoding="utf-8"))
+        for name in ("index.html", "levels.json"):
+            if hashlib.sha256((run_dir / name).read_bytes()).hexdigest() != evidence["sha256"][name]:
+                return None
+        pars = {r["id"]: r["minMoves"] for r in verify["levels"] if r["solvable"]}
+        tested = {r["id"]: r for r in evidence["results"] if r["id"] in pars}
+        if not tested:
+            return None
+        passed = sum(r["completed"] is True and r["moves"] == pars[k] for k, r in tested.items())
+        return {"passed": passed, "tested": len(tested)}
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(f"Skipping browser check in {path}: {exc}", file=sys.stderr)
+        return None
+
+
 def load_run_summary(run_name: str) -> dict[str, Any]:
     run_dir = ROOT_DIR / "runs" / run_name
     tokens_file = run_dir / "metrics" / "tokens.jsonl"
@@ -407,9 +437,11 @@ def load_run_summary(run_name: str) -> dict[str, Any]:
         for line in tokens_file.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 try:
-                    events.append(json.loads(line))
+                    event = json.loads(line)
+                    if isinstance(event, dict):
+                        events.append(event)
                 except json.JSONDecodeError:
-                    pass
+                    print(f"Skipping malformed row in {tokens_file}", file=sys.stderr)
 
     local_events = [e for e in events if e.get("tier") == "local"]
     frontier_events = [e for e in events if e.get("tier") == "frontier"]
@@ -430,20 +462,55 @@ def load_run_summary(run_name: str) -> dict[str, Any]:
     levels_path = run_dir / "levels.json"
     verify = None
     if levels_path.exists():
-        proc = subprocess.run(
-            ["node", str(VERIFIER_PATH), str(levels_path), "--json"],
-            capture_output=True,
-            text=True,
-            timeout=45,
-        )
-        if proc.returncode == 0:
+        try:
+            proc = subprocess.run(
+                ["node", str(VERIFIER_PATH), str(levels_path), "--json"],
+                capture_output=True, text=True, timeout=45, check=True,
+            )
             verify = json.loads(proc.stdout)
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired, json.JSONDecodeError) as exc:
+            print(f"Could not verify {run_name}: {exc}", file=sys.stderr)
+        else:
             (run_dir / "metrics").mkdir(parents=True, exist_ok=True)
             (run_dir / "metrics" / "verify.json").write_text(json.dumps(verify, indent=2) + "\n", encoding="utf-8")
 
     meta_path = run_dir / "metrics" / "run_meta.json"
-    run_meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    run_meta = {}
+    if meta_path.is_file():
+        try:
+            data = json.loads(meta_path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                run_meta = data
+        except json.JSONDecodeError as exc:
+            print(f"Skipping malformed metadata in {run_name}: {exc}", file=sys.stderr)
+    effort = run_meta.get("reasoning_effort") or run_meta.get("thinking_level")
+    if not effort:
+        efforts = {e.get("reasoning_effort") or e.get("thinking_level") for e in local_events}
+        effort = ", ".join(sorted(str(e) for e in efforts if e)) or None
 
+    # Worker and orchestrator can be the same model and both can be frontier calls.
+    # Break them out by actual role instead of inferring it from the billing tier.
+    phases = []
+    if run_meta.get("worker_model"):
+        worker = [e for e in events if e.get("role") == "level-forge"]
+        director = [e for e in events if e.get("role") != "level-forge"]
+        for phase, rows in (("worker", worker), ("orchestrator", director)):
+            usage = summarize_tier(rows)
+            phases.append({
+                "phase": phase,
+                "model": run_meta[phase + "_model"],
+                "effort": run_meta[phase + "_effort"],
+                "calls": usage["calls"],
+                "active_tokens": usage["active_tokens"],
+                "output_tokens": usage["completion_tokens"],
+                "reasoning_tokens": usage["reasoning_tokens"],
+            })
+        effort = " + ".join(dict.fromkeys(p["effort"] or "default" for p in phases))
+        forge_file = run_dir / "metrics" / "forge.json"
+        if forge_file.is_file():
+            forge = json.loads(forge_file.read_text(encoding="utf-8"))
+            run_meta["forge_passed"] = forge["passed"]
+    costs = [local_sum["cost_usd"], frontier_sum["cost_usd"]]
     frontier_turns = []
     for idx, e in enumerate(frontier_events, start=1):
         u_in = max(0, int(e.get("prompt_tokens", 0)) - int(e.get("cached_tokens", 0)))
@@ -452,20 +519,27 @@ def load_run_summary(run_name: str) -> dict[str, Any]:
         frontier_turns.append({
             "turn": int(e.get("turn") or idx),
             "action": str(e.get("action") or e.get("role") or "frontier-turn"),
-            "model": str(e.get("model") or "gemini-4-neon"),
+            **({"effort": e["reasoning_effort"]} if e.get("reasoning_effort") else {}),
+            "model": str(e.get("model") or "unknown"),
             "uncached_in": u_in,
             "cached_tokens": c_rd,
             "output_tokens": out,
             "active_tokens": u_in + out,
-            "cost_input_usd": round(float(e.get("cost_input_usd", 0.0)), 6),
-            "cost_cached_usd": round(float(e.get("cost_cached_usd", 0.0)), 6),
-            "cost_output_usd": round(float(e.get("cost_output_usd", 0.0)), 6),
-            "cost_usd": round(float(e.get("cost_usd", 0.0)), 6),
+            "cost_input_usd": None if e.get("cost_usd") is None else round(float(e.get("cost_input_usd", 0.0)), 6),
+            "cost_cached_usd": None if e.get("cost_usd") is None else round(float(e.get("cost_cached_usd", 0.0)), 6),
+            "cost_output_usd": None if e.get("cost_usd") is None else round(float(e.get("cost_output_usd", 0.0)), 6),
+            "cost_usd": None if e.get("cost_usd") is None else round(float(e.get("cost_usd", 0.0)), 6),
         })
 
+    replays = replay_summary(run_dir, verify)
     return {
         "run": run_name,
-        "has_game_html": (run_dir / "index.html").exists(),
+        **({"replays": replays} if replays else {}),
+        "has_game_html": (run_dir / "index.html").is_file() and (run_dir / "index.html").stat().st_size > 0,
+        "has_usage": bool(local_events or frontier_events),
+        **({"phases": phases} if phases else {}),
+        "has_brief": (run_dir / "design_brief.json").is_file(),
+        "reasoning_effort": effort,
         "has_levels_json": levels_path.exists(),
         "meta": run_meta,
         "tokens": {
@@ -479,64 +553,73 @@ def load_run_summary(run_name: str) -> dict[str, Any]:
             "active_frontier_share_pct": active_frontier_share_pct,
             "frontier_leverage_ratio": leverage,
             "output_leverage_ratio": output_leverage,
-            "total_cost_usd": round(local_sum["cost_usd"] + frontier_sum["cost_usd"], 4),
+            "total_cost_usd": None if None in costs else round(sum(costs), 4),
         },
         "frontier_turns": frontier_turns,
         "verify": verify,
     }
 
 
-def build_preset(local_run: str, hybrid_run: str, label: str, local_cap_label: str) -> dict[str, Any]:
-    lo = load_run_summary(local_run)
-    hy = load_run_summary(hybrid_run)
-    lo_score = (lo["verify"] or {}).get("campaignScore", 0)
-    hy_score = (hy["verify"] or {}).get("campaignScore", 0)
+def compare_tracks(lo: dict, hy: dict) -> dict:
+    lo_score = (lo["verify"] or {}).get("campaignScore")
+    hy_score = (hy["verify"] or {}).get("campaignScore")
     return {
-        "label": label,
-        "local_cap_label": local_cap_label,
-        "comparison": {
-            "quality_delta": hy_score - lo_score,
-            "local_only_tokens": lo["tokens"]["total"],
-            "local_only_active_tokens": lo["tokens"]["active_total"],
-            "hybrid_total_tokens": hy["tokens"]["total"],
-            "hybrid_active_tokens": hy["tokens"]["active_total"],
-            "hybrid_frontier_tokens": hy["tokens"]["frontier"]["active_tokens"],
-            "hybrid_local_tokens": hy["tokens"]["local"]["active_tokens"],
-            "hybrid_frontier_share_pct": hy["tokens"]["active_frontier_share_pct"],
-            "hybrid_leverage_ratio": hy["tokens"]["frontier_leverage_ratio"],
-        },
-        "runs": {
-            "local-only": lo,
-            "hybrid": hy,
-        },
+        "quality_delta": hy_score - lo_score if None not in (lo_score, hy_score) else None,
+        "local_only_tokens": lo["tokens"]["total"],
+        "local_only_active_tokens": lo["tokens"]["active_total"],
+        "hybrid_total_tokens": hy["tokens"]["total"],
+        "hybrid_active_tokens": hy["tokens"]["active_total"],
+        "hybrid_frontier_tokens": hy["tokens"]["frontier"]["active_tokens"],
+        "hybrid_local_tokens": hy["tokens"]["local"]["active_tokens"],
+        "hybrid_frontier_share_pct": hy["tokens"]["active_frontier_share_pct"],
+        "hybrid_leverage_ratio": hy["tokens"]["frontier_leverage_ratio"],
     }
 
 
-def cmd_report(_args: argparse.Namespace) -> int:
+def cmd_report(_args: argparse.Namespace | None = None) -> int:
     cfg = load_config()
-    presets: dict[str, Any] = {}
-    preset_defs = [
-        ("high", "local-only-high", "hybrid-high", "reasoning_effort: high (Both Playable · 93 vs 100)", "64K"),
-        ("low", "local-only-low", "hybrid-low", "reasoning_effort: low (Hybrid Sweet Spot · 92 vs 100)", "64K"),
-        ("max", "local-only", "hybrid", "default / max (64K · 87 vs 100)", "64K"),
-        ("none", "local-only-none", "hybrid-none", "reasoning_effort: none (No Thinking · 42 vs 41)", "32K"),
-    ]
-    for pkey, lo_run, hy_run, plabel, cap_lbl in preset_defs:
-        lo_exists = (ROOT_DIR / "runs" / lo_run / "metrics" / "tokens.jsonl").exists()
-        hy_exists = (ROOT_DIR / "runs" / hy_run / "metrics" / "tokens.jsonl").exists()
-        if lo_exists or hy_exists or pkey == "max":
-            presets[pkey] = build_preset(lo_run, hy_run, plabel, cap_lbl)
+    summaries = {name: load_run_summary(name) for name in discover(ROOT_DIR)}
+    presets, default_key = group_runs(ROOT_DIR, summaries)
+    brand = cfg.get("brand") or cfg.get("game", "PRISM HYBRID")
+    game = cfg.get("game", "PRISM VAULT")
+    REPORT_OUT.parent.mkdir(parents=True, exist_ok=True)
 
-    default_key = "high" if "high" in presets else ("low" if "low" in presets else "max")
-    primary = presets[default_key]
+    for preset in presets.values():
+        runs = preset["runs"]
+        lo, hy = runs.get("local-only"), runs.get("hybrid")
+        cap = (lo or {}).get("meta", {}).get("max_tokens")
+        preset["local_cap_label"] = f"{cap / 1024:g}K" if cap else None
+        preset["comparison"] = compare_tracks(lo, hy) if lo and hy else {}
+        solo = lo or runs.get("frontier-only")
+        if solo and hy and solo.get("phases") and hy.get("phases"):
+            preset["runs"] = {solo["track"]: solo, **runs}
+            if solo["verify"] and hy["verify"]:
+                preset["comparison"]["quality_delta"] = hy["verify"]["campaignScore"] - solo["verify"]["campaignScore"]
+            preset["comparison"]["baseline"] = solo["track"]
 
-    frontier_only = None
-    if (ROOT_DIR / "runs" / "frontier-only" / "metrics" / "tokens.jsonl").exists():
-        frontier_only = load_run_summary("frontier-only")
+    comparisons = load_comparisons(ROOT_DIR, summaries)
+    generate_cards(REPORT_OUT.parent, cfg.get("site_url", ""), brand, summaries, presets, comparisons)
+    primary = presets.get(default_key, {"runs": {}, "comparison": {}})
+    # Preserve the legacy top-level fields and store a shared baseline only once.
+    baseline = primary["runs"].get("frontier-only")
+    index = {}
+    for key, preset in presets.items():
+        entry = {
+            "label": preset["label"],
+            "local_cap_label": preset["local_cap_label"],
+            "comparison": preset["comparison"],
+            "card": preset["card"],
+            "runs": preset["runs"].copy(),
+        }
+        if len(entry["runs"]) > 1 and baseline and entry["runs"].get("frontier-only") is baseline:
+            del entry["runs"]["frontier-only"]
+            entry["uses_default_frontier"] = True
+        index[key] = entry
 
     report = {
         "generated_at": now_iso(),
-        "game": cfg.get("game", "PRISM VAULT"),
+        "brand": brand,
+        "game": game,
         "default_preset": default_key,
         "pricing_usd_per_1m": cfg.get("frontier_pricing_usd_per_1m", {}),
         "local_config": {
@@ -546,43 +629,38 @@ def cmd_report(_args: argparse.Namespace) -> int:
             "thinking_level": cfg["local"].get("reasoning_effort") or cfg["local"].get("thinking_level"),
         },
         "comparison": primary["comparison"],
-        "runs": primary["runs"],
-        "frontier_only": frontier_only,
-        "presets": presets,
+        "runs": index[default_key]["runs"] if default_key else {},
+        "frontier_only": baseline,
+        "experiment_order": list(index),
+        "presets": dict(sorted(index.items())),
+        "comparisons": {
+            key: {
+                "label": comp["label"],
+                "runs": [r["run"] for r in comp["runs"]],
+                "highlight": comp.get("highlight"),
+                "card": comp["card"],
+            }
+            for key, comp in comparisons.items()
+        },
     }
-
-    REPORT_OUT.parent.mkdir(parents=True, exist_ok=True)
     REPORT_OUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
-    # Pretty CLI summary
-    print(f"\nPRISM VAULT — LOCAL-ONLY vs. HYBRID SHOWDOWN REPORT (default preset: {default_key})")
-    for pkey, pdata in presets.items():
-        print("=" * 76)
-        print(f"PRESET [{pkey.upper()}] — {pdata['label']}")
-        print("-" * 76)
-        for label, r in [("LOCAL-ONLY", pdata["runs"]["local-only"]), ("HYBRID    ", pdata["runs"]["hybrid"])]:
-            v = r["verify"] or {}
-            t = r["tokens"]
-            ui = "UI:YES" if r["has_game_html"] else "UI:NO "
-            print(
-                f"{label} | Score: {v.get('campaignScore', 0):>3}/100 | Passed: {v.get('passedCount', 0):>2}/15 "
-                f"| Solvable: {v.get('solvableCount', 0):>2}/15 | AvgPar: {v.get('avgPar', 0):>4} | {ui}"
-            )
-            print(
-                f"           | Active Tokens: {t['active_total']:>10,} "
-                f"| Local: {t['local']['active_tokens']:>10,} active ({t['local']['total_tokens']:,} tot, reason={t['local']['reasoning_tokens']:,})"
-            )
-            if t["frontier"]["total_tokens"] > 0 or label.strip() == "HYBRID":
-                print(
-                    f"           | Frontier:      {t['frontier']['active_tokens']:>10,} active ({t['active_frontier_share_pct']:>5.1f}%) "
-                    f"[uncached_in={t['frontier']['uncached_prompt_tokens']:,}, out={t['frontier']['completion_tokens']:,}, cache_read={t['frontier']['cached_tokens']:,}] "
-                    f"| Est Cost: ${t['total_cost_usd']:.4f}"
-                )
-        lev = pdata["comparison"]["hybrid_leverage_ratio"]
-        lev_str = f"{lev}x local active tokens per frontier token" if lev is not None else "n/a"
-        print(f"Delta: {pdata['comparison']['quality_delta']:+d} pts | Leverage: {lev_str}")
-    print("=" * 76)
-    print(f"Saved report -> {REPORT_OUT}\n")
+    print(f"\n{brand} ({game}) — {len(presets)} experiments, {len(summaries)} runs (default: {default_key})")
+    for key, preset in presets.items():
+        print(f"\n[{key}] {preset['label']} · {preset['card']}")
+        for run in preset["runs"].values():
+            v, t = run["verify"], run["tokens"]
+            quality = (f"{v['campaignScore']:>3}/100 | {v['passedCount']:>2}/15 passed | "
+                       f"{v['solvableCount']:>2}/15 solvable | Avg par {v['avgPar']}") if v else "Unverified"
+            print(f"  {run['run']} | {quality} | UI: {'YES' if run['has_game_html'] else 'NO'} | {run['card']}")
+            if run["has_usage"]:
+                cost = f"${t['total_cost_usd']:.4f}" if t["total_cost_usd"] is not None else "unpriced"
+                print(f"    Active: {t['active_total']:,} | Local: {t['local']['active_tokens']:,} | "
+                      f"Frontier: {t['frontier']['active_tokens']:,} | Est. cost: {cost}")
+        delta = preset["comparison"].get("quality_delta")
+        if delta is not None:
+            print(f"  Hybrid delta: {delta:+d} pts")
+    print(f"\nSaved report and X cards -> {REPORT_OUT.parent}\n")
     return 0
 
 
@@ -591,7 +669,7 @@ def main() -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_rec = sub.add_parser("record-frontier", help="Manually record Frontier coding-agent tokens")
-    p_rec.add_argument("--run", default="hybrid")
+    p_rec.add_argument("--run", type=run_id, default="hybrid")
     p_rec.add_argument("--agent", default="antigravity")
     p_rec.add_argument("--model", default="gemini-4-neon")
     p_rec.add_argument("--role", default="frontier-orchestrator")
@@ -605,7 +683,7 @@ def main() -> int:
     p_rec.set_defaults(func=cmd_record_frontier)
 
     p_imp = sub.add_parser("import-frontier", help="Auto-import Frontier tokens from Antigravity, Claude Code, or Codex logs")
-    p_imp.add_argument("--run", default="hybrid")
+    p_imp.add_argument("--run", type=run_id, default="hybrid")
     p_imp.add_argument("--agent", choices=["antigravity", "claude-code", "codex"], required=True)
     p_imp.add_argument("--session", default=None)
     p_imp.add_argument("--latest", action="store_true")
@@ -619,7 +697,7 @@ def main() -> int:
     p_imp.add_argument("--note", default="")
     p_imp.set_defaults(func=cmd_import_frontier)
 
-    p_rep = sub.add_parser("report", help="Generate compare/report.json and print showdown summary")
+    p_rep = sub.add_parser("report", help="Rebuild the report and static X cards for all runs and experiments")
     p_rep.set_defaults(func=cmd_report)
 
     args = parser.parse_args()

@@ -2,6 +2,8 @@
 
 Use this playbook with **any frontier coding agent** (Antigravity, Claude Code, Codex CLI, etc.) to execute the **Hybrid** track in `runs/hybrid/`.
 
+For a new experiment, choose a fresh run ID such as `hybrid-trial-2`. Substitute that ID for `hybrid` in **every** run path and `--run` argument below, including the frontier import. The worker defaults to `runs/<run>/levels.json`. The report pairs this run with `local-only-trial-2` and `frontier-only-trial-2` if available.
+
 Your role is **Game Director & Lead Architect**. Your job is to maximize final game quality while offloading high-volume level generation, verification, mutation, and repair loops to your **local model** (configured in `config.json` or via `LOCAL_BASE_URL` / `LOCAL_MODEL`) via `tools/local_worker.py`.
 
 ---
@@ -86,8 +88,8 @@ Record your frontier coding-agent token usage into `runs/hybrid/metrics/tokens.j
     --note "Antigravity Hybrid orchestration run"
   ```
 
-Finally, rebuild the side-by-side comparison report:
+Recording or importing frontier tokens automatically rebuilds the report and X cards. To rebuild after further edits, run
 ```bash
 python3 tools/metrics.py report
 ```
-Then open `compare/index.html` via a local static server (`python3 -m http.server 8765`) to play both games and inspect the live Token & Quality HUD.
+Start a static server with `python3 -m http.server 8765`. Open `/compare/?run=hybrid` for the games and metrics, or `/compare/x-card.html` for the X cards. See [the hosting guide](README.md#host-multiple-experiments) for static PNG generation and public preview URLs.

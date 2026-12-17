@@ -1,0 +1,98 @@
+{
+  "passed": 15,
+  "solvable": 15,
+  "elapsed_seconds": 2417.8,
+  "resumed": true,
+  "levels": [
+    {
+      "id": 1,
+      "score": 100,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": 2,
+      "score": 100,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": 3,
+      "score": 100,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": 4,
+      "score": 100,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": 5,
+      "score": 100,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": 6,
+      "score": 100,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": 7,
+      "score": 100,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": 8,
+      "score": 100,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": 9,
+      "score": 100,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": 10,
+      "score": 100,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": 11,
+      "score": 100,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": 12,
+      "score": 100,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": 13,
+      "score": 100,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": 14,
+      "score": 100,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "id": 15,
+      "score": 100,
+      "passed": true,
+      "failures": []
+    }
+  ]
+}

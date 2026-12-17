@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Launch New Run | PRISM HYBRID</title>
+  <link rel="icon" href="prism.svg">
+  <link rel="stylesheet" href="style.css?v=5">
+  <script defer src="runner.js?v=5"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./">PRISM HYBRID <span>Best Frontier + Local Combos</span></a>
+    <nav aria-label="Navigation">
+      <a href="./">Results</a>
+      <a href="compare-card.html">Compare runs</a>
+      <a href="x-card.html">X cards</a>
+      <a class="current" href="runner.html">+ New run</a>
+    </nav>
+  </header>
+  <main>
+    <section>
+      <div class="heading">
+        <div>
+          <h1>Launch a new benchmark run</h1>
+          <p>Probe your local inference server (DGX, vLLM, Ollama, LM Studio, MLX) and run Local-Only, Hybrid, or a multi-effort sweep directly from the UI.</p>
+        </div>
+        <span id="server-pill" class="status-pill">Checking local Studio server…</span>
+      </div>
+
+      <div id="static-notice" class="runner-banner" hidden>
+        <h3>Local Studio server required to launch runs</h3>
+        <p>This page is currently served by a static file server (like GitHub Pages or <code>http.server</code>). To launch runs from the UI, start the local Studio server from the repo root:</p>
+        <pre class="cmd-box">LOCAL_BASE_URL=http://&lt;your-host&gt;:8000/v1 python3 tools/studio_server.py --port 8788</pre>
+        <p>Then open <code>http://127.0.0.1:8788/compare/runner.html</code>.</p>
+      </div>
+
+      <div id="runner-app" class="runner-grid" hidden>
+        <form id="launch-form" class="runner-card" autocomplete="off">
+          <div class="runner-section">
+            <div class="control-head">
+              <h3>1. Local inference endpoint</h3>
+              <button type="button" id="probe-btn" class="btn-secondary btn-sm">Detect models</button>
+            </div>
+
+            <div class="field-grid">
+              <div class="control-block span-2">
+                <label for="base-url">OpenAI-compatible Base URL</label>
+                <input id="base-url" type="text" placeholder="http://localhost:8000/v1">
+              </div>
+              <div class="control-block">
+                <label for="model-select">Served Model ID</label>
+                <input id="model-select" type="text" list="detected-models" placeholder="deepseek-v4.1-flash">
+                <datalist id="detected-models"></datalist>
+              </div>
+              <div class="control-block">
+                <label for="provider-label">Public Provider Label (for logs)</label>
+                <input id="provider-label" type="text" value="local-dgx-openai-v1">
+              </div>
+            </div>
+            <p id="probe-status" class="probe-status"></p>
+          </div>
+
+          <div class="runner-section">
+            <h3>2. Experiment setup</h3>
+            <div class="mode-tabs" id="mode-tabs" role="radiogroup" aria-label="Run mode">
+              <button type="button" class="mode-tab active" data-mode="local-only">Local-Only</button>
+              <button type="button" class="mode-tab" data-mode="hybrid">Hybrid (Frontier + Local)</button>
+              <button type="button" class="mode-tab" data-mode="frontier-only">Frontier-Only</button>
+            </div>
+
+            <div class="field-grid">
+              <div class="control-block">
+                <label for="run-tag">Run tag / checkpoint suffix</label>
+                <input id="run-tag" type="text" placeholder="e.g. ds41-1214">
+              </div>
+              <div class="control-block">
+                <label for="max-tokens">Max tokens per call</label>
+                <select id="max-tokens">
+                  <option value="0">Unlimited (no max_tokens)</option>
+                  <option value="24576">24,576 (24K)</option>
+                  <option value="32768" selected>32,768 (32K)</option>
+                  <option value="49152">49,152 (48K)</option>
+                  <option value="65536">65,536 (64K)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <label>Reasoning effort(s) — pick 1 or run a full sweep</label>
+              <div class="effort-pills" id="effort-pills">
+                <label class="effort-pill"><input type="checkbox" value="none"><span>none</span></label>
+                <label class="effort-pill"><input type="checkbox" value="low"><span>low</span></label>
+                <label class="effort-pill"><input type="checkbox" value="medium"><span>medium</span></label>
+                <label class="effort-pill"><input type="checkbox" value="high" checked><span>high</span></label>
+                <label class="effort-pill"><input type="checkbox" value="max"><span>max</span></label>
+              </div>
+            </div>
+
+            <div id="orch-fields" class="field-grid compact-grid" hidden>
+              <div class="control-block">
+                <label for="frontier-cli">Frontier CLI</label>
+                <select id="frontier-cli">
+                  <option value="agy">Antigravity (agy · Neon / Claude)</option>
+                  <option value="codex">Codex CLI (codex · GPT)</option>
+                </select>
+              </div>
+              <div class="control-block">
+                <label for="orch-model">Frontier model</label>
+                <input id="orch-model" type="text" list="frontier-models" value="gemini-4-neon-high">
+                <datalist id="frontier-models"></datalist>
+              </div>
+              <div class="control-block">
+                <label for="orch-effort">Orchestrator effort</label>
+                <select id="orch-effort">
+                  <option value="low">low</option>
+                  <option value="medium">medium</option>
+                  <option value="high" selected>high</option>
+                  <option value="xhigh">xhigh</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-grid compact-grid">
+              <div class="control-block">
+                <label for="concurrency">Concurrency</label>
+                <input id="concurrency" type="number" min="1" max="8" value="5">
+              </div>
+              <div class="control-block">
+                <label for="max-attempts">Max attempts / level</label>
+                <input id="max-attempts" type="number" min="1" max="6" value="3">
+              </div>
+              <div class="control-block">
+                <label for="timeout-sec">Timeout (sec)</label>
+                <input id="timeout-sec" type="number" min="120" max="3600" value="1200">
+              </div>
+            </div>
+
+            <label class="inline-check">
+              <input type="checkbox" id="reset-run" checked>
+              <span>Reset existing run folder if the same Run ID already exists</span>
+            </label>
+
+            <div class="preview-box">
+              <span class="preview-label">Runs to create:</span>
+              <div id="run-preview" class="preview-tags"></div>
+            </div>
+          </div>
+
+          <div class="runner-footer">
+            <p id="form-error" class="form-error" role="alert"></p>
+            <button type="submit" id="launch-btn" class="action">Launch run</button>
+          </div>
+        </form>
+
+        <section class="runner-card monitor-card">
+          <div class="control-head">
+            <div>
+              <h3>Live run monitor</h3>
+              <small id="job-meta" class="muted-sub">No active job yet. Configure and launch a run on the left.</small>
+            </div>
+            <div class="builder-actions">
+              <span id="job-status-badge" class="status-pill" hidden></span>
+              <button type="button" id="stop-btn" class="btn-danger btn-sm" hidden>Stop run</button>
+            </div>
+          </div>
+
+          <div id="job-links" class="job-links" hidden></div>
+
+          <pre id="job-log" class="log-console">Waiting for a run…</pre>
+
+          <div id="recent-wrap" hidden>
+            <h4 class="subhead">Recent jobs (this server session)</h4>
+            <div id="recent-jobs" class="recent-jobs"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,5 +1,7 @@
 {
   "project": "hybrid-ai-showdown",
+  "brand": "PRISM HYBRID",
+  "site_url": "https://ivanfioravanti.github.io/hybrid-ai-showdown/",
   "game": "PRISM VAULT",
   "local": {
     "base_url": "http://localhost:8000/v1",

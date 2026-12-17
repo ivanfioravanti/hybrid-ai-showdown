@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compare Runs Card | PRISM HYBRID</title>
+  <link rel="icon" href="prism.svg">
+  <link rel="stylesheet" href="style.css?v=6">
+  <script defer src="report.js?v=6"></script>
+  <script defer src="compare-card.js?v=6"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./">PRISM HYBRID <span>Best Frontier + Local Combos</span></a>
+    <nav aria-label="Navigation">
+      <a href="./">Results</a>
+      <a href="x-card.html">X cards</a>
+      <a href="runner.html">+ New run</a>
+    </nav>
+  </header>
+  <main class="builder">
+    <section>
+      <div class="heading">
+        <div>
+          <h1>Multi-run comparison card</h1>
+          <p>Select 2 to 6 runs across experiments to build a shareable 1600 × 900 comparison card.</p>
+        </div>
+        <div class="builder-actions">
+          <button type="button" id="copy-link" class="btn-secondary">Copy link</button>
+          <button type="button" id="download-svg" class="btn-secondary">SVG</button>
+          <button type="button" id="download-png" class="action">Download PNG (2×)</button>
+        </div>
+      </div>
+
+      <p id="notice" role="status">Loading runs…</p>
+
+      <div id="studio" hidden>
+        <div class="studio-presets" id="presets" aria-label="Quick presets"></div>
+
+        <div class="studio-grid">
+          <div class="studio-preview">
+            <div id="svg-host" class="svg-frame" role="img" aria-label="Live comparison card preview"></div>
+          </div>
+
+          <aside class="studio-controls">
+            <div class="control-block">
+              <label for="card-title">Card title</label>
+              <input id="card-title" type="text" maxlength="54" placeholder="Hybrid sweep: none · low · high · max">
+            </div>
+
+            <div class="control-block">
+              <label for="highlight-pick">Highlight winner</label>
+              <select id="highlight-pick"></select>
+            </div>
+
+            <div class="control-block">
+              <div class="control-head">
+                <label>Runs (<span id="selected-count">0</span>/6)</label>
+                <button type="button" id="clear-runs" class="link-btn">Clear</button>
+              </div>
+              <div id="run-picker" class="run-picker"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

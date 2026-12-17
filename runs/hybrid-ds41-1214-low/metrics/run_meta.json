@@ -1,0 +1,24 @@
+{
+  "run": "hybrid-ds41-1214-low",
+  "mode": "agy-3phase",
+  "orchestrator_model": "gemini-4-neon-high",
+  "orchestrator_effort": "high",
+  "worker_model": "deepseek-v4.1-flash",
+  "worker_effort": "low",
+  "max_attempts": 3,
+  "concurrency": 5,
+  "started_at": "2026-12-15T20:53:05.645034+00:00",
+  "finished_at": "2026-12-15T22:22:58.712539+00:00",
+  "elapsed_seconds": 4120.9,
+  "phase_seconds": {
+    "brief": 34.8,
+    "engine": 260.5,
+    "forge": 2672.8,
+    "escalation": 1152.7
+  },
+  "model": "gemini-4-neon-high",
+  "thinking_level": "high",
+  "max_tokens": 32768,
+  "timeout_seconds": 1200,
+  "has_html": true
+}

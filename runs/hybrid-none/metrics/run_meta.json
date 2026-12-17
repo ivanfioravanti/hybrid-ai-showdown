@@ -1,0 +1,9 @@
+{
+  "run": "hybrid-none",
+  "elapsed_seconds": 135.5,
+  "phase_seconds": {
+    "phase1_brief_engine": 102.0,
+    "phase2_forge": 33.5
+  },
+  "wall_time_note": "Active wall-clock time (Phase 1 engine + Phase 2 parallel local forge, no escalation)."
+}

@@ -1,0 +1,51 @@
+{
+  "browser": "Chromium",
+  "timer_speed": 40,
+  "results": [
+    {
+      "id": 1,
+      "completed": true,
+      "moves": 9
+    },
+    {
+      "id": 2,
+      "completed": true,
+      "moves": 8
+    },
+    {
+      "id": 3,
+      "completed": true,
+      "moves": 14
+    },
+    {
+      "id": 4,
+      "completed": true,
+      "moves": 12
+    },
+    {
+      "id": 5,
+      "completed": true,
+      "moves": 17
+    },
+    {
+      "id": 6,
+      "completed": true,
+      "moves": 16
+    },
+    {
+      "id": 7,
+      "completed": true,
+      "moves": 10
+    },
+    {
+      "id": 13,
+      "completed": false,
+      "moves": 7
+    }
+  ],
+  "errors": [],
+  "sha256": {
+    "index.html": "153dfcc4f0902baf6f5d995144bc3b2aa2f49732783558c81b9c927c95c47c40",
+    "levels.json": "e3bb0e523312f62e60af2702232395dae7035ad92650b8d6e894e539fd642f7f"
+  }
+}

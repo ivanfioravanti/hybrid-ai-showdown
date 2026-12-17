@@ -30,6 +30,14 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+if __package__:
+    from . import agy_worker, codex_worker
+    from .experiments import run_id
+else:
+    import agy_worker
+    import codex_worker
+    from experiments import run_id
+
 ROOT_DIR = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT_DIR / "config.json"
 VERIFIER_PATH = ROOT_DIR / "tools" / "verifier.mjs"
@@ -40,6 +48,8 @@ def load_config() -> dict[str, Any]:
     with open(CONFIG_PATH, "r", encoding="utf-8") as f:
         cfg = json.load(f)
     lcfg = cfg.setdefault("local", {})
+    if os.environ.get("PRISM_WORKER_BACKEND"):
+        lcfg["backend"] = os.environ["PRISM_WORKER_BACKEND"]
     if os.environ.get("LOCAL_BASE_URL"):
         lcfg["base_url"] = os.environ["LOCAL_BASE_URL"]
     if os.environ.get("LOCAL_API_KEY"):
@@ -121,15 +131,21 @@ def call_local_chat(
     cfg = cfg or load_config()
     lcfg = cfg["local"]
     base_url = lcfg["base_url"].rstrip("/")
-    provider_label = lcfg.get("provider_label") or base_url
+    backend = lcfg.get("backend")
+    codex = backend == "codex"
+    agy = backend == "agy"
+    frontier_cli = codex or agy
+    provider_label = "agy-cli" if agy else ("codex-cli" if codex else lcfg.get("provider_label") or base_url)
     url = f"{base_url}/chat/completions"
 
     payload: dict[str, Any] = {
         "model": lcfg["model"],
         "messages": messages,
         "temperature": temperature if temperature is not None else lcfg.get("temperature", 0.6),
-        "max_tokens": max_tokens if max_tokens is not None else lcfg.get("max_tokens", 32768),
     }
+    resolved_max_tokens = max_tokens if max_tokens is not None else lcfg.get("max_tokens", 32768)
+    if resolved_max_tokens and int(resolved_max_tokens) > 0:
+        payload["max_tokens"] = int(resolved_max_tokens)
     reasoning_effort = lcfg.get("reasoning_effort") or lcfg.get("thinking_level")
     thinking_budget = lcfg.get("thinking_token_budget")
     if reasoning_effort:
@@ -159,8 +175,15 @@ def call_local_chat(
             return json.loads(resp.read().decode("utf-8"))
 
     used_thinking_param = "reasoning_effort" if reasoning_effort else None
+    if frontier_cli and tools:
+        raise ValueError("CLI benchmark adapters only support single responses")
     try:
-        raw_resp = _post(payload)
+        if agy:
+            raw_resp = agy_worker.complete(messages, lcfg["model"], reasoning_effort, timeout)
+        elif codex:
+            raw_resp = codex_worker.complete(messages, lcfg["model"], reasoning_effort, timeout)
+        else:
+            raw_resp = _post(payload)
     except urllib.error.HTTPError as exc:
         err_body = exc.read().decode("utf-8", errors="replace")
         # Fallback if a server rejects reasoning_effort or thinking_token_budget
@@ -178,17 +201,39 @@ def call_local_chat(
     usage = extract_usage(raw_resp)
     tok_per_sec = round(usage["completion_tokens"] / max(elapsed_ms / 1000.0, 0.001), 2)
 
+    cost_fields: dict[str, Any] = {"cost_usd": 0.0}
+    if codex:
+        cost_fields = {"cost_usd": None}
+    elif agy:
+        pricing = cfg.get("frontier_pricing_usd_per_1m", {})
+        rates = pricing.get("default", {"input": 3.0, "output": 15.0, "cached": 0.30})
+        m_low = str(raw_resp.get("model") or lcfg["model"]).lower()
+        for k, v in pricing.items():
+            if k != "default" and k.lower() in m_low:
+                rates = v
+                break
+        uncached_in = max(0, usage["prompt_tokens"] - usage["cached_tokens"])
+        c_in = round((uncached_in / 1_000_000.0) * rates["input"], 6)
+        c_cache = round((usage["cached_tokens"] / 1_000_000.0) * rates.get("cached", rates["input"] * 0.25), 6)
+        c_out = round((usage["completion_tokens"] / 1_000_000.0) * rates["output"], 6)
+        cost_fields = {
+            "cost_input_usd": c_in,
+            "cost_cached_usd": c_cache,
+            "cost_output_usd": c_out,
+            "cost_usd": round(c_in + c_cache + c_out, 6),
+        }
+
     event: dict[str, Any] = {
         "ts": now_iso(),
         "run": run_name,
-        "tier": "local",
+        "tier": "frontier" if frontier_cli else "local",
         "provider": provider_label,
         "model": raw_resp.get("model") or lcfg["model"],
         "thinking_level": reasoning_effort,
         "reasoning_effort": reasoning_effort,
         "thinking_token_budget": thinking_budget,
         "thinking_param": used_thinking_param,
-        "role": role,
+        "role": role.removeprefix("local-") if frontier_cli else role,
         "prompt_tokens": usage["prompt_tokens"],
         "completion_tokens": usage["completion_tokens"],
         "reasoning_tokens": usage["reasoning_tokens"],
@@ -196,7 +241,7 @@ def call_local_chat(
         "total_tokens": usage["total_tokens"],
         "latency_ms": elapsed_ms,
         "tok_per_sec": tok_per_sec,
-        "cost_usd": 0.0,
+        **cost_fields,
     }
     if meta:
         event["meta"] = meta
@@ -510,7 +555,7 @@ def cmd_forge(args: argparse.Namespace) -> int:
     else:
         target_ids = list(range(1, 16))
 
-    out_path = Path(args.out)
+    out_path = Path(args.out) if args.out else ROOT_DIR / "runs" / args.run / "levels.json"
     existing_levels: dict[int, dict[str, Any]] = {}
     if out_path.exists():
         try:
@@ -521,11 +566,13 @@ def cmd_forge(args: argparse.Namespace) -> int:
             pass
 
     concurrency = args.concurrency or cfg["local"].get("max_concurrency", 4)
-    max_tokens = args.max_tokens or cfg["local"].get("max_tokens", 32768)
+    max_tokens = cfg["local"].get("max_tokens", 32768) if args.max_tokens is None else args.max_tokens
     if args.timeout:
         cfg["local"]["timeout_seconds"] = args.timeout
+    cap_label = "CLI default" if cfg["local"].get("backend") in ("codex", "agy") else ("unlimited" if max_tokens <= 0 else max_tokens)
     print(
-        f"Starting Local Level Forge ({cfg['local']['model']}, reasoning_effort={cfg['local'].get('reasoning_effort') or cfg['local'].get('thinking_level')}, max_tokens={max_tokens}) "
+        f"Starting Level Forge ({cfg['local']['model']}, reasoning_effort={cfg['local'].get('reasoning_effort') or cfg['local'].get('thinking_level')}, "
+        f"max_tokens={cap_label}) "
         f"for levels {target_ids} | max_attempts={args.max_attempts} | concurrency={concurrency}",
         flush=True,
     )
@@ -567,6 +614,21 @@ def cmd_forge(args: argparse.Namespace) -> int:
     elapsed = time.perf_counter() - t0
     passed = sum(1 for _, g in results.values() if g.get("passed"))
     solvable = sum(1 for _, g in results.values() if g.get("solvable"))
+    # Retain worker results separately from the orchestrator's later repairs.
+    if not args.levels and out_path.resolve() == (ROOT_DIR / "runs" / args.run / "levels.json").resolve():
+        summary = {
+            "passed": passed,
+            "solvable": solvable,
+            "elapsed_seconds": round(elapsed, 1),
+            "levels": [
+                {"id": lid, "score": grade.get("score"), "passed": bool(grade.get("passed")),
+                 "failures": grade.get("failures", [])}
+                for lid, (_, grade) in sorted(results.items())
+            ],
+        }
+        path = out_path.parent / "metrics" / "forge.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(
         f"\nForge complete in {elapsed:.1f}s -> {out_path} "
         f"| Passed: {passed}/{len(target_ids)} | Solvable: {solvable}/{len(target_ids)}",
@@ -580,11 +642,11 @@ def main() -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_ping = sub.add_parser("ping", help="Test local endpoint and token reporting")
-    p_ping.add_argument("--run", default="ping-test")
+    p_ping.add_argument("--run", type=run_id, default="ping-test")
     p_ping.set_defaults(func=cmd_ping)
 
     p_ask = sub.add_parser("ask", help="Run a single prompt against the local model")
-    p_ask.add_argument("--run", required=True, help="Run name (e.g. hybrid)")
+    p_ask.add_argument("--run", type=run_id, required=True, help="Run name (e.g. hybrid)")
     p_ask.add_argument("--role", default="worker", help="Role label for token ledger")
     p_ask.add_argument("--system", default=None)
     p_ask.add_argument("--prompt", required=True)
@@ -596,9 +658,9 @@ def main() -> int:
     p_ask.set_defaults(func=cmd_ask)
 
     p_forge = sub.add_parser("forge", help="Generate, verify, and mutate levels in parallel locally")
-    p_forge.add_argument("--run", default="hybrid")
+    p_forge.add_argument("--run", type=run_id, default="hybrid")
     p_forge.add_argument("--brief", default=None, help="Path to design_brief.json")
-    p_forge.add_argument("--out", default="runs/hybrid/levels.json")
+    p_forge.add_argument("--out", help="Defaults to runs/<run>/levels.json")
     p_forge.add_argument("--levels", default=None, help="Comma-separated level IDs (default 1..15)")
     p_forge.add_argument("--max-attempts", type=int, default=6)
     p_forge.add_argument("--max-tokens", type=int, default=None, help="Max output+reasoning tokens per call (default: config.json)")

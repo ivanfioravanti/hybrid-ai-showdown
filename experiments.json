@@ -1,0 +1,67 @@
+{
+  "default": "ds41-1214-neonmed-max",
+  "experiments": {
+    "ds41-1214-neonmed-max": {
+      "label": "ds41-1214-max / Neon-medium (Matched)",
+      "local-only": "local-only-ds41-1214-max",
+      "hybrid": "hybrid-ds41-1214-neonmed-max",
+      "frontier-only": "frontier-only-neonmed"
+    },
+    "none": {
+      "label": "ds41-1017-none / Neon-high",
+      "local-only": "local-only-none",
+      "hybrid": "hybrid-none",
+      "frontier-only": "frontier-only"
+    },
+    "low": {
+      "label": "ds41-1017-low / Neon-high",
+      "local-only": "local-only-low",
+      "hybrid": "hybrid-low",
+      "frontier-only": "frontier-only"
+    },
+    "high": {
+      "label": "ds41-1017-high / Neon-high",
+      "local-only": "local-only-high",
+      "hybrid": "hybrid-high",
+      "frontier-only": "frontier-only"
+    },
+    "max": {
+      "label": "ds41-1017-max / Neon-high",
+      "local-only": "local-only",
+      "hybrid": "hybrid",
+      "frontier-only": "frontier-only"
+    },
+    "ds41-1214-low": {
+      "label": "ds41-1214-low / Neon-high",
+      "hybrid": "hybrid-ds41-1214-low",
+      "frontier-only": "frontier-only"
+    },
+    "ds41-1214-max": {
+      "label": "ds41-1214-max / Neon-high",
+      "hybrid": "hybrid-ds41-1214-max",
+      "frontier-only": "frontier-only"
+    }
+  },
+  "comparisons": {
+    "matched-flagship": {
+      "label": "Matched Harness: ds41-1214 vs Hybrid vs Frontier",
+      "runs": ["local-only-ds41-1214-max", "hybrid-ds41-1214-neonmed-max", "frontier-only-neonmed", "frontier-only"],
+      "highlight": "hybrid-ds41-1214-neonmed-max"
+    },
+    "ds41-1017-vs-1214": {
+      "label": "DeepSeek 1017 vs 1214 + Neon (All Baselines)",
+      "runs": ["hybrid", "hybrid-ds41-1214-low", "hybrid-ds41-1214-max", "hybrid-ds41-1214-neonmed-max", "frontier-only", "frontier-only-neonmed"],
+      "highlight": "hybrid-ds41-1214-neonmed-max"
+    },
+    "hybrid-sweep": {
+      "label": "ds41-1017 Hybrid sweep / Neon-high",
+      "runs": ["hybrid-none", "hybrid-low", "hybrid-high", "hybrid", "frontier-only"],
+      "highlight": "hybrid"
+    },
+    "local-sweep": {
+      "label": "ds41-1017 Local-Only sweep",
+      "runs": ["local-only-none", "local-only-low", "local-only-high", "local-only"],
+      "highlight": "local-only-high"
+    }
+  }
+}

@@ -1,16 +1,12 @@
 #!/usr/bin/env python3
 """
-PRISM VAULT — Fair Track A: Local-Only Orchestrator + Local Swarm
+PRISM VAULT — Three-phase runner for solo and orchestrated experiments.
 
-Executes the EXACT same 3-phase playbook as Track B (HYBRID_PLAYBOOK.md),
-using the local model (deepseek-v4.1-flash, thinking_level=max, max_tokens=32768)
-for EVERY role (0 Frontier tokens):
-  Phase 1: Local Orchestrator designs runs/local-only/design_brief.json and
-           builds runs/local-only/index.html from SPEC.md + tools/verifier.mjs.
-  Phase 2: Parallel Local Level Forge (local_worker.py forge, concurrency=5,
-           max_tokens=32768, max_attempts=3).
-  Phase 3: Local Orchestrator Escalation — inspects verifier failures and
-           attempts surgical fixes on any failing levels, then writes solutions.
+The configured local endpoint handles both roles by default. Use
+--codex-orchestrator or --codex-worker to route either role to the Codex CLI.
+  Phase 1: The orchestrator creates the design brief and game engine.
+  Phase 2: Workers generate and revise levels via local_worker.py forge.
+  Phase 3: The orchestrator repairs rejected candidates before final verification.
 
 Usage:
   python3 tools/local_orchestrator.py [--reset] [--concurrency 5] [--max-tokens 32768]
@@ -26,13 +22,19 @@ import shutil
 import subprocess
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR / "tools"))
 
+from experiments import run_id  # noqa: E402
+from metrics import cmd_report  # noqa: E402
 from local_worker import (  # noqa: E402
+    CHAPTER_REQUIREMENTS,
+    LEVEL_RULES_SUMMARY,
+    PAR_WINDOWS,
     call_local_chat,
     extract_json_object,
     load_config,
@@ -62,7 +64,7 @@ def extract_html(text: str) -> str:
 
 
 def phase1_brief(spec_text: str, cfg: dict[str, Any], max_tokens: int) -> Path:
-    print("\n=== PHASE 1A: Local Orchestrator designing 15-level design_brief.json ===", flush=True)
+    print("\n=== PHASE 1A: Orchestrator designing 15-level design_brief.json ===", flush=True)
     messages = [
         {
             "role": "system",
@@ -121,7 +123,7 @@ def phase1_brief(spec_text: str, cfg: dict[str, Any], max_tokens: int) -> Path:
 
 
 def phase1_engine(spec_text: str, verifier_text: str, cfg: dict[str, Any], max_tokens: int) -> Path:
-    print("\n=== PHASE 1B: Local Orchestrator building runs/local-only/index.html ===", flush=True)
+    print(f"\n=== PHASE 1B: Orchestrator building runs/{RUN_NAME}/index.html ===", flush=True)
     messages = [
         {
             "role": "system",
@@ -139,9 +141,9 @@ def phase1_engine(spec_text: str, verifier_text: str, cfg: dict[str, Any], max_t
         {
             "role": "user",
             "content": (
-                "Build the complete `runs/local-only/index.html` matching SPEC.md and tools/verifier.mjs below.\n\n"
+                f"Build the complete `runs/{RUN_NAME}/index.html` matching SPEC.md and tools/verifier.mjs below.\n\n"
                 "--- SPEC.md ---\n" + spec_text + "\n\n"
-                "--- tools/verifier.mjs (reference rules) ---\n" + verifier_text[:18000]
+                "--- tools/verifier.mjs (reference rules) ---\n" + verifier_text
             ),
         },
     ]
@@ -178,8 +180,42 @@ def phase1_engine(spec_text: str, verifier_text: str, cfg: dict[str, Any], max_t
     return html_path
 
 
-def phase2_forge(brief_path: Path, concurrency: int, max_attempts: int, max_tokens: int, timeout_seconds: int) -> Path:
-    print("\n=== PHASE 2: Parallel Local Level Forge (15 levels) ===", flush=True)
+def compute_prior_elapsed_seconds(run_dir: Path) -> float:
+    """Estimate active elapsed wall time from existing metrics/tokens.jsonl before a resume."""
+    ledger = run_dir / "metrics" / "tokens.jsonl"
+    if not ledger.exists():
+        return 0.0
+    entries = []
+    for line in ledger.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            entries.append(json.loads(line))
+        except Exception:
+            continue
+    if not entries:
+        return 0.0
+    try:
+        first_ts = datetime.fromisoformat(entries[0]["ts"])
+        last_ts = datetime.fromisoformat(entries[-1]["ts"])
+        first_lat_s = float(entries[0].get("latency_ms") or 0.0) / 1000.0
+        span = max(0.0, (last_ts - first_ts).total_seconds()) + first_lat_s
+        return round(span, 1)
+    except Exception:
+        return round(sum(float(e.get("latency_ms") or 0.0) for e in entries) / 1000.0, 1)
+
+
+def phase2_forge(
+    brief_path: Path,
+    concurrency: int,
+    max_attempts: int,
+    max_tokens: int,
+    timeout_seconds: int,
+    levels_subset: list[int] | None = None,
+) -> Path:
+    label = f"{len(levels_subset)} remaining levels" if levels_subset else "15 levels"
+    print(f"\n=== PHASE 2: Parallel Level Forge ({label}) ===", flush=True)
     levels_path = RUN_DIR / "levels.json"
     cmd = [
         sys.executable,
@@ -200,6 +236,8 @@ def phase2_forge(brief_path: Path, concurrency: int, max_attempts: int, max_toke
         "--concurrency",
         str(concurrency),
     ]
+    if levels_subset:
+        cmd.extend(["--levels", ",".join(str(x) for x in levels_subset)])
     proc = subprocess.run(cmd, check=False)
     if proc.returncode != 0:
         print(f"  -> Forge exited with code {proc.returncode}", flush=True)
@@ -207,7 +245,7 @@ def phase2_forge(brief_path: Path, concurrency: int, max_attempts: int, max_toke
 
 
 def phase3_escalation(levels_path: Path, cfg: dict[str, Any], max_tokens: int) -> dict[str, Any] | None:
-    print("\n=== PHASE 3: Local Orchestrator Curation & Escalation ===", flush=True)
+    print("\n=== PHASE 3: Orchestrator Curation & Escalation ===", flush=True)
     if not levels_path.exists():
         print("  -> levels.json missing, skipping escalation", flush=True)
         return None
@@ -223,42 +261,86 @@ def phase3_escalation(levels_path: Path, cfg: dict[str, Any], max_tokens: int) -
         return None
 
     report = json.loads(proc.stdout)
-    failing = [r for r in report.get("levels", []) if not r.get("passed")]
-    print(f"  -> Post-forge status: {report['passedCount']}/15 passed, {len(failing)} escalated to Local Orchestrator", flush=True)
-
     data = json.loads(levels_path.read_text(encoding="utf-8"))
-    by_id = {int(l["id"]): l for l in data.get("levels", [])}
+    by_id = {int(level["id"]): level for level in data.get("levels", [])}
+    report_by_id = {int(r["id"]): r for r in report.get("levels", [])}
 
-    for r in failing:
-        lid = int(r["id"])
-        cur_lvl = by_id.get(lid)
-        if not cur_lvl:
-            continue
-        print(f"  -> Escalating L{lid:02d} (current score={r.get('score')}, failures={r.get('failures')})", flush=True)
-        messages = [
-            {
-                "role": "system",
-                "content": (
-                    "You are the Lead Puzzle Architect reviewing an escalated level that failed deterministic verification. "
-                    "Inspect the exact grid and failure diagnostics, diagnose the root cause (e.g. missing wall seal, "
-                    "unreachable mirror, cheese shortcut, or broken drone path), and return ONLY the fixed level JSON inside ```json ... ```."
-                ),
-            },
-            {
-                "role": "user",
-                "content": (
-                    f"Fix Level {lid} (Chapter {r.get('chapter')}) so it scores 100/100.\n"
-                    f"Target par window: {r.get('targetPar')}\n"
-                    f"Failures:\n" + "\n".join(f"- {f}" for f in (r.get("failures") or [])) + "\n\n"
-                    f"Current Level JSON:\n```json\n{json.dumps(cur_lvl, indent=2)}\n```\n"
-                    "Return ONLY the fixed level JSON object inside ```json ... ```."
-                ),
-            },
-        ]
+    brief_map: dict[int, dict[str, Any]] = {}
+    brief_path = RUN_DIR / "design_brief.json"
+    if brief_path.exists():
+        try:
+            for item in json.loads(brief_path.read_text(encoding="utf-8")).get("levels", []):
+                brief_map[int(item["id"])] = item
+        except Exception:
+            pass
 
-        best_lvl = cur_lvl
-        best_grade = r
-        for attempt in range(1, 3):
+    to_escalate: list[tuple[int, dict[str, Any] | None, dict[str, Any] | None]] = []
+    for lid in range(1, 16):
+        r = report_by_id.get(lid)
+        if not r or not r.get("passed"):
+            to_escalate.append((lid, by_id.get(lid), r))
+
+    print(f"  -> Post-forge status: {report['passedCount']}/15 passed, {len(to_escalate)} escalated to orchestrator", flush=True)
+
+    for lid, cur_lvl, r in to_escalate:
+        chapter = (cur_lvl or {}).get("chapter") or (1 if lid <= 5 else (2 if lid <= 10 else 3))
+        min_par, max_par = PAR_WINDOWS[lid]
+        if cur_lvl and r:
+            print(f"  -> Escalating L{lid:02d} (current score={r.get('score')}, failures={r.get('failures')})", flush=True)
+            messages = [
+                {
+                    "role": "system",
+                    "content": (
+                        "You are the Lead Puzzle Architect reviewing an escalated level that failed deterministic verification. "
+                        "Inspect the exact grid and failure diagnostics, diagnose the root cause (e.g. missing wall seal, "
+                        "unreachable mirror, cheese shortcut, or broken drone path), and return ONLY the fixed level JSON inside ```json ... ```.\n\n"
+                        + LEVEL_RULES_SUMMARY
+                    ),
+                },
+                {
+                    "role": "user",
+                    "content": (
+                        f"Fix Level {lid} (Chapter {chapter}) so it scores 100/100.\n"
+                        f"Target par window: {r.get('targetPar') or [min_par, max_par]}\n"
+                        f"Failures:\n" + "\n".join(f"- {f}" for f in (r.get("failures") or [])) + "\n\n"
+                        f"Current Level JSON:\n```json\n{json.dumps(cur_lvl, indent=2)}\n```\n"
+                        "Return ONLY the fixed level JSON object inside ```json ... ```."
+                    ),
+                },
+            ]
+            best_lvl = cur_lvl
+            best_grade = r
+        else:
+            brief_entry = brief_map.get(lid, {})
+            theme = brief_entry.get("concept") or brief_entry.get("title") or f"Chapter {chapter} tactical puzzle #{lid}"
+            print(f"  -> Escalating L{lid:02d} (missing after local forge attempts)", flush=True)
+            messages = [
+                {
+                    "role": "system",
+                    "content": (
+                        "You are the Lead Puzzle Architect designing an escalated PRISM VAULT level after the local workers failed to produce a valid candidate. "
+                        "Design a compact, clever, mathematically solvable puzzle that scores 100/100 and cannot be cheesed. "
+                        "Always trace the exact coordinates and step-by-step solution carefully before outputting JSON.\n\n"
+                        + LEVEL_RULES_SUMMARY
+                    ),
+                },
+                {
+                    "role": "user",
+                    "content": (
+                        f"Design Level {lid} (Chapter {chapter}) so it scores 100/100.\n"
+                        f"Creative brief: {theme}\n"
+                        f"Title suggestion: {brief_entry.get('title', f'Vault {lid}')}\n"
+                        f"Chapter requirement: {CHAPTER_REQUIREMENTS[chapter]}\n"
+                        f"Target optimal par: between {min_par} and {max_par} moves.\n"
+                        "Anti-cheese rules: optimal par must be >= Manhattan(S, E) + 2, and greedy/random bots must fail.\n"
+                        "Output ONLY the single valid JSON object inside a ```json block."
+                    ),
+                },
+            ]
+            best_lvl = None
+            best_grade = {"score": -1, "passed": False}
+
+        for attempt in range(1, 4):
             res = call_local_chat(
                 messages,
                 run_name=RUN_NAME,
@@ -270,16 +352,16 @@ def phase3_escalation(levels_path: Path, cfg: dict[str, Any], max_tokens: int) -
             try:
                 cand = extract_json_object(res["content"])
                 cand["id"] = lid
-                cand["chapter"] = cur_lvl.get("chapter", 1 if lid <= 5 else (2 if lid <= 10 else 3))
+                cand["chapter"] = chapter
                 cand.setdefault("emitters", [])
                 cand.setdefault("drones", [])
                 grade = verify_single_level(cand)
                 print(
-                    f"     [Esc L{lid:02d} try {attempt}/2] {'PASS' if grade.get('passed') else 'FAIL'} "
+                    f"     [Esc L{lid:02d} try {attempt}/3] {'PASS' if grade.get('passed') else 'FAIL'} "
                     f"score={grade.get('score')} (par={grade.get('minMoves')}) | {res['usage']['total_tokens']} tok ({res['tok_per_sec']} tok/s)",
                     flush=True,
                 )
-                if grade.get("score", -1) > best_grade.get("score", -1) or (grade.get("passed") and not best_grade.get("passed")):
+                if best_lvl is None or grade.get("score", -1) > best_grade.get("score", -1) or (grade.get("passed") and not best_grade.get("passed")):
                     best_lvl = cand
                     best_grade = grade
                 if grade.get("passed"):
@@ -290,9 +372,10 @@ def phase3_escalation(levels_path: Path, cfg: dict[str, Any], max_tokens: int) -
                     "content": "Still failing:\n" + "\n".join(f"- {f}" for f in (grade.get("failures") or [])) + "\nFix cleanly and return ONLY JSON.",
                 })
             except Exception as exc:
-                print(f"     [Esc L{lid:02d} try {attempt}/2] parse error: {exc}", flush=True)
+                print(f"     [Esc L{lid:02d} try {attempt}/3] parse error: {exc}", flush=True)
 
-        by_id[lid] = best_lvl
+        if best_lvl is not None:
+            by_id[lid] = best_lvl
 
     data["levels"] = [by_id[k] for k in sorted(by_id.keys())]
     levels_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
@@ -313,9 +396,15 @@ def phase3_escalation(levels_path: Path, cfg: dict[str, Any], max_tokens: int) -
 
 def main() -> int:
     global RUN_NAME, RUN_DIR
-    parser = argparse.ArgumentParser(description="Run Fair Local-Only Orchestrator + Local Swarm for PRISM VAULT")
-    parser.add_argument("--run", default="local-only", help="Run directory name under runs/ (default: local-only)")
+    parser = argparse.ArgumentParser(description="Run a solo or orchestrated PRISM VAULT experiment")
+    parser.add_argument("--run", type=run_id, default="local-only", help="Run directory name under runs/ (default: local-only)")
+    parser.add_argument("--codex-worker", metavar="MODEL", help="Use this Codex model for the forge instead of the local endpoint")
+    parser.add_argument("--codex-orchestrator", metavar="MODEL", help="Use this Codex model for the brief, UI and escalations")
+    parser.add_argument("--agy-worker", metavar="MODEL", help="Use this Antigravity (agy) model for the forge instead of the local endpoint")
+    parser.add_argument("--agy-orchestrator", metavar="MODEL", help="Use this Antigravity (agy) model for the brief, UI and escalations")
+    parser.add_argument("--orchestrator-effort", help="Reasoning effort for the orchestrator, defaults to worker effort")
     parser.add_argument("--reset", action="store_true", help="Clean runs/<run>/ before starting")
+    parser.add_argument("--resume", action="store_true", help="Reuse existing brief, index.html, and already-passing levels")
     parser.add_argument("--concurrency", type=int, default=5)
     parser.add_argument("--max-attempts", type=int, default=3)
     parser.add_argument("--max-tokens", type=int, default=None, help="Max output+reasoning tokens per call (default: config.json)")
@@ -341,8 +430,22 @@ def main() -> int:
     if args.thinking_budget is not None:
         cfg["local"]["thinking_token_budget"] = args.thinking_budget
         os.environ["LOCAL_THINKING_BUDGET"] = str(args.thinking_budget)
-    max_tokens = args.max_tokens or cfg["local"].get("max_tokens", 32768)
-    timeout_seconds = args.timeout or max(cfg["local"].get("timeout_seconds", 600), max_tokens // 30)
+    if args.agy_worker:
+        os.environ["PRISM_WORKER_BACKEND"] = "agy"
+        os.environ["LOCAL_MODEL"] = args.agy_worker
+    elif args.codex_worker:
+        os.environ["PRISM_WORKER_BACKEND"] = "codex"
+        os.environ["LOCAL_MODEL"] = args.codex_worker
+    worker_model = args.agy_worker or args.codex_worker or cfg["local"]["model"]
+    worker_effort = cfg["local"].get("reasoning_effort") or cfg["local"].get("thinking_level")
+    orchestrator_effort = args.orchestrator_effort or worker_effort
+    if args.agy_orchestrator:
+        cfg["local"].update(backend="agy", model=args.agy_orchestrator)
+    elif args.codex_orchestrator:
+        cfg["local"].update(backend="codex", model=args.codex_orchestrator)
+    cfg["local"].update(reasoning_effort=orchestrator_effort, thinking_level=orchestrator_effort)
+    max_tokens = cfg["local"].get("max_tokens", 32768) if args.max_tokens is None else args.max_tokens
+    timeout_seconds = args.timeout or (1800 if max_tokens <= 0 else max(cfg["local"].get("timeout_seconds", 600), max_tokens // 30))
     cfg["local"]["max_tokens"] = max_tokens
     cfg["local"]["timeout_seconds"] = timeout_seconds
 
@@ -350,32 +453,71 @@ def main() -> int:
     verifier_text = VERIFIER_PATH.read_text(encoding="utf-8")
 
     started_at = now_iso()
+    prior_elapsed_s = compute_prior_elapsed_seconds(RUN_DIR) if args.resume else 0.0
     t0 = time.perf_counter()
     print(
-        f"Local-Only Orchestrator | model={cfg['local']['model']} | thinking={cfg['local'].get('thinking_level')} "
-        f"| max_tokens={max_tokens} | timeout={timeout_seconds}s | concurrency={args.concurrency}",
+        f"Orchestrator: {cfg['local']['model']} ({orchestrator_effort}) | Workers: {worker_model} ({worker_effort}) "
+        f"| max_tokens={'unlimited' if max_tokens <= 0 else max_tokens} | timeout={timeout_seconds}s | concurrency={args.concurrency}"
+        + (f" | RESUME (prior active={prior_elapsed_s:.1f}s)" if args.resume else ""),
         flush=True,
     )
 
-    brief_path = phase1_brief(spec_text, cfg, max_tokens)
+    brief_path = RUN_DIR / "design_brief.json"
+    if args.resume and brief_path.exists():
+        print(f"\n=== PHASE 1A: Reusing existing {brief_path} ===", flush=True)
+    else:
+        brief_path = phase1_brief(spec_text, cfg, max_tokens)
     t_brief = round(time.perf_counter() - t0, 1)
 
     t1 = time.perf_counter()
-    html_path = phase1_engine(spec_text, verifier_text, cfg, max_tokens)
+    html_path = RUN_DIR / "index.html"
+    if args.resume and html_path.exists():
+        print(f"\n=== PHASE 1B: Reusing existing {html_path} ({html_path.stat().st_size:,} bytes) ===", flush=True)
+    else:
+        html_path = phase1_engine(spec_text, verifier_text, cfg, max_tokens)
     t_engine = round(time.perf_counter() - t1, 1)
 
     t2 = time.perf_counter()
-    levels_path = phase2_forge(brief_path, args.concurrency, args.max_attempts, max_tokens, timeout_seconds)
+    levels_subset: list[int] | None = None
+    existing_levels_path = RUN_DIR / "levels.json"
+    if args.resume and existing_levels_path.exists():
+        vproc = subprocess.run(
+            ["node", str(VERIFIER_PATH), str(existing_levels_path), "--json"],
+            capture_output=True,
+            text=True,
+            timeout=45,
+        )
+        if vproc.returncode == 0:
+            vrep = json.loads(vproc.stdout)
+            passed_ids = {int(r["id"]) for r in vrep.get("levels", []) if r.get("passed")}
+            levels_subset = [lid for lid in range(1, 16) if lid not in passed_ids]
+            print(f"  -> Resume check: {len(passed_ids)}/15 already passed ({sorted(passed_ids)}); remaining: {levels_subset}", flush=True)
+    if levels_subset is not None and len(levels_subset) == 0:
+        levels_path = existing_levels_path
+        print("\n=== PHASE 2: All 15 levels already passed; skipping forge ===", flush=True)
+    else:
+        levels_path = phase2_forge(brief_path, args.concurrency, args.max_attempts, max_tokens, timeout_seconds, levels_subset=levels_subset)
     t_forge = round(time.perf_counter() - t2, 1)
 
     t3 = time.perf_counter()
     final_report = phase3_escalation(levels_path, cfg, max_tokens)
     t_esc = round(time.perf_counter() - t3, 1)
 
-    total_s = round(time.perf_counter() - t0, 1)
+    total_s = round(prior_elapsed_s + (time.perf_counter() - t0), 1)
     meta = {
         "run": RUN_NAME,
-        "mode": "local-orchestrator-3phase",
+        "mode": (
+            "agy-3phase" if args.agy_orchestrator or args.agy_worker
+            else ("codex-3phase" if args.codex_orchestrator or args.codex_worker else "local-orchestrator-3phase")
+        ),
+        "resumed": bool(args.resume),
+        "prior_elapsed_seconds": prior_elapsed_s if args.resume else 0.0,
+        "orchestrator_model": cfg["local"]["model"],
+        "orchestrator_effort": orchestrator_effort,
+        "worker_model": worker_model,
+        "worker_effort": worker_effort,
+        "max_attempts": args.max_attempts,
+        "concurrency": args.concurrency,
         "started_at": started_at,
         "finished_at": now_iso(),
         "elapsed_seconds": total_s,
@@ -387,7 +529,7 @@ def main() -> int:
         },
         "model": cfg["local"]["model"],
         "thinking_level": cfg["local"].get("thinking_level"),
-        "max_tokens": max_tokens,
+        "max_tokens": None if (args.codex_worker or args.agy_worker or max_tokens <= 0) else max_tokens,
         "timeout_seconds": timeout_seconds,
         "has_html": html_path.exists(),
     }
@@ -397,11 +539,11 @@ def main() -> int:
     passed = final_report["passedCount"] if final_report else 0
     solvable = final_report["solvableCount"] if final_report else 0
     print(
-        f"\n=== LOCAL-ONLY ORCHESTRATOR COMPLETE in {total_s}s ===\n"
+        f"\n=== ORCHESTRATOR COMPLETE in {total_s}s ===\n"
         f"HTML: {'YES' if html_path.exists() else 'NO'} | Passed: {passed}/15 | Solvable: {solvable}/15 | Campaign Score: {score}/100",
         flush=True,
     )
-    return 0
+    return cmd_report()
 
 
 if __name__ == "__main__":

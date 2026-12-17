@@ -1,0 +1,109 @@
+{
+  "game": "PRISM VAULT",
+  "chapters": [
+    {
+      "id": 1,
+      "name": "Spatial Vaults"
+    },
+    {
+      "id": 2,
+      "name": "Optics & Portals"
+    },
+    {
+      "id": 3,
+      "name": "Patrol Synthesis"
+    }
+  ],
+  "levels": [
+    {
+      "id": 1,
+      "chapter": 1,
+      "title": "First Contact",
+      "concept": "Push a single crate onto a side-corridor pressure plate to hold open the energy gate blocking the vault exit. Tight corridor walls prevent careless pushes from the wrong side, teaching clean crate-to-plate alignment within a crisp opening par."
+    },
+    {
+      "id": 2,
+      "chapter": 1,
+      "title": "Keystone Detour",
+      "concept": "Retrieve a data key tucked inside a recessed pocket while routing a crate onto the pressure plate that unlocks the exit gate. Pushing the crate directly toward the plate too early seals off the pocket entrance, requiring deliberate sequencing between key collection and crate placement."
+    },
+    {
+      "id": 3,
+      "chapter": 1,
+      "title": "Dual Lock",
+      "concept": "Depress two pressure plates with two crates to power open the vault gate, where the nearer crate initially obstructs the push lane needed for the second crate. Clearing the first crate onto its plate opens an interior turnaround so the player can loop behind the second crate and grab a data key en route to the exit."
+    },
+    {
+      "id": 4,
+      "chapter": 1,
+      "title": "Tight Squeeze",
+      "concept": "Maneuver two crates around an asymmetric central pillar to cover dual pressure plates while collecting two data keys positioned on opposite flanks. Narrow perimeter corridors punish greedy linear pushes that pin a crate against a wall, demanding an efficient flanking detour."
+    },
+    {
+      "id": 5,
+      "chapter": 1,
+      "title": "Vault Transfer",
+      "concept": "Coordinate two crates across a split chamber to clear a blocked key spur before seating both crates onto staggered pressure plates. Claiming both data keys prior to committing the final crate unlocks the exit gates along a compact route with minimal backtracking."
+    },
+    {
+      "id": 6,
+      "chapter": 2,
+      "title": "Refraction Gate",
+      "concept": "Rotate two mirrors in place to bend a wall-mounted laser beam into a recessed receiver and power open the vault gate. Because the beam initially sweeps across the exit lane, redirecting it simultaneously clears the hazard and unlocks the exit."
+    },
+    {
+      "id": 7,
+      "chapter": 2,
+      "title": "Moving Shield",
+      "concept": "Push a crate into the path of a continuous laser beam to carve a shielded walkway toward a data key and an adjacent rotatable mirror. Once the mirror is rotated to strike the receiver and open the gate, the player slips through the shielded lane to reach the exit."
+    },
+    {
+      "id": 8,
+      "chapter": 2,
+      "title": "Phase Shift",
+      "concept": "Traverse a pair of phase portals to bypass an impassable laser beam and enter an isolated mirror alcove on the opposite side of the vault. Rotating the alcove mirror routes the beam straight through the portal tiles into the wall receiver, unlocking the gate so the player can warp back for the key and exit."
+    },
+    {
+      "id": 9,
+      "chapter": 2,
+      "title": "Quantum Freight",
+      "concept": "Push a crate directly into a phase portal so it teleports into an enclosed inner chamber, landing in position to depress a pressure plate while shielding a crossfire beam. With the plate weighted, the player rotates an outer mirror to energize the laser receiver and unlock the vault exit."
+    },
+    {
+      "id": 10,
+      "chapter": 2,
+      "title": "Prism Cascade",
+      "concept": "Combine two paired portal circuits, a crate-weighted pressure plate, and a multi-mirror beam chain to activate twin receivers without letting the newly opened gate expose the exit corridor to a secondary laser. The player must pre-align a deflecting mirror before completing the gate lock, then warp across the vault with both data keys to escape."
+    },
+    {
+      "id": 11,
+      "chapter": 3,
+      "title": "Sentry Cadence",
+      "concept": "Use movement cadence and tactical waits to evade a ping-pong patrol drone sweeping the main hall while ducking into an alcove to push a crate onto a pressure plate. Staying clear of the drone's one-tile frontal sightline lets the player snatch a corridor key and slip through the unlocked exit gate."
+    },
+    {
+      "id": 12,
+      "chapter": 3,
+      "title": "Roadblock Protocol",
+      "concept": "Push a crate directly onto a looping patrol drone's route to stall the sentry in place and block its forward vision tile. With the corridor safely neutralized, the player flips a mirror to energize the receiver, collects the data key, and walks past the jammed drone to the exit."
+    },
+    {
+      "id": 13,
+      "chapter": 3,
+      "title": "Crossfire Shift",
+      "concept": "Step through a paired phase portal to flank behind a ping-pong patrol drone pacing a laser-bisected gallery without entering its frontal sensor tile. After rotating a mirror to divert the laser into the receiver and drop the gate, a timed return warp clears the path to the key and exit."
+    },
+    {
+      "id": 14,
+      "chapter": 3,
+      "title": "Synchronized Sweep",
+      "concept": "Slip past an outer looping drone to seat a crate on a pressure plate and align a mirror with a laser receiver, knowing that opening the energy gate also releases a second patrol drone previously blocked behind it. Careful turn timing allows the player to grab two data keys and clear the central choke point before the newly released sentry closes the exit lane."
+    },
+    {
+      "id": 15,
+      "chapter": 3,
+      "title": "The Prism Vault",
+      "concept": "Synthesize every vault mechanic by pushing a crate through a phase portal so it lands on a pressure plate directly inside a looping drone's track, simultaneously weighting the switch and stalling the sentry. Aligning a two-mirror optic relay then opens the vault gates for a final timed sprint past a ping-pong guardian to claim the remaining data keys and escape."
+    }
+  ]
+}

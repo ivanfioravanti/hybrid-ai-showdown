@@ -1,0 +1,26 @@
+{
+  "run": "local-only-ds41-1214-max",
+  "mode": "local-orchestrator-3phase",
+  "resumed": true,
+  "prior_elapsed_seconds": 2082.4,
+  "orchestrator_model": "deepseek-v4.1-flash",
+  "orchestrator_effort": "max",
+  "worker_model": "deepseek-v4.1-flash",
+  "worker_effort": "max",
+  "max_attempts": 5,
+  "concurrency": 4,
+  "started_at": "2026-12-17T09:11:06.631699+00:00",
+  "finished_at": "2026-12-17T09:42:00.655080+00:00",
+  "elapsed_seconds": 3936.4,
+  "phase_seconds": {
+    "brief": 0.0,
+    "engine": 0.0,
+    "forge": 1852.6,
+    "escalation": 1.4
+  },
+  "model": "deepseek-v4.1-flash",
+  "thinking_level": "max",
+  "max_tokens": null,
+  "timeout_seconds": 2400,
+  "has_html": true
+}

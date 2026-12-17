@@ -1,0 +1,109 @@
+{
+  "game": "PRISM VAULT",
+  "chapters": [
+    {
+      "id": 1,
+      "name": "Spatial Vaults"
+    },
+    {
+      "id": 2,
+      "name": "Optics & Portals"
+    },
+    {
+      "id": 3,
+      "name": "Patrol Synthesis"
+    }
+  ],
+  "levels": [
+    {
+      "id": 1,
+      "chapter": 1,
+      "title": "First Contact",
+      "concept": "A single crate sits between the start and a pressure plate, with a closed gate sealing the exit corridor. The player pushes the crate onto the plate to open the gate, then walks through to the vault exit."
+    },
+    {
+      "id": 2,
+      "chapter": 1,
+      "title": "Twin Weight",
+      "concept": "Two pressure plates sit in separate alcoves on opposite sides of a central gate, each requiring a crate to stay depressed. The player must push one crate straight onto its plate and route the second crate around a corner, then cross the gate after both plates are loaded."
+    },
+    {
+      "id": 3,
+      "chapter": 1,
+      "title": "Keyed Detour",
+      "concept": "A data key is tucked behind a crate-blocked side corridor, while the pressure plate that opens the exit gate sits on the opposite side of the room. The player must shove the crate aside to collect the key, then push that same crate onto the plate before entering the gate."
+    },
+    {
+      "id": 4,
+      "chapter": 1,
+      "title": "Sequential Locks",
+      "concept": "Two gates divide the vault into three chambers, with each gate controlled by a pressure plate in the chamber before it. The player pushes a crate through the first gate onto its plate, retrieves a second crate from the middle chamber, and stages it on the second plate to unlock the final exit."
+    },
+    {
+      "id": 5,
+      "chapter": 1,
+      "title": "Vault Ballast",
+      "concept": "A two-plate vault with two crates and a key in a dead-end alcove forces the player to choose which crate clears the key corridor and which becomes the final door weight. Because the exit gate sits behind a one-tile choke, both crates must be parked on their plates before the player can thread through to E."
+    },
+    {
+      "id": 6,
+      "chapter": 2,
+      "title": "First Refraction",
+      "concept": "A wall-mounted emitter fires a beam across a single rotatable mirror toward a receiver beside the exit gate. The player steps into the mirror to flip it, redirecting the beam into the receiver so the gate unlocks, then walks through the opened gate."
+    },
+    {
+      "id": 7,
+      "chapter": 2,
+      "title": "Portal Alignment",
+      "concept": "A paired portal links a sealed emitter chamber to the main vault, allowing the player to reach a mirror that is otherwise cut off by the beam. After rotating the mirror to strike the receiver, the player returns through the portal and exits through the newly opened gate."
+    },
+    {
+      "id": 8,
+      "chapter": 2,
+      "title": "Crate Shadow",
+      "concept": "A laser spans the only corridor to the exit, and the player must push a crate into the beam's path to create a movable shadow. The crate also serves as a pressure-plate weight, so the player must decide whether to block the beam first or open the gate first without stepping onto the live beam line."
+    },
+    {
+      "id": 9,
+      "chapter": 2,
+      "title": "Mirror Relay",
+      "concept": "Two rotatable mirrors and a receiver form a bent optical relay around a central wall, while a portal pair offers a shortcut that is only safe once the beam is redirected away from the player's entry tile. The player must flip both mirrors in the correct order and use the portal to reach the exit gate without ever stepping into the live beam."
+    },
+    {
+      "id": 10,
+      "chapter": 2,
+      "title": "Prism Convergence",
+      "concept": "The final optics chamber combines two emitters, two receivers, a rotatable mirror, and a portal pair, with a crate that can shield one beam or hold a pressure plate. The player must solve a coupled light-and-weight puzzle by aligning both receivers, keeping the crate off the lethal beam path, and using the portal to cross between the two halves of the vault."
+    },
+    {
+      "id": 11,
+      "chapter": 3,
+      "title": "First Patrol",
+      "concept": "A single drone patrols a loop around the key alcove, forcing the player to time a crate push so the drone is blocked for one turn while the player slips past. The crate then lands on a pressure plate, opening the gate to the exit."
+    },
+    {
+      "id": 12,
+      "chapter": 3,
+      "title": "Crossfire Timing",
+      "concept": "A drone patrols the corridor between a laser emitter and its receiver, and the player must rotate a mirror to redirect the beam into the receiver without letting the beam hit the player during the drone's pass. The player uses the drone's blocked turn, caused by a crate on its path, to cross the beam line and reach the opened gate."
+    },
+    {
+      "id": 13,
+      "chapter": 3,
+      "title": "Portal Pursuit",
+      "concept": "A ping-pong drone guards a portal pair while a pressure plate and a rotatable mirror control the exit gate. The player must lure the drone into a blocked tile with a crate, step through the portal to flip the mirror, and return before the drone resumes its sweep."
+    },
+    {
+      "id": 14,
+      "chapter": 3,
+      "title": "Synchronized Lock",
+      "concept": "Two drones patrol intersecting lanes around a central receiver, while a crate can either shield a beam or jam one drone's route. The player must coordinate a mirror flip, a crate push, and a portal jump so both drones are out of position when the gate opens and the player reaches the exit."
+    },
+    {
+      "id": 15,
+      "chapter": 3,
+      "title": "Prism Vault Core",
+      "concept": "The vault core combines two emitters, two receivers, two pressure plates, a portal pair, and two patrol drones around a compact grid with a single safe route. The player must use crates to block drone lanes and shield a beam, rotate mirrors to light both receivers, and time a final portal traversal so the exit gate opens while neither drone can reach the player."
+    }
+  ]
+}

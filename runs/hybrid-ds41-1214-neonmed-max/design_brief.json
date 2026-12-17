@@ -1,0 +1,109 @@
+{
+  "game": "PRISM VAULT",
+  "chapters": [
+    {
+      "id": 1,
+      "name": "Spatial Vaults"
+    },
+    {
+      "id": 2,
+      "name": "Optics & Portals"
+    },
+    {
+      "id": 3,
+      "name": "Patrol Synthesis"
+    }
+  ],
+  "levels": [
+    {
+      "id": 1,
+      "chapter": 1,
+      "title": "First Contact",
+      "concept": "Introduce crate pushing and pressure plates in a compact vault where sliding a single crate onto a side plate unlocks the energy gate guarding the exit. The player must route around the crate without trapping it against a dead-end wall, then backtrack through the opened gate."
+    },
+    {
+      "id": 2,
+      "chapter": 1,
+      "title": "Key Exchange",
+      "concept": "Pair a single crate and pressure plate with a required Data Key tucked inside a narrow alcove that punishes naive greedy movement. The player must collect the key before sealing the alcove or carefully position the crate on the plate to unlock the exit gate."
+    },
+    {
+      "id": 3,
+      "chapter": 1,
+      "title": "Dual Lock",
+      "concept": "Place two crates and two pressure plates around a central pillar where pushing the nearer crate first blocks access to the second lane. The player must sequence both pushes to keep the central walkway open, grab a side Data Key, and exit through the unlocked gate."
+    },
+    {
+      "id": 4,
+      "chapter": 1,
+      "title": "Corridor Shuffle",
+      "concept": "Arrange two crates in an intersecting hallway with two pressure plates and two Data Keys tucked in opposite corners. The player must shove the first crate past the junction to clear space, guide the second crate onto the far plate, and return to seat the first crate on the near plate."
+    },
+    {
+      "id": 5,
+      "chapter": 1,
+      "title": "Vault Choreography",
+      "concept": "Culminate Chapter 1 with three crates, two pressure plates, and two Data Keys inside a tight warehouse where the spare crate obstructs the main aisle. The player must park the blocking crate in a recessed pocket to open the lane, collect both keys, and seat the remaining crates on both plates to unlock the exit."
+    },
+    {
+      "id": 6,
+      "chapter": 2,
+      "title": "Beam Breaker",
+      "concept": "Introduce a wall-mounted laser emitter sweeping across the main corridor alongside a pushable crate, a rotatable mirror, and a laser receiver. The player must push the crate into the beam as a mobile shield to cross safely, then rotate the mirror to redirect the laser into the receiver and open the gate."
+    },
+    {
+      "id": 7,
+      "chapter": 2,
+      "title": "Prism Relay",
+      "concept": "Position two rotatable mirrors around a central partition so a single laser beam must bounce twice to power a sheltered receiver while clearing a lethal beam from the exit lane. The player must flip the mirrors in a safe order that never sweeps the beam across their own tile, then collect a Data Key and exit."
+    },
+    {
+      "id": 8,
+      "chapter": 2,
+      "title": "Phase Shift",
+      "concept": "Introduce paired portals (1) that bypass a lethal laser curtain blocking direct foot traffic while a crate sits in the entry chamber. The player must push the crate through portal 1 to drop it into the beam as a shield, then teleport through safely to rotate a mirror onto the receiver and unlock the gate."
+    },
+    {
+      "id": 9,
+      "chapter": 2,
+      "title": "Refraction Gate",
+      "concept": "Combine a pressure plate, a laser receiver, a rotatable mirror, a portal pair (1), and a single crate that must perform double duty. The player first uses the crate to block a lethal beam while crossing to align the mirror with the receiver, then pushes the crate through the portal onto the pressure plate to unlock the exit gate."
+    },
+    {
+      "id": 10,
+      "chapter": 2,
+      "title": "Twin Aperture",
+      "concept": "Culminate Chapter 2 with two portal pairs (1 and 2), two rotatable mirrors, a crate, a pressure plate, and two laser receivers guarding a dual-key vault. The player must send the crate through portal 1 onto the isolated plate, use portal 2 to reach the optics gallery around live beams, and align both mirrors to power the receivers."
+    },
+    {
+      "id": 11,
+      "chapter": 3,
+      "title": "Watchman's Cadence",
+      "concept": "Introduce a single ping-pong patrol drone sweeping a central hallway between a crate, a pressure plate, and a Data Key. The player must use timed waits to slip behind the drone's frontal vision cone, push the crate onto the plate to unlock the gate, and reach the exit before the drone reverses."
+    },
+    {
+      "id": 12,
+      "chapter": 3,
+      "title": "Roadblock",
+      "concept": "Feature a looping patrol drone circling a central vault block whose frontal vision repeatedly sweeps a narrow key alcove and pressure plate. The player must push a crate directly into the drone's patrol path to stall it in place, then safely collect the Data Key and depress the plate with a second crate to open the gate."
+    },
+    {
+      "id": 13,
+      "chapter": 3,
+      "title": "Crossfire Patrol",
+      "concept": "Pair a wall-mounted laser emitter and rotatable mirror with a ping-pong drone guarding the mirror alcove and a Data Key. The player must time their entry behind the drone to flip the mirror onto the receiver without stepping into the redirected beam, unlocking the gate to the exit corridor."
+    },
+    {
+      "id": 14,
+      "chapter": 3,
+      "title": "Ghost Transit",
+      "concept": "Combine paired portals (1), a crate, a pressure plate, a laser receiver, and two patrol drones sweeping opposite halves of a split vault. The player must teleport past the first drone to aim a mirror into the receiver, then push the crate through the portal to simultaneously block the second drone's lane and depress the plate."
+    },
+    {
+      "id": 15,
+      "chapter": 3,
+      "title": "The Prism Vault",
+      "concept": "Unite two patrol drones, a laser emitter with two rotatable mirrors, two portal pairs (1 and 2), two crates, a pressure plate, a receiver, and two Data Keys in a multi-wing final vault. The player must stall one drone with a crate, weave past the second using portal jumps and timed waits, align the optical relay to power the receiver, and seat the second crate on the plate to unlock the inner exit."
+    }
+  ]
+}

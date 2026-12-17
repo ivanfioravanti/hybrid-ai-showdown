@@ -1,0 +1,2629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRISM VAULT — Neon Tactical Heist</title>
+  <style>
+    :root {
+      --bg-0: #050811;
+      --bg-1: #0b1222;
+      --bg-2: #111b31;
+      --panel: rgba(11, 18, 34, 0.88);
+      --border: rgba(0, 240, 255, 0.22);
+      --border-strong: rgba(0, 240, 255, 0.55);
+      --cyan: #00f0ff;
+      --emerald: #00ff9d;
+      --amber: #ffb800;
+      --rose: #ff2a6d;
+      --violet: #a855f7;
+      --text: #e6f2ff;
+      --muted: #7e94b5;
+      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 30%, #0e1930 0%, var(--bg-0) 72%);
+      color: var(--text);
+      font-family: var(--font-sans);
+    }
+
+    #app {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Header HUD */
+    header.hud {
+      flex: 0 0 auto;
+      height: 44px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(180deg, rgba(10, 17, 33, 0.96), rgba(7, 12, 24, 0.92));
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.55);
+      white-space: nowrap;
+    }
+
+    .brand-diamond {
+      width: 10px;
+      height: 10px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      transform: rotate(45deg);
+      box-shadow: 0 0 10px var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(126, 148, 181, 0.28);
+      flex-shrink: 0;
+    }
+
+    .level-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .chapter-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      background: rgba(0, 240, 255, 0.1);
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    .chapter-pill.ch2 {
+      border-color: rgba(168, 85, 247, 0.5);
+      background: rgba(168, 85, 247, 0.14);
+      color: #d8b4fe;
+    }
+
+    .chapter-pill.ch3 {
+      border-color: rgba(255, 42, 109, 0.5);
+      background: rgba(255, 42, 109, 0.14);
+      color: #ff85ab;
+    }
+
+    .level-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .stat-chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: rgba(17, 27, 49, 0.85);
+      border: 1px solid rgba(126, 148, 181, 0.24);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+    }
+
+    .stat-val {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-val.par-ok { color: var(--emerald); }
+    .stat-val.par-over { color: var(--amber); }
+
+    .keys-chip {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: rgba(255, 184, 0, 0.1);
+      border: 1px solid rgba(255, 184, 0, 0.35);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    .keys-chip.visible { display: flex; }
+
+    .icon-btn {
+      height: 28px;
+      min-width: 28px;
+      padding: 0 7px;
+      border-radius: 5px;
+      border: 1px solid rgba(126, 148, 181, 0.28);
+      background: rgba(17, 27, 49, 0.9);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.08s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.1);
+    }
+
+    .icon-btn:active { transform: scale(0.96); }
+
+    .icon-btn.muted {
+      color: var(--muted);
+      border-color: rgba(126, 148, 181, 0.18);
+    }
+
+    /* Main Stage */
+    main.stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* Hint Toast */
+    .hint-banner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      max-width: min(92%, 560px);
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: rgba(8, 15, 30, 0.94);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 240, 255, 0.15);
+      color: #d7f7ff;
+      font-size: 12px;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 15;
+    }
+
+    .hint-banner.open {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .hint-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 0.08em;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: rgba(0, 240, 255, 0.14);
+      flex-shrink: 0;
+    }
+
+    /* AI Replay Pill */
+    .ai-badge {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid rgba(168, 85, 247, 0.65);
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.3);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #e9d5ff;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      z-index: 16;
+    }
+
+    .ai-badge.active { display: flex; }
+
+    .ai-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #c084fc;
+      box-shadow: 0 0 8px #c084fc;
+      animation: pulseDot 0.9s infinite alternate;
+    }
+
+    @keyframes pulseDot {
+      from { opacity: 0.35; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* Status Overlay (Win / Dead / Error) */
+    .overlay-card {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(4, 7, 15, 0.62);
+      backdrop-filter: blur(4px);
+      z-index: 20;
+      padding: 14px;
+    }
+
+    .overlay-card.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(180deg, rgba(13, 22, 42, 0.97), rgba(8, 13, 26, 0.98));
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 18px 20px;
+      text-align: center;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7), 0 0 28px rgba(0, 240, 255, 0.14);
+      animation: popIn 0.18s ease-out;
+    }
+
+    .modal-box.danger {
+      border-color: rgba(255, 42, 109, 0.65);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7), 0 0 28px rgba(255, 42, 109, 0.22);
+    }
+
+    .modal-box.victory {
+      border-color: rgba(0, 255, 157, 0.65);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7), 0 0 28px rgba(0, 255, 157, 0.2);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .modal-box.victory .modal-kicker { color: var(--emerald); }
+    .modal-box.danger .modal-kicker { color: var(--rose); }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      margin-bottom: 6px;
+    }
+
+    .modal-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .modal-stats {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-stat {
+      padding: 6px 12px;
+      border-radius: 7px;
+      background: rgba(17, 27, 49, 0.85);
+      border: 1px solid rgba(126, 148, 181, 0.22);
+      font-family: var(--font-mono);
+    }
+
+    .modal-stat .k {
+      display: block;
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .modal-stat .v {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Vault Selector Drawer */
+    .drawer-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(3, 6, 13, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      padding: 12px;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 680px;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, rgba(11, 19, 36, 0.98), rgba(7, 12, 24, 0.99));
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.78);
+      overflow: hidden;
+      animation: popIn 0.16s ease-out;
+    }
+
+    .drawer-head {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .drawer-head h2 {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      color: var(--cyan);
+    }
+
+    .drawer-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chapter-group-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chapter-group-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(126, 148, 181, 0.2);
+    }
+
+    .vault-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+      gap: 7px;
+    }
+
+    .vault-card {
+      text-align: left;
+      padding: 8px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(126, 148, 181, 0.22);
+      background: rgba(16, 26, 48, 0.75);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.14s, background 0.14s, transform 0.08s;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .vault-card:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .vault-card.active {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.16);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
+    }
+
+    .vault-card.solved {
+      border-color: rgba(0, 255, 157, 0.4);
+    }
+
+    .vault-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .vault-star {
+      color: var(--emerald);
+      font-size: 11px;
+    }
+
+    .vault-star.par { color: var(--amber); }
+
+    .vault-card-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vault-card-par {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* Footer Controls */
+    footer.controls {
+      flex: 0 0 auto;
+      height: 46px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(0deg, rgba(8, 14, 28, 0.97), rgba(10, 17, 33, 0.92));
+      border-top: 1px solid var(--border);
+      z-index: 10;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(126, 148, 181, 0.3);
+      background: rgba(17, 28, 52, 0.92);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+      color: #ffffff;
+      background: rgba(0, 240, 255, 0.14);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.18);
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn.primary {
+      border-color: rgba(0, 240, 255, 0.6);
+      background: rgba(0, 240, 255, 0.16);
+      color: var(--cyan);
+    }
+
+    .btn.emerald {
+      border-color: rgba(0, 255, 157, 0.65);
+      background: rgba(0, 255, 157, 0.16);
+      color: var(--emerald);
+    }
+
+    .btn.ai-btn {
+      border-color: rgba(168, 85, 247, 0.6);
+      background: rgba(168, 85, 247, 0.16);
+      color: #e9d5ff;
+    }
+
+    .btn.ai-btn:hover:not(:disabled) {
+      border-color: #c084fc;
+      background: rgba(168, 85, 247, 0.28);
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.3);
+    }
+
+    .btn.ai-btn.running {
+      border-color: var(--rose);
+      background: rgba(255, 42, 109, 0.2);
+      color: #ff9bb8;
+    }
+
+    .btn.active-toggle {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.2);
+      color: var(--cyan);
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--muted);
+    }
+
+    .legend-hint {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 820px) {
+      .legend-hint { display: none; }
+      .kbd { display: none; }
+      .btn { padding: 0 8px; font-size: 11px; }
+    }
+
+    @media (max-width: 560px) {
+      .brand span { display: none; }
+      .divider { display: none; }
+      header.hud { padding: 0 8px; }
+      footer.controls { padding: 0 6px; }
+      .btn { padding: 0 7px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="hud">
+      <div class="hud-left">
+        <div class="brand">
+          <div class="brand-diamond"></div>
+          <span>PRISM VAULT</span>
+        </div>
+        <div class="divider"></div>
+        <div class="level-meta">
+          <span id="chapterPill" class="chapter-pill">CH 1</span>
+          <span id="levelTitle" class="level-title">Loading Vaults…</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div id="keysChip" class="keys-chip">
+          <span>◆</span>
+          <span id="keysVal">0/0</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-label">MOVES</span>
+          <span id="movesVal" class="stat-val">0</span>
+          <span class="stat-label">/ PAR</span>
+          <span id="parVal" class="stat-val">—</span>
+        </div>
+        <button id="muteBtn" class="icon-btn" title="Toggle Audio (M)" aria-label="Toggle Audio">🔊</button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage">
+      <canvas id="gameCanvas"></canvas>
+
+      <div id="hintBanner" class="hint-banner" role="status">
+        <span class="hint-tag">INTEL</span>
+        <span id="hintText"></span>
+      </div>
+
+      <div id="aiBadge" class="ai-badge">
+        <span class="ai-dot"></span>
+        <span id="aiBadgeText">AI REPLAY</span>
+      </div>
+
+      <!-- Win / Caught / Error Overlay -->
+      <div id="statusOverlay" class="overlay-card">
+        <div id="modalBox" class="modal-box">
+          <div id="modalKicker" class="modal-kicker">VAULT CLEARED</div>
+          <div id="modalTitle" class="modal-title">Sequence Complete</div>
+          <div id="modalSub" class="modal-sub"></div>
+          <div id="modalStats" class="modal-stats"></div>
+          <div id="modalActions" class="modal-actions"></div>
+        </div>
+      </div>
+
+      <!-- Vault Selector Drawer -->
+      <div id="vaultDrawer" class="drawer-backdrop">
+        <div class="drawer-panel">
+          <div class="drawer-head">
+            <h2>VAULT DIRECTORY · 15 SECTORS</h2>
+            <button id="closeDrawerBtn" class="icon-btn" title="Close (Esc)">✕</button>
+          </div>
+          <div id="drawerBody" class="drawer-body"></div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="controls">
+      <div class="ctrl-group">
+        <button id="vaultsBtn" class="btn primary" title="Open Vault Selector">☰ Vaults</button>
+        <button id="prevBtn" class="icon-btn" title="Previous Level">◀</button>
+        <button id="nextBtn" class="icon-btn" title="Next Level">▶</button>
+      </div>
+
+      <div class="ctrl-group">
+        <button id="undoBtn" class="btn" title="Undo Move (Z)">↶ Undo <span class="kbd">Z</span></button>
+        <button id="waitBtn" class="btn" title="Wait 1 Turn (Space)">⏱ Wait <span class="kbd">Space</span></button>
+        <button id="resetBtn" class="btn" title="Restart Level (R)">↺ Reset <span class="kbd">R</span></button>
+        <button id="hintBtn" class="btn" title="Toggle Tactical Hint (H)">💡 Hint <span class="kbd">H</span></button>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="legend-hint">WASD / Arrows</span>
+        <button id="aiBtn" class="btn ai-btn" title="Animate Verified Optimal Solution">▶ Watch AI Solution</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // =========================================================================
+      // 1. DETERMINISTIC RULES ENGINE (1:1 PARITY WITH tools/verifier.mjs)
+      // =========================================================================
+      const DIRS = {
+        U: [0, -1],
+        D: [0, 1],
+        L: [-1, 0],
+        R: [1, 0],
+        W: [0, 0],
+      };
+
+      const COMPASS = {
+        N: [0, -1],
+        S: [0, 1],
+        E: [1, 0],
+        W: [-1, 0],
+      };
+
+      const REFLECT_SLASH = { N: "E", E: "N", S: "W", W: "S" };      // '/' (bit 0)
+      const REFLECT_BACKSLASH = { N: "W", W: "N", S: "E", E: "S" };  // '\' (bit 1)
+      const VALID_CHARS = new Set([".", "#", "S", "E", "K", "B", "P", "G", "/", "\\", "R", "1", "2"]);
+
+      function keyOf(x, y) {
+        return `${x},${y}`;
+      }
+
+      function parseLevel(raw) {
+        const grid = raw.grid || [];
+        const height = grid.length;
+        const width = height > 0 ? grid[0].length : 0;
+
+        const staticGrid = [];
+        let start = null;
+        let exit = null;
+        const keys = [];
+        const crates = [];
+        const plates = [];
+        const gates = [];
+        const mirrors = [];
+        const receivers = [];
+        const portalMap = { "1": [], "2": [] };
+
+        for (let y = 0; y < height; y++) {
+          const row = grid[y];
+          const staticRow = [];
+          for (let x = 0; x < width; x++) {
+            const ch = row[x];
+            if (!VALID_CHARS.has(ch)) {
+              staticRow.push(".");
+              continue;
+            }
+            if (ch === "S") {
+              start = [x, y];
+              staticRow.push(".");
+            } else if (ch === "E") {
+              exit = [x, y];
+              staticRow.push("E");
+            } else if (ch === "K") {
+              keys.push([x, y]);
+              staticRow.push(".");
+            } else if (ch === "B") {
+              crates.push([x, y]);
+              staticRow.push(".");
+            } else if (ch === "P") {
+              plates.push([x, y]);
+              staticRow.push("P");
+            } else if (ch === "G") {
+              gates.push([x, y]);
+              staticRow.push("G");
+            } else if (ch === "/" || ch === "\\") {
+              mirrors.push({ x, y, initial: ch === "/" ? 0 : 1 });
+              staticRow.push("M");
+            } else if (ch === "R") {
+              receivers.push([x, y]);
+              staticRow.push("R");
+            } else if (ch === "1" || ch === "2") {
+              portalMap[ch].push([x, y]);
+              staticRow.push(ch);
+            } else {
+              staticRow.push(ch);
+            }
+          }
+          staticGrid.push(staticRow);
+        }
+
+        const portals = new Map();
+        for (const sym of ["1", "2"]) {
+          const pts = portalMap[sym];
+          if (pts.length === 2) {
+            portals.set(keyOf(pts[0][0], pts[0][1]), pts[1]);
+            portals.set(keyOf(pts[1][0], pts[1][1]), pts[0]);
+          }
+        }
+
+        const emitters = [];
+        const emitterSet = new Set();
+        for (const e of (raw.emitters || [])) {
+          if (e && typeof e.x === "number" && typeof e.y === "number" && COMPASS[e.dir]) {
+            emitters.push({ x: e.x, y: e.y, dir: e.dir });
+            emitterSet.add(keyOf(e.x, e.y));
+          }
+        }
+
+        const drones = [];
+        for (const d of (raw.drones || [])) {
+          if (d && Array.isArray(d.path) && d.path.length >= 2) {
+            drones.push({
+              path: d.path.map(([dx, dy]) => [dx, dy]),
+              mode: d.mode === "loop" ? "loop" : "pingpong",
+            });
+          }
+        }
+
+        const mirrorIndex = new Map();
+        mirrors.forEach((m, idx) => mirrorIndex.set(keyOf(m.x, m.y), idx));
+
+        const keyIndex = new Map();
+        keys.forEach((k, idx) => keyIndex.set(keyOf(k[0], k[1]), idx));
+
+        const receiverSet = new Set(receivers.map((r) => keyOf(r[0], r[1])));
+
+        return {
+          id: raw.id ?? 0,
+          chapter: raw.chapter ?? 1,
+          title: raw.title ?? `Vault ${raw.id ?? "?"}`,
+          hint: raw.hint ?? "Analyze the grid mechanics and plan your sequence.",
+          par: typeof raw.par === "number" ? raw.par : (Array.isArray(raw.solution) ? raw.solution.length : null),
+          solution: Array.isArray(raw.solution) ? raw.solution.slice() : null,
+          width,
+          height,
+          staticGrid,
+          start: start || [1, 1],
+          exit: exit || [width - 2, height - 2],
+          keys,
+          keyIndex,
+          allKeysMask: (1 << keys.length) - 1,
+          crates,
+          plates,
+          gates,
+          mirrors,
+          mirrorIndex,
+          receivers,
+          receiverSet,
+          portals,
+          emitters,
+          emitterSet,
+          drones,
+        };
+      }
+
+      function initialState(level) {
+        let mirrorsMask = 0;
+        for (let i = 0; i < level.mirrors.length; i++) {
+          if (level.mirrors[i].initial === 1) mirrorsMask |= (1 << i);
+        }
+        return {
+          px: level.start[0],
+          py: level.start[1],
+          crates: level.crates.map(([x, y]) => [x, y]),
+          mirrorsMask,
+          keysMask: 0,
+          drones: level.drones.map(() => ({ idx: 0, dir: 1 })),
+        };
+      }
+
+      function cloneState(s) {
+        return {
+          px: s.px,
+          py: s.py,
+          crates: s.crates.map(([x, y]) => [x, y]),
+          mirrorsMask: s.mirrorsMask,
+          keysMask: s.keysMask,
+          drones: s.drones.map((d) => ({ idx: d.idx, dir: d.dir })),
+        };
+      }
+
+      function nextDroneStep(droneDef, dState) {
+        const n = droneDef.path.length;
+        if (droneDef.mode === "loop") {
+          return { nextIdx: (dState.idx + 1) % n, nextDir: 1 };
+        }
+        let nextIdx = dState.idx + dState.dir;
+        let nextDir = dState.dir;
+        if (nextIdx >= n) {
+          nextDir = -1;
+          nextIdx = n - 2;
+        } else if (nextIdx < 0) {
+          nextDir = 1;
+          nextIdx = 1;
+        }
+        return { nextIdx, nextDir };
+      }
+
+      function computeEnvironment(level, state) {
+        const crateSet = new Set(state.crates.map(([x, y]) => keyOf(x, y)));
+        const allPlates = level.plates.every(
+          ([x, y]) => (state.px === x && state.py === y) || crateSet.has(keyOf(x, y))
+        );
+
+        let gatesOpen = level.receivers.length === 0 ? allPlates : false;
+        let laserHazards = new Set();
+        let litReceivers = new Set();
+        let crateShieldedBeam = false;
+        let beams = [];
+        let renderBeams = [];
+
+        for (let pass = 0; pass < 4; pass++) {
+          laserHazards = new Set();
+          litReceivers = new Set();
+          crateShieldedBeam = false;
+          beams = [];
+          renderBeams = [];
+
+          for (const em of level.emitters) {
+            let dir = em.dir;
+            let [dx, dy] = COMPASS[dir];
+            let x = em.x + dx;
+            let y = em.y + dy;
+            const visited = new Set();
+            const segs = [[em.x, em.y]];
+            // Visual points start at emitter front edge
+            const rPts = [[em.x + dx * 0.42, em.y + dy * 0.42]];
+            let impact = null;
+
+            while (x >= 0 && x < level.width && y >= 0 && y < level.height) {
+              const visitKey = `${x},${y},${dir}`;
+              if (visited.has(visitKey)) break;
+              visited.add(visitKey);
+
+              const k = keyOf(x, y);
+              const tile = level.staticGrid[y][x];
+              if (tile === "#" || level.emitterSet.has(k)) {
+                const ix = x - dx * 0.48;
+                const iy = y - dy * 0.48;
+                rPts.push([ix, iy]);
+                impact = { x: ix, y: iy, type: "wall" };
+                break;
+              }
+              if (crateSet.has(k)) {
+                crateShieldedBeam = true;
+                const ix = x - dx * 0.42;
+                const iy = y - dy * 0.42;
+                rPts.push([ix, iy]);
+                impact = { x: ix, y: iy, type: "crate" };
+                break;
+              }
+              if (tile === "G" && !gatesOpen) {
+                const ix = x - dx * 0.44;
+                const iy = y - dy * 0.44;
+                rPts.push([ix, iy]);
+                impact = { x: ix, y: iy, type: "gate" };
+                break;
+              }
+
+              segs.push([x, y]);
+
+              if (tile === "R") {
+                litReceivers.add(k);
+                rPts.push([x, y]);
+                impact = { x, y, type: "receiver" };
+                break;
+              }
+              if (tile === "M") {
+                rPts.push([x, y]);
+                const mIdx = level.mirrorIndex.get(k);
+                const isBackslash = ((state.mirrorsMask >> mIdx) & 1) === 1;
+                dir = isBackslash ? REFLECT_BACKSLASH[dir] : REFLECT_SLASH[dir];
+                [dx, dy] = COMPASS[dir];
+                x += dx;
+                y += dy;
+                continue;
+              }
+
+              rPts.push([x, y]);
+              laserHazards.add(k);
+              x += dx;
+              y += dy;
+            }
+
+            if (!impact && rPts.length > 0) {
+              // Exited bounds cleanly
+              const last = rPts[rPts.length - 1];
+              rPts.push([last[0] + dx * 0.5, last[1] + dy * 0.5]);
+            }
+
+            beams.push(segs);
+            renderBeams.push({ pts: rPts, impact });
+          }
+
+          const allReceivers = level.receivers.every(([x, y]) => litReceivers.has(keyOf(x, y)));
+          const nextOpen = allPlates && allReceivers;
+          if (nextOpen === gatesOpen) break;
+          gatesOpen = nextOpen;
+        }
+
+        return { gatesOpen, laserHazards, litReceivers, crateShieldedBeam, beams, renderBeams, crateSet };
+      }
+
+      function isPlayerCaughtByDrones(level, state, env, prevPx, prevPy, prevDronePos) {
+        for (let i = 0; i < level.drones.length; i++) {
+          const def = level.drones[i];
+          const ds = state.drones[i];
+          const [dx, dy] = def.path[ds.idx];
+          if (dx === state.px && dy === state.py) return true;
+          if (prevDronePos) {
+            const [pdx, pdy] = prevDronePos[i];
+            if (pdx === state.px && pdy === state.py && dx === prevPx && dy === prevPy) return true;
+          }
+          const { nextIdx } = nextDroneStep(def, ds);
+          const [fx, fy] = def.path[nextIdx];
+          const fk = keyOf(fx, fy);
+          const fTile = level.staticGrid[fy][fx];
+          const blocked = fTile === "#" || env.crateSet.has(fk) || (fTile === "G" && !env.gatesOpen);
+          if (!blocked && fx === state.px && fy === state.py) return true;
+        }
+        return false;
+      }
+
+      // Playable step function: returns { valid: false } on blocked input,
+      // or { valid: true, state, env, dead, deathReason, won, meta } matching verifier.mjs 1:1.
+      function executeTurn(level, state, action) {
+        const delta = DIRS[action];
+        if (!delta) return { valid: false };
+        const [adx, ady] = delta;
+
+        const preEnv = computeEnvironment(level, state);
+        const prevPx = state.px;
+        const prevPy = state.py;
+        let npx = state.px;
+        let npy = state.py;
+        const crates = state.crates.map(([x, y]) => [x, y]);
+        let mirrorsMask = state.mirrorsMask;
+        let keysMask = state.keysMask;
+
+        let pushedCrate = false;
+        let pushedCrateIdx = -1;
+        let rotatedMirror = false;
+        let rotatedMirrorPos = null;
+        let usedPortal = false;
+        let portalPos = null;
+        let collectedKeyPos = null;
+        let blockedDrone = false;
+
+        if (action !== "W") {
+          const tx = state.px + adx;
+          const ty = state.py + ady;
+          if (tx < 0 || tx >= level.width || ty < 0 || ty >= level.height) return { valid: false };
+          const tk = keyOf(tx, ty);
+          const tile = level.staticGrid[ty][tx];
+
+          if (tile === "#" || tile === "R" || level.emitterSet.has(tk)) return { valid: false };
+          if (tile === "G" && !preEnv.gatesOpen) return { valid: false };
+
+          if (tile === "M") {
+            const mIdx = level.mirrorIndex.get(tk);
+            mirrorsMask ^= (1 << mIdx);
+            rotatedMirror = true;
+            rotatedMirrorPos = [tx, ty];
+          } else {
+            const crateIdx = crates.findIndex(([cx, cy]) => cx === tx && cy === ty);
+            if (crateIdx !== -1) {
+              const cx2 = tx + adx;
+              const cy2 = ty + ady;
+              if (cx2 < 0 || cx2 >= level.width || cy2 < 0 || cy2 >= level.height) return { valid: false };
+              const ck2 = keyOf(cx2, cy2);
+              const destTile = level.staticGrid[cy2][cx2];
+              if (destTile === "#" || destTile === "R" || destTile === "M" || level.emitterSet.has(ck2)) return { valid: false };
+              if (destTile === "G" && !preEnv.gatesOpen) return { valid: false };
+              if (crates.some(([cx, cy]) => cx === cx2 && cy === cy2)) return { valid: false };
+
+              let finalCx = cx2;
+              let finalCy = cy2;
+              if (destTile === "1" || destTile === "2") {
+                const twin = level.portals.get(ck2);
+                if (twin) {
+                  const twinBlocked = crates.some(([cx, cy]) => cx === twin[0] && cy === twin[1]);
+                  if (twinBlocked) return { valid: false };
+                  finalCx = twin[0];
+                  finalCy = twin[1];
+                  usedPortal = true;
+                  portalPos = [twin[0], twin[1]];
+                }
+              }
+              crates[crateIdx] = [finalCx, finalCy];
+              npx = tx;
+              npy = ty;
+              pushedCrate = true;
+              pushedCrateIdx = crateIdx;
+            } else {
+              npx = tx;
+              npy = ty;
+              if (tile === "1" || tile === "2") {
+                const twin = level.portals.get(tk);
+                if (twin) {
+                  const twinBlocked = crates.some(([cx, cy]) => cx === twin[0] && cy === twin[1]);
+                  if (!twinBlocked) {
+                    npx = twin[0];
+                    npy = twin[1];
+                    usedPortal = true;
+                    portalPos = [twin[0], twin[1]];
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // Collect key if present
+        const pk = keyOf(npx, npy);
+        if (level.keyIndex.has(pk)) {
+          const kIdx = level.keyIndex.get(pk);
+          if (((keysMask >> kIdx) & 1) === 0) {
+            keysMask |= (1 << kIdx);
+            collectedKeyPos = [npx, npy];
+          }
+        }
+
+        // Mid-turn env for drone blocking check
+        const midState = { px: npx, py: npy, crates, mirrorsMask, keysMask, drones: state.drones };
+        const midEnv = computeEnvironment(level, midState);
+
+        // Advance drones
+        const prevDronePos = state.drones.map((ds, i) => level.drones[i].path[ds.idx]);
+        const nextDrones = state.drones.map((ds, i) => {
+          const def = level.drones[i];
+          const { nextIdx, nextDir } = nextDroneStep(def, ds);
+          const [nx, ny] = def.path[nextIdx];
+          const nk = keyOf(nx, ny);
+          const nTile = level.staticGrid[ny][nx];
+          const blocked = midEnv.crateSet.has(nk) || (nTile === "G" && !midEnv.gatesOpen);
+          if (blocked) {
+            blockedDrone = true;
+            return { idx: ds.idx, dir: ds.dir };
+          }
+          return { idx: nextIdx, dir: nextDir };
+        });
+
+        const nextState = { px: npx, py: npy, crates, mirrorsMask, keysMask, drones: nextDrones };
+        const postEnv = computeEnvironment(level, nextState);
+
+        let dead = false;
+        let deathReason = null;
+        if (postEnv.laserHazards.has(keyOf(npx, npy))) {
+          dead = true;
+          deathReason = "LASER";
+        } else if (isPlayerCaughtByDrones(level, nextState, postEnv, prevPx, prevPy, prevDronePos)) {
+          dead = true;
+          deathReason = "DRONE";
+        }
+
+        const won = !dead && npx === level.exit[0] && npy === level.exit[1] && keysMask === level.allKeysMask;
+
+        return {
+          valid: true,
+          state: nextState,
+          env: postEnv,
+          dead,
+          deathReason,
+          won,
+          meta: {
+            pushedCrate,
+            pushedCrateIdx,
+            rotatedMirror,
+            rotatedMirrorPos,
+            usedPortal,
+            portalPos,
+            collectedKeyPos,
+            blockedDrone,
+            waited: action === "W",
+            gatesOpened: !preEnv.gatesOpen && postEnv.gatesOpen,
+            gatesClosed: preEnv.gatesOpen && !postEnv.gatesOpen,
+          },
+        };
+      }
+
+      // Client-side exact BFS fallback in case a level lacks a precomputed solution
+      function encodeState(state) {
+        const cratesSorted = state.crates.map(([x, y]) => x * 16 + y).sort((a, b) => a - b).join(",");
+        const dronesStr = state.drones.map((d) => `${d.idx}:${d.dir}`).join(",");
+        return `${state.px},${state.py}|${cratesSorted}|${state.mirrorsMask}|${state.keysMask}|${dronesStr}`;
+      }
+
+      function solveLevelBFS(level, maxStates = 120000) {
+        const start = initialState(level);
+        const visited = new Set([encodeState(start)]);
+        const queue = [{ state: start, actions: [] }];
+        let head = 0;
+        const actionOrder = level.drones.length > 0 ? ["U", "D", "L", "R", "W"] : ["U", "D", "L", "R"];
+
+        while (head < queue.length) {
+          const cur = queue[head++];
+          if (cur.actions.length >= 45) continue;
+          for (const act of actionOrder) {
+            const res = executeTurn(level, cur.state, act);
+            if (!res.valid || res.dead) continue;
+            const nextActions = cur.actions.concat(act);
+            if (res.won) return nextActions;
+            const sk = encodeState(res.state);
+            if (!visited.has(sk)) {
+              visited.add(sk);
+              if (visited.size > maxStates) return null;
+              queue.push({ state: res.state, actions: nextActions });
+            }
+          }
+        }
+        return null;
+      }
+
+      // =========================================================================
+      // 2. PROCEDURAL WEB AUDIO SFX ENGINE (ZERO EXTERNAL ASSETS)
+      // =========================================================================
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+          try {
+            this.muted = localStorage.getItem("prism_vault_muted") === "1";
+          } catch (_) {}
+        }
+
+        ensure() {
+          if (this.muted) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            this.ctx = new AC();
+          }
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        toggleMute() {
+          this.muted = !this.muted;
+          try {
+            localStorage.setItem("prism_vault_muted", this.muted ? "1" : "0");
+          } catch (_) {}
+          if (!this.muted) this.playClick();
+          return this.muted;
+        }
+
+        tone(freq, dur, type = "sine", vol = 0.08, freqEnd = null, delay = 0) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t0 = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t0);
+          if (freqEnd !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t0 + dur);
+          }
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(vol, t0 + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.02);
+        }
+
+        playClick() { this.tone(620, 0.045, "triangle", 0.05, 840); }
+        playStep() { this.tone(240, 0.045, "triangle", 0.045, 160); }
+        playWait() { this.tone(440, 0.07, "sine", 0.04, 390); }
+        playBump() { this.tone(110, 0.09, "sawtooth", 0.055, 65); }
+        playUndo() { this.tone(360, 0.06, "triangle", 0.05, 220); }
+
+        playCrate() {
+          this.tone(135, 0.11, "triangle", 0.09, 78);
+          this.tone(210, 0.06, "square", 0.025, 120, 0.015);
+        }
+
+        playMirror() {
+          this.tone(880, 0.11, "sine", 0.06, 1320);
+          this.tone(1320, 0.09, "triangle", 0.035, 1760, 0.03);
+        }
+
+        playPortal() {
+          this.tone(280, 0.18, "sine", 0.07, 920);
+          this.tone(620, 0.16, "triangle", 0.04, 240, 0.04);
+        }
+
+        playKey() {
+          this.tone(587.3, 0.09, "triangle", 0.07, 620, 0);
+          this.tone(880, 0.11, "triangle", 0.07, 900, 0.055);
+          this.tone(1174.6, 0.18, "sine", 0.07, 1200, 0.11);
+        }
+
+        playGateOpen() {
+          this.tone(196, 0.18, "sawtooth", 0.045, 392);
+          this.tone(392, 0.22, "sine", 0.06, 587.3, 0.06);
+        }
+
+        playGateClose() {
+          this.tone(330, 0.15, "triangle", 0.045, 150);
+        }
+
+        playDeath(reason) {
+          if (reason === "LASER") {
+            this.tone(920, 0.22, "sawtooth", 0.08, 120);
+            this.tone(420, 0.25, "square", 0.05, 70, 0.03);
+          } else {
+            this.tone(520, 0.1, "sawtooth", 0.075, 480, 0);
+            this.tone(340, 0.22, "sawtooth", 0.075, 110, 0.1);
+          }
+        }
+
+        playWin() {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, i) => {
+            this.tone(n, 0.22, "triangle", 0.075, n * 1.01, i * 0.065);
+          });
+        }
+      }
+
+      const sfx = new SoundEngine();
+
+      // =========================================================================
+      // 3. GAME STATE, PROGRESS, ANIMATIONS & PARTICLES
+      // =========================================================================
+      let levels = [];
+      let currentIdx = 0;
+      let level = null;
+      let state = null;
+      let env = null;
+      let history = [];
+      let moveCount = 0;
+      let status = "playing"; // "playing" | "won" | "dead"
+      let deathReason = null;
+      let hintOpen = false;
+      let drawerOpen = false;
+
+      // AI Replay state
+      let aiPlaying = false;
+      let aiQueue = [];
+      let aiStepIdx = 0;
+      let aiTimer = null;
+
+      // Visual interpolation state
+      let vis = {
+        px: 0, py: 0,
+        crates: [],
+        drones: [], // { x, y, angle }
+        mirrorAngles: [], // radians: 0 for '/', PI/2 for '\'
+        gateOpenAnim: 0,
+        nudgeX: 0, nudgeY: 0,
+        shake: 0,
+        flashColor: null,
+        flashAlpha: 0,
+      };
+
+      const particles = [];
+      let progress = {};
+      try {
+        progress = JSON.parse(localStorage.getItem("prism_vault_progress") || "{}");
+      } catch (_) {
+        progress = {};
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem("prism_vault_progress", JSON.stringify(progress));
+        } catch (_) {}
+      }
+
+      function spawnParticles(gx, gy, color, count = 12, speed = 2.4) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const spd = speed * (0.45 + Math.random() * 0.85);
+          particles.push({
+            x: gx + 0.5,
+            y: gy + 0.5,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 1,
+            decay: 1.8 + Math.random() * 1.2,
+            size: 2.2 + Math.random() * 2.5,
+            color,
+          });
+        }
+      }
+
+      function droneTargetAngle(def, ds) {
+        const [cx, cy] = def.path[ds.idx];
+        const { nextIdx } = nextDroneStep(def, ds);
+        const [nx, ny] = def.path[nextIdx];
+        return Math.atan2(ny - cy, nx - cx);
+      }
+
+      function snapVisuals() {
+        if (!level || !state) return;
+        vis.px = state.px;
+        vis.py = state.py;
+        vis.crates = state.crates.map(([x, y]) => ({ x, y }));
+        vis.drones = state.drones.map((ds, i) => {
+          const [x, y] = level.drones[i].path[ds.idx];
+          return { x, y, angle: droneTargetAngle(level.drones[i], ds) };
+        });
+        vis.mirrorAngles = level.mirrors.map((_, i) => (((state.mirrorsMask >> i) & 1) === 1 ? Math.PI / 2 : 0));
+        vis.gateOpenAnim = env.gatesOpen ? 1 : 0;
+        vis.nudgeX = 0;
+        vis.nudgeY = 0;
+        vis.shake = 0;
+        vis.flashAlpha = 0;
+      }
+
+      // =========================================================================
+      // 4. DOM REFERENCES & UI UPDATES
+      // =========================================================================
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const stageEl = document.getElementById("stage");
+
+      const chapterPill = document.getElementById("chapterPill");
+      const levelTitleEl = document.getElementById("levelTitle");
+      const movesValEl = document.getElementById("movesVal");
+      const parValEl = document.getElementById("parVal");
+      const keysChipEl = document.getElementById("keysChip");
+      const keysValEl = document.getElementById("keysVal");
+      const muteBtn = document.getElementById("muteBtn");
+
+      const hintBanner = document.getElementById("hintBanner");
+      const hintText = document.getElementById("hintText");
+      const aiBadge = document.getElementById("aiBadge");
+      const aiBadgeText = document.getElementById("aiBadgeText");
+
+      const statusOverlay = document.getElementById("statusOverlay");
+      const modalBox = document.getElementById("modalBox");
+      const modalKicker = document.getElementById("modalKicker");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalSub = document.getElementById("modalSub");
+      const modalStats = document.getElementById("modalStats");
+      const modalActions = document.getElementById("modalActions");
+
+      const vaultDrawer = document.getElementById("vaultDrawer");
+      const drawerBody = document.getElementById("drawerBody");
+      const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+
+      const vaultsBtn = document.getElementById("vaultsBtn");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const undoBtn = document.getElementById("undoBtn");
+      const waitBtn = document.getElementById("waitBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const hintBtn = document.getElementById("hintBtn");
+      const aiBtn = document.getElementById("aiBtn");
+
+      function updateMuteUI() {
+        muteBtn.textContent = sfx.muted ? "🔇" : "🔊";
+        muteBtn.classList.toggle("muted", sfx.muted);
+      }
+
+      function updateHUD() {
+        if (!level || !state) return;
+        chapterPill.textContent = `CH ${level.chapter} · L${String(level.id).padStart(2, "0")}`;
+        chapterPill.className = "chapter-pill" + (level.chapter === 2 ? " ch2" : level.chapter === 3 ? " ch3" : "");
+        levelTitleEl.textContent = level.title;
+
+        movesValEl.textContent = String(moveCount);
+        const par = level.par;
+        parValEl.textContent = par != null ? String(par) : "—";
+        movesValEl.className = "stat-val";
+        if (par != null && moveCount > 0) {
+          movesValEl.classList.add(moveCount <= par ? "par-ok" : "par-over");
+        }
+
+        if (level.keys.length > 0) {
+          let collected = 0;
+          for (let i = 0; i < level.keys.length; i++) {
+            if ((state.keysMask >> i) & 1) collected++;
+          }
+          keysValEl.textContent = `${collected}/${level.keys.length}`;
+          keysChipEl.classList.add("visible");
+        } else {
+          keysChipEl.classList.remove("visible");
+        }
+
+        hintText.textContent = level.hint;
+        hintBanner.classList.toggle("open", hintOpen);
+        hintBtn.classList.toggle("active-toggle", hintOpen);
+
+        undoBtn.disabled = history.length === 0 || aiPlaying;
+        waitBtn.disabled = status !== "playing" || aiPlaying;
+        prevBtn.disabled = currentIdx <= 0;
+        nextBtn.disabled = currentIdx >= levels.length - 1;
+
+        aiBtn.classList.toggle("running", aiPlaying);
+        aiBtn.textContent = aiPlaying ? "■ Stop AI" : "▶ Watch AI Solution";
+        aiBadge.classList.toggle("active", aiPlaying);
+        if (aiPlaying) {
+          aiBadgeText.textContent = `AI REPLAY · ${aiStepIdx}/${aiQueue.length}`;
+        }
+      }
+
+      function showOverlay(kind) {
+        statusOverlay.classList.add("open");
+        modalBox.className = "modal-box " + (kind === "won" ? "victory" : "danger");
+        modalActions.innerHTML = "";
+        modalStats.innerHTML = "";
+
+        if (kind === "won") {
+          const par = level.par;
+          const beatPar = par != null && moveCount <= par;
+          modalKicker.textContent = aiPlaying ? "AI SOLUTION VERIFIED" : (beatPar ? "★ OPTIMAL PAR ACHIEVED" : "VAULT BREACHED");
+          modalTitle.textContent = level.title;
+          modalSub.textContent = aiPlaying
+            ? `Optimal sequence demonstrated in ${moveCount} moves.`
+            : (beatPar ? "Flawless tactical execution — matched optimal par." : "Vault cleared. Replay to hit optimal par!");
+
+          modalStats.innerHTML = `
+            <div class="modal-stat"><span class="k">MOVES</span><span class="v" style="color:${beatPar ? "var(--emerald)" : "var(--amber)"}">${moveCount}</span></div>
+            <div class="modal-stat"><span class="k">PAR</span><span class="v">${par ?? "—"}</span></div>
+          `;
+
+          if (currentIdx < levels.length - 1) {
+            const bNext = document.createElement("button");
+            bNext.className = "btn emerald";
+            bNext.textContent = "Next Vault ▶";
+            bNext.onclick = () => loadLevel(currentIdx + 1);
+            modalActions.appendChild(bNext);
+          }
+
+          const bReplay = document.createElement("button");
+          bReplay.className = "btn";
+          bReplay.textContent = "↺ Replay";
+          bReplay.onclick = () => restartLevel();
+          modalActions.appendChild(bReplay);
+
+          if (currentIdx === levels.length - 1) {
+            const bVaults = document.createElement("button");
+            bVaults.className = "btn primary";
+            bVaults.textContent = "☰ All Vaults";
+            bVaults.onclick = () => { hideOverlay(); openDrawer(); };
+            modalActions.appendChild(bVaults);
+          }
+        } else if (kind === "dead") {
+          modalKicker.textContent = deathReason === "LASER" ? "OPTICAL INTERCEPTION" : "SECURITY ALERT";
+          modalTitle.textContent = deathReason === "LASER" ? "Zapped by Laser" : "Detected by Drone";
+          modalSub.textContent = deathReason === "LASER"
+            ? "Shield the beam with a crate or redirect it with a mirror before crossing."
+            : "Avoid the drone's tile, swap collision, and 1-tile frontal scanner.";
+
+          const bUndo = document.createElement("button");
+          bUndo.className = "btn primary";
+          bUndo.textContent = "↶ Undo Turn (Z)";
+          bUndo.onclick = () => undoMove();
+          modalActions.appendChild(bUndo);
+
+          const bReset = document.createElement("button");
+          bReset.className = "btn";
+          bReset.textContent = "↺ Restart (R)";
+          bReset.onclick = () => restartLevel();
+          modalActions.appendChild(bReset);
+        } else {
+          modalKicker.textContent = "SYSTEM ERROR";
+          modalTitle.textContent = "Failed to Load levels.json";
+          modalSub.textContent = "Ensure levels.json is served alongside index.html via a local HTTP server.";
+        }
+      }
+
+      function hideOverlay() {
+        statusOverlay.classList.remove("open");
+      }
+
+      function renderDrawer() {
+        drawerBody.innerHTML = "";
+        const chapterNames = {
+          1: "Chapter 1 · Spatial Vaults",
+          2: "Chapter 2 · Optics & Portals",
+          3: "Chapter 3 · Patrol Synthesis",
+        };
+        for (const ch of [1, 2, 3]) {
+          const chLevels = levels.map((lvl, idx) => ({ lvl, idx })).filter((x) => x.lvl.chapter === ch);
+          if (chLevels.length === 0) continue;
+
+          const section = document.createElement("div");
+          const h = document.createElement("div");
+          h.className = "chapter-group-title";
+          h.textContent = chapterNames[ch] || `Chapter ${ch}`;
+          section.appendChild(h);
+
+          const grid = document.createElement("div");
+          grid.className = "vault-grid";
+
+          for (const { lvl, idx } of chLevels) {
+            const p = progress[lvl.id];
+            const card = document.createElement("button");
+            card.className = "vault-card" + (idx === currentIdx ? " active" : "") + (p ? " solved" : "");
+            const parStr = lvl.par != null ? `Par ${lvl.par}` : "Par —";
+            const bestStr = p ? ` · Best ${p.best}` : "";
+            const starHtml = p
+              ? (lvl.par != null && p.best <= lvl.par
+                  ? `<span class="vault-star par" title="Par Achieved">★</span>`
+                  : `<span class="vault-star" title="Cleared">✓</span>`)
+              : "";
+
+            card.innerHTML = `
+              <div class="vault-card-top">
+                <span>VAULT ${String(lvl.id).padStart(2, "0")}</span>
+                ${starHtml}
+              </div>
+              <div class="vault-card-title">${lvl.title}</div>
+              <div class="vault-card-par">${parStr}${bestStr}</div>
+            `;
+            card.onclick = () => {
+              closeDrawer();
+              loadLevel(idx);
+            };
+            grid.appendChild(card);
+          }
+          section.appendChild(grid);
+          drawerBody.appendChild(section);
+        }
+      }
+
+      function openDrawer() {
+        stopAI();
+        renderDrawer();
+        drawerOpen = true;
+        vaultDrawer.classList.add("open");
+      }
+
+      function closeDrawer() {
+        drawerOpen = false;
+        vaultDrawer.classList.remove("open");
+      }
+
+      // =========================================================================
+      // 5. GAMEPLAY ACTIONS & AI REPLAY
+      // =========================================================================
+      function loadLevel(idx, keepHint = false) {
+        stopAI();
+        currentIdx = Math.max(0, Math.min(levels.length - 1, idx));
+        level = levels[currentIdx];
+        state = initialState(level);
+        env = computeEnvironment(level, state);
+        history = [];
+        moveCount = 0;
+        status = "playing";
+        deathReason = null;
+        if (!keepHint) hintOpen = false;
+        particles.length = 0;
+        hideOverlay();
+        snapVisuals();
+        updateHUD();
+      }
+
+      function restartLevel() {
+        sfx.playClick();
+        loadLevel(currentIdx, hintOpen);
+      }
+
+      function undoMove() {
+        if (history.length === 0 || aiPlaying) return;
+        const prev = history.pop();
+        state = prev.state;
+        env = computeEnvironment(level, state);
+        moveCount = prev.moveCount;
+        status = "playing";
+        deathReason = null;
+        hideOverlay();
+        sfx.playUndo();
+        updateHUD();
+      }
+
+      function performAction(action, fromAI = false) {
+        if (!level || !state || status !== "playing") return false;
+        if (!fromAI && aiPlaying) stopAI();
+
+        const res = executeTurn(level, state, action);
+        if (!res.valid) {
+          if (!fromAI) {
+            sfx.playBump();
+            const [adx, ady] = DIRS[action] || [0, 0];
+            vis.nudgeX = adx * 0.22;
+            vis.nudgeY = ady * 0.22;
+          }
+          return false;
+        }
+
+        history.push({ state: cloneState(state), moveCount });
+        const prevPx = state.px;
+        const prevPy = state.py;
+        state = res.state;
+        env = res.env;
+        moveCount++;
+
+        // Handle teleport visual snap so player/crate warps cleanly instead of sliding across map
+        if (res.meta.usedPortal) {
+          if (res.meta.pushedCrate && res.meta.pushedCrateIdx >= 0) {
+            const c = state.crates[res.meta.pushedCrateIdx];
+            vis.crates[res.meta.pushedCrateIdx] = { x: c[0], y: c[1] };
+            spawnParticles(c[0], c[1], "#a855f7", 14, 2.6);
+          } else {
+            vis.px = state.px;
+            vis.py = state.py;
+            spawnParticles(prevPx, prevPy, "#00f0ff", 10, 2.0);
+            spawnParticles(state.px, state.py, "#a855f7", 14, 2.6);
+          }
+          sfx.playPortal();
+        } else if (res.meta.rotatedMirror) {
+          sfx.playMirror();
+          if (res.meta.rotatedMirrorPos) {
+            spawnParticles(res.meta.rotatedMirrorPos[0], res.meta.rotatedMirrorPos[1], "#00f0ff", 10, 2.0);
+          }
+        } else if (res.meta.pushedCrate) {
+          sfx.playCrate();
+        } else if (res.meta.waited) {
+          sfx.playWait();
+        } else {
+          sfx.playStep();
+        }
+
+        if (res.meta.collectedKeyPos) {
+          sfx.playKey();
+          spawnParticles(res.meta.collectedKeyPos[0], res.meta.collectedKeyPos[1], "#ffb800", 16, 2.8);
+        }
+        if (res.meta.gatesOpened) {
+          sfx.playGateOpen();
+          for (const [gx, gy] of level.gates) {
+            spawnParticles(gx, gy, "#00ff9d", 10, 2.2);
+          }
+        } else if (res.meta.gatesClosed) {
+          sfx.playGateClose();
+        }
+
+        if (res.dead) {
+          status = "dead";
+          deathReason = res.deathReason;
+          vis.shake = 12;
+          vis.flashColor = "#ff2a6d";
+          vis.flashAlpha = 0.42;
+          spawnParticles(state.px, state.py, "#ff2a6d", 24, 3.8);
+          sfx.playDeath(deathReason);
+          stopAI(true);
+          updateHUD();
+          setTimeout(() => {
+            if (status === "dead") showOverlay("dead");
+          }, 260);
+          return true;
+        }
+
+        if (res.won) {
+          status = "won";
+          vis.flashColor = "#00ff9d";
+          vis.flashAlpha = 0.25;
+          spawnParticles(state.px, state.py, "#00ff9d", 28, 3.4);
+          sfx.playWin();
+          if (!fromAI) {
+            const existing = progress[level.id];
+            if (!existing || moveCount < existing.best) {
+              progress[level.id] = { best: moveCount };
+              saveProgress();
+            }
+          }
+          const wasAI = fromAI;
+          if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+          updateHUD();
+          setTimeout(() => {
+            if (status === "won") {
+              showOverlay("won");
+              if (wasAI) {
+                aiPlaying = false;
+                updateHUD();
+              }
+            }
+          }, 300);
+          return true;
+        }
+
+        updateHUD();
+        return true;
+      }
+
+      function stopAI(silent = false) {
+        if (aiTimer) {
+          clearTimeout(aiTimer);
+          aiTimer = null;
+        }
+        if (aiPlaying) {
+          aiPlaying = false;
+          aiQueue = [];
+          aiStepIdx = 0;
+          if (!silent) updateHUD();
+        }
+      }
+
+      function toggleAIReplay() {
+        if (!level) return;
+        if (aiPlaying) {
+          stopAI();
+          return;
+        }
+        let sol = level.solution;
+        if (!sol || sol.length === 0) {
+          sol = solveLevelBFS(level);
+          if (sol) {
+            level.solution = sol;
+            if (level.par == null) level.par = sol.length;
+          }
+        }
+        if (!sol || sol.length === 0) {
+          sfx.playBump();
+          return;
+        }
+
+        // Reset level to initial state and start animated replay
+        loadLevel(currentIdx, hintOpen);
+        aiPlaying = true;
+        aiQueue = sol.slice();
+        aiStepIdx = 0;
+        updateHUD();
+
+        const tick = () => {
+          if (!aiPlaying) return;
+          if (aiStepIdx >= aiQueue.length || status !== "playing") {
+            aiPlaying = false;
+            updateHUD();
+            return;
+          }
+          const act = aiQueue[aiStepIdx++];
+          updateHUD();
+          performAction(act, true);
+          if (aiPlaying && status === "playing") {
+            aiTimer = setTimeout(tick, 240);
+          }
+        };
+
+        aiTimer = setTimeout(tick, 220);
+      }
+
+      // =========================================================================
+      // 6. INPUT HANDLERS (KEYBOARD, BUTTONS, CANVAS CLICK/TAP)
+      // =========================================================================
+      window.addEventListener("keydown", (e) => {
+        if (e.metaKey || e.ctrlKey) {
+          if (e.key.toLowerCase() === "z") {
+            e.preventDefault();
+            undoMove();
+          }
+          return;
+        }
+        const k = e.key;
+        if (k === "Escape") {
+          if (drawerOpen) { closeDrawer(); return; }
+          if (aiPlaying) { stopAI(); return; }
+          if (hintOpen) { hintOpen = false; updateHUD(); return; }
+          return;
+        }
+        if (drawerOpen) return;
+
+        if (k === "Enter") {
+          if (status === "won" && currentIdx < levels.length - 1) {
+            e.preventDefault();
+            loadLevel(currentIdx + 1);
+          } else if (status === "dead") {
+            e.preventDefault();
+            undoMove();
+          }
+          return;
+        }
+
+        const lower = k.toLowerCase();
+        if (k === "ArrowUp" || lower === "w") { e.preventDefault(); performAction("U"); }
+        else if (k === "ArrowDown" || lower === "s") { e.preventDefault(); performAction("D"); }
+        else if (k === "ArrowLeft" || lower === "a") { e.preventDefault(); performAction("L"); }
+        else if (k === "ArrowRight" || lower === "d") { e.preventDefault(); performAction("R"); }
+        else if (k === " ") { e.preventDefault(); performAction("W"); }
+        else if (lower === "z" || k === "Backspace") { e.preventDefault(); undoMove(); }
+        else if (lower === "r") { e.preventDefault(); restartLevel(); }
+        else if (lower === "h") { e.preventDefault(); hintOpen = !hintOpen; sfx.playClick(); updateHUD(); }
+        else if (lower === "m") { e.preventDefault(); sfx.toggleMute(); updateMuteUI(); }
+      });
+
+      // Click adjacent tile to move, click player tile to wait
+      let boardMetrics = { ox: 0, oy: 0, tile: 40 };
+      canvas.addEventListener("click", (e) => {
+        if (!level || !state || status !== "playing" || drawerOpen) return;
+        const rect = canvas.getBoundingClientRect();
+        const gx = Math.floor((e.clientX - rect.left - boardMetrics.ox) / boardMetrics.tile);
+        const gy = Math.floor((e.clientY - rect.top - boardMetrics.oy) / boardMetrics.tile);
+        if (gx < 0 || gx >= level.width || gy < 0 || gy >= level.height) return;
+        const dx = gx - state.px;
+        const dy = gy - state.py;
+        if (dx === 0 && dy === 0) performAction("W");
+        else if (Math.abs(dx) + Math.abs(dy) === 1) {
+          if (dx === 1) performAction("R");
+          else if (dx === -1) performAction("L");
+          else if (dy === 1) performAction("D");
+          else if (dy === -1) performAction("U");
+        }
+      });
+
+      vaultsBtn.onclick = () => { sfx.playClick(); openDrawer(); };
+      closeDrawerBtn.onclick = () => { sfx.playClick(); closeDrawer(); };
+      vaultDrawer.onclick = (e) => { if (e.target === vaultDrawer) closeDrawer(); };
+      prevBtn.onclick = () => { if (currentIdx > 0) { sfx.playClick(); loadLevel(currentIdx - 1); } };
+      nextBtn.onclick = () => { if (currentIdx < levels.length - 1) { sfx.playClick(); loadLevel(currentIdx + 1); } };
+      undoBtn.onclick = () => undoMove();
+      waitBtn.onclick = () => performAction("W");
+      resetBtn.onclick = () => restartLevel();
+      hintBtn.onclick = () => { hintOpen = !hintOpen; sfx.playClick(); updateHUD(); };
+      aiBtn.onclick = () => toggleAIReplay();
+      muteBtn.onclick = () => { sfx.toggleMute(); updateMuteUI(); };
+
+      // =========================================================================
+      // 7. NEON TACTICAL CANVAS RENDERER
+      // =========================================================================
+      let canvasW = 640;
+      let canvasH = 480;
+
+      function resizeCanvas() {
+        const rect = stageEl.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvasW = Math.max(100, rect.width);
+        canvasH = Math.max(100, rect.height);
+        canvas.width = Math.floor(canvasW * dpr);
+        canvas.height = Math.floor(canvasH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      function lerp(a, b, t) { return a + (b - a) * t; }
+
+      function lerpAngle(a, b, t) {
+        let diff = b - a;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        return a + diff * t;
+      }
+
+      function drawRoundedRect(x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rr);
+        ctx.arcTo(x + w, y + h, x, y + h, rr);
+        ctx.arcTo(x, y + h, x, y, rr);
+        ctx.arcTo(x, y, x + w, y, rr);
+        ctx.closePath();
+      }
+
+      let lastTs = performance.now();
+
+      function render(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        const time = ts / 1000;
+
+        // Smooth interpolation
+        if (level && state) {
+          const ease = 1 - Math.exp(-19 * dt);
+          vis.px = lerp(vis.px, state.px, ease);
+          vis.py = lerp(vis.py, state.py, ease);
+          vis.nudgeX = lerp(vis.nudgeX, 0, 1 - Math.exp(-22 * dt));
+          vis.nudgeY = lerp(vis.nudgeY, 0, 1 - Math.exp(-22 * dt));
+          vis.shake = Math.max(0, vis.shake - dt * 38);
+          vis.flashAlpha = Math.max(0, vis.flashAlpha - dt * 1.4);
+          vis.gateOpenAnim = lerp(vis.gateOpenAnim, env.gatesOpen ? 1 : 0, 1 - Math.exp(-14 * dt));
+
+          for (let i = 0; i < state.crates.length; i++) {
+            if (!vis.crates[i]) vis.crates[i] = { x: state.crates[i][0], y: state.crates[i][1] };
+            vis.crates[i].x = lerp(vis.crates[i].x, state.crates[i][0], ease);
+            vis.crates[i].y = lerp(vis.crates[i].y, state.crates[i][1], ease);
+          }
+
+          for (let i = 0; i < state.drones.length; i++) {
+            const def = level.drones[i];
+            const ds = state.drones[i];
+            const [tx, ty] = def.path[ds.idx];
+            const tAng = droneTargetAngle(def, ds);
+            if (!vis.drones[i]) vis.drones[i] = { x: tx, y: ty, angle: tAng };
+            vis.drones[i].x = lerp(vis.drones[i].x, tx, ease);
+            vis.drones[i].y = lerp(vis.drones[i].y, ty, ease);
+            vis.drones[i].angle = lerpAngle(vis.drones[i].angle, tAng, ease);
+          }
+
+          for (let i = 0; i < level.mirrors.length; i++) {
+            const targetAng = ((state.mirrorsMask >> i) & 1) === 1 ? Math.PI / 2 : 0;
+            if (vis.mirrorAngles[i] == null) vis.mirrorAngles[i] = targetAng;
+            vis.mirrorAngles[i] = lerp(vis.mirrorAngles[i], targetAng, 1 - Math.exp(-22 * dt));
+          }
+        }
+
+        // Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= 0.94;
+          p.vy *= 0.94;
+          p.life -= p.decay * dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        // Clear background
+        ctx.clearRect(0, 0, canvasW, canvasH);
+
+        // Subtle ambient tactical grid backdrop
+        ctx.save();
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.035)";
+        ctx.lineWidth = 1;
+        const bgStep = 36;
+        for (let x = (canvasW % bgStep) * 0.5; x < canvasW; x += bgStep) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvasH); ctx.stroke();
+        }
+        for (let y = (canvasH % bgStep) * 0.5; y < canvasH; y += bgStep) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvasW, y); ctx.stroke();
+        }
+        ctx.restore();
+
+        if (!level || !state) {
+          requestAnimationFrame(render);
+          return;
+        }
+
+        // Compute responsive board transform
+        const padX = 24;
+        const padY = 20;
+        const tile = Math.floor(Math.min((canvasW - padX * 2) / level.width, (canvasH - padY * 2) / level.height));
+        const boardW = tile * level.width;
+        const boardH = tile * level.height;
+        const ox = Math.floor((canvasW - boardW) / 2);
+        const oy = Math.floor((canvasH - boardH) / 2);
+        boardMetrics = { ox, oy, tile };
+
+        const sx = vis.shake > 0 ? (Math.random() - 0.5) * vis.shake : 0;
+        const sy = vis.shake > 0 ? (Math.random() - 0.5) * vis.shake : 0;
+
+        ctx.save();
+        ctx.translate(ox + sx, oy + sy);
+
+        // Board outer frame glow
+        ctx.save();
+        drawRoundedRect(-6, -6, boardW + 12, boardH + 12, 10);
+        ctx.fillStyle = "rgba(6, 11, 22, 0.85)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.24)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+
+        // 1. STATIC TILES (Floor, Walls, Plates, Exit, Portals, Gates, Receivers)
+        for (let y = 0; y < level.height; y++) {
+          for (let x = 0; x < level.width; x++) {
+            const ch = level.staticGrid[y][x];
+            const px = x * tile;
+            const py = y * tile;
+            const k = keyOf(x, y);
+
+            // Base floor
+            ctx.fillStyle = (x + y) % 2 === 0 ? "#0c1526" : "#0e182c";
+            ctx.fillRect(px, py, tile, tile);
+            ctx.strokeStyle = "rgba(0, 240, 255, 0.065)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(px + 0.5, py + 0.5, tile - 1, tile - 1);
+
+            if (ch === "#") {
+              // Beveled tactical wall
+              const m = Math.max(1, tile * 0.04);
+              drawRoundedRect(px + m, py + m, tile - m * 2, tile - m * 2, tile * 0.12);
+              const wg = ctx.createLinearGradient(px, py, px + tile, py + tile);
+              wg.addColorStop(0, "#1c2c4a");
+              wg.addColorStop(1, "#111b31");
+              ctx.fillStyle = wg;
+              ctx.fill();
+              ctx.strokeStyle = "rgba(100, 150, 220, 0.28)";
+              ctx.lineWidth = 1;
+              ctx.stroke();
+
+              // Subtle inner panel line
+              ctx.strokeStyle = "rgba(0, 240, 255, 0.08)";
+              ctx.strokeRect(px + tile * 0.22, py + tile * 0.22, tile * 0.56, tile * 0.56);
+            } else if (ch === "P") {
+              // Pressure plate
+              const active = (state.px === x && state.py === y) || env.crateSet.has(k);
+              const pad = tile * 0.16;
+              drawRoundedRect(px + pad, py + pad, tile - pad * 2, tile - pad * 2, tile * 0.14);
+              ctx.fillStyle = active ? "rgba(0, 255, 157, 0.26)" : "rgba(255, 184, 0, 0.14)";
+              ctx.fill();
+              ctx.strokeStyle = active ? "#00ff9d" : "#ffb800";
+              ctx.lineWidth = active ? 2.2 : 1.6;
+              ctx.stroke();
+
+              // Inner indicator dot
+              ctx.beginPath();
+              ctx.arc(px + tile * 0.5, py + tile * 0.5, tile * 0.1, 0, Math.PI * 2);
+              ctx.fillStyle = active ? "#00ff9d" : "rgba(255, 184, 0, 0.65)";
+              ctx.fill();
+            } else if (ch === "E") {
+              // Vault Exit
+              const unlocked = state.keysMask === level.allKeysMask;
+              const pulse = 0.5 + 0.5 * Math.sin(time * 4);
+              const pad = tile * 0.1;
+              drawRoundedRect(px + pad, py + pad, tile - pad * 2, tile - pad * 2, tile * 0.16);
+              ctx.fillStyle = unlocked
+                ? `rgba(0, 255, 157, ${0.14 + pulse * 0.12})`
+                : "rgba(255, 184, 0, 0.08)";
+              ctx.fill();
+              ctx.strokeStyle = unlocked ? "#00ff9d" : "rgba(255, 184, 0, 0.6)";
+              ctx.lineWidth = unlocked ? 2.4 : 1.6;
+              ctx.stroke();
+
+              // Chevron / diamond exit glyph
+              ctx.save();
+              ctx.translate(px + tile * 0.5, py + tile * 0.5);
+              ctx.rotate(Math.PI / 4);
+              const r = tile * (0.18 + (unlocked ? pulse * 0.04 : 0));
+              ctx.strokeStyle = unlocked ? "#00ff9d" : "#ffb800";
+              ctx.lineWidth = 2;
+              ctx.strokeRect(-r, -r, r * 2, r * 2);
+              ctx.restore();
+
+              ctx.fillStyle = unlocked ? "#00ff9d" : "#ffb800";
+              ctx.font = `700 ${Math.max(8, Math.floor(tile * 0.22))}px var(--font-mono)`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(unlocked ? "EXIT" : "LOCK", px + tile * 0.5, py + tile * 0.5);
+            } else if (ch === "1" || ch === "2") {
+              // Paired Portal
+              const pColor = ch === "1" ? "#00f0ff" : "#c084fc";
+              const cx = px + tile * 0.5;
+              const cy = py + tile * 0.5;
+              ctx.save();
+              ctx.translate(cx, cy);
+              ctx.rotate(time * (ch === "1" ? 1.8 : -1.8));
+              ctx.beginPath();
+              ctx.arc(0, 0, tile * 0.34, 0, Math.PI * 1.5);
+              ctx.strokeStyle = pColor;
+              ctx.lineWidth = 2.4;
+              ctx.shadowColor = pColor;
+              ctx.shadowBlur = 10;
+              ctx.stroke();
+
+              ctx.rotate(Math.PI);
+              ctx.beginPath();
+              ctx.arc(0, 0, tile * 0.22, 0, Math.PI * 1.3);
+              ctx.strokeStyle = "#ffffff";
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+              ctx.restore();
+
+              ctx.fillStyle = pColor;
+              ctx.font = `700 ${Math.max(9, Math.floor(tile * 0.26))}px var(--font-mono)`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(ch, cx, cy);
+            } else if (ch === "G") {
+              // Energy Gate
+              const openT = vis.gateOpenAnim;
+              const pad = tile * 0.08;
+              ctx.strokeStyle = openT > 0.5 ? "rgba(0, 255, 157, 0.45)" : "rgba(255, 42, 109, 0.85)";
+              ctx.lineWidth = 1.8;
+              ctx.strokeRect(px + pad, py + pad, tile - pad * 2, tile - pad * 2);
+
+              if (openT < 0.98) {
+                const barAlpha = 1 - openT;
+                ctx.save();
+                ctx.globalAlpha = barAlpha;
+                ctx.fillStyle = "rgba(255, 42, 109, 0.22)";
+                ctx.fillRect(px + pad, py + pad, tile - pad * 2, tile - pad * 2);
+                ctx.strokeStyle = "#ff2a6d";
+                ctx.lineWidth = 2.2;
+                ctx.shadowColor = "#ff2a6d";
+                ctx.shadowBlur = 8;
+                const bars = 3;
+                for (let b = 1; b <= bars; b++) {
+                  const by = py + (tile * b) / (bars + 1);
+                  ctx.beginPath();
+                  ctx.moveTo(px + pad, by);
+                  ctx.lineTo(px + tile - pad, by);
+                  ctx.stroke();
+                }
+                ctx.restore();
+              } else {
+                // Open gate subtle corner brackets
+                ctx.fillStyle = "rgba(0, 255, 157, 0.1)";
+                ctx.fillRect(px + pad, py + pad, tile - pad * 2, tile - pad * 2);
+              }
+            } else if (ch === "R") {
+              // Laser Receiver
+              const lit = env.litReceivers.has(k);
+              const cx = px + tile * 0.5;
+              const cy = py + tile * 0.5;
+              drawRoundedRect(px + tile * 0.1, py + tile * 0.1, tile * 0.8, tile * 0.8, tile * 0.16);
+              ctx.fillStyle = lit ? "rgba(0, 255, 157, 0.22)" : "#152138";
+              ctx.fill();
+              ctx.strokeStyle = lit ? "#00ff9d" : "rgba(126, 148, 181, 0.55)";
+              ctx.lineWidth = lit ? 2.4 : 1.6;
+              ctx.stroke();
+
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(cx, cy, tile * 0.2, 0, Math.PI * 2);
+              ctx.fillStyle = lit ? "#00ff9d" : "#263859";
+              if (lit) {
+                ctx.shadowColor = "#00ff9d";
+                ctx.shadowBlur = 14;
+              }
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+        }
+
+        // 2. DRONE PATROL PATH PREVIEW & FRONTAL VISION INDICATORS
+        for (let i = 0; i < level.drones.length; i++) {
+          const def = level.drones[i];
+          const ds = state.drones[i];
+
+          // Subtle dotted patrol route
+          ctx.save();
+          ctx.strokeStyle = "rgba(255, 42, 109, 0.22)";
+          ctx.lineWidth = Math.max(1.5, tile * 0.05);
+          ctx.setLineDash([4, 5]);
+          ctx.beginPath();
+          def.path.forEach(([dx, dy], idx) => {
+            const cx = (dx + 0.5) * tile;
+            const cy = (dy + 0.5) * tile;
+            if (idx === 0) ctx.moveTo(cx, cy);
+            else ctx.lineTo(cx, cy);
+          });
+          if (def.mode === "loop") ctx.closePath();
+          ctx.stroke();
+          ctx.restore();
+
+          // 1-tile frontal vision hazard tile (exact match to verifier.mjs)
+          const { nextIdx } = nextDroneStep(def, ds);
+          const [fx, fy] = def.path[nextIdx];
+          const fk = keyOf(fx, fy);
+          const fTile = level.staticGrid[fy][fx];
+          const blocked = fTile === "#" || env.crateSet.has(fk) || (fTile === "G" && !env.gatesOpen);
+          if (!blocked) {
+            const pulse = 0.5 + 0.5 * Math.sin(time * 6 + i);
+            const vx = fx * tile;
+            const vy = fy * tile;
+            ctx.save();
+            ctx.fillStyle = `rgba(255, 42, 109, ${0.15 + pulse * 0.12})`;
+            ctx.fillRect(vx + 2, vy + 2, tile - 4, tile - 4);
+            ctx.strokeStyle = `rgba(255, 42, 109, ${0.55 + pulse * 0.35})`;
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([5, 4]);
+            ctx.strokeRect(vx + 3, vy + 3, tile - 6, tile - 6);
+            ctx.restore();
+          }
+        }
+
+        // 3. EMITTERS
+        for (const em of level.emitters) {
+          const cx = (em.x + 0.5) * tile;
+          const cy = (em.y + 0.5) * tile;
+          const [dx, dy] = COMPASS[em.dir];
+          const ang = Math.atan2(dy, dx);
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(ang);
+          drawRoundedRect(-tile * 0.3, -tile * 0.26, tile * 0.56, tile * 0.52, tile * 0.1);
+          ctx.fillStyle = "#231224";
+          ctx.fill();
+          ctx.strokeStyle = "#ff2a6d";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          // Nozzle
+          ctx.fillStyle = "#ff2a6d";
+          ctx.shadowColor = "#ff2a6d";
+          ctx.shadowBlur = 10;
+          ctx.fillRect(tile * 0.2, -tile * 0.1, tile * 0.22, tile * 0.2);
+          ctx.restore();
+        }
+
+        // 4. LASER BEAMS (Outer glow + bright core + animated pulse + impact sparks)
+        for (const rb of env.renderBeams) {
+          if (rb.pts.length < 2) continue;
+          ctx.save();
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+
+          // Outer neon bloom
+          ctx.beginPath();
+          rb.pts.forEach(([bx, by], idx) => {
+            const px = (bx + 0.5) * tile;
+            const py = (by + 0.5) * tile;
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.strokeStyle = "rgba(255, 42, 109, 0.38)";
+          ctx.lineWidth = Math.max(6, tile * 0.22);
+          ctx.shadowColor = "#ff2a6d";
+          ctx.shadowBlur = 14;
+          ctx.stroke();
+
+          // Inner hot core
+          ctx.strokeStyle = "#ff6b9d";
+          ctx.lineWidth = Math.max(2.4, tile * 0.08);
+          ctx.stroke();
+
+          // White center filament
+          ctx.strokeStyle = "#ffe6ef";
+          ctx.lineWidth = Math.max(1.2, tile * 0.035);
+          ctx.stroke();
+
+          // Animated energy dashes along beam
+          ctx.setLineDash([6, 12]);
+          ctx.lineDashOffset = -time * 48;
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+          ctx.lineWidth = Math.max(1.4, tile * 0.045);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Impact spark
+          if (rb.impact) {
+            const ix = (rb.impact.x + 0.5) * tile;
+            const iy = (rb.impact.y + 0.5) * tile;
+            const sparkR = tile * (0.1 + 0.03 * Math.sin(time * 24));
+            ctx.beginPath();
+            ctx.arc(ix, iy, sparkR, 0, Math.PI * 2);
+            ctx.fillStyle = rb.impact.type === "receiver" ? "#00ff9d" : "#ffd1e0";
+            ctx.shadowColor = rb.impact.type === "receiver" ? "#00ff9d" : "#ff2a6d";
+            ctx.shadowBlur = 12;
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 5. MIRRORS ('/' and '\')
+        for (let i = 0; i < level.mirrors.length; i++) {
+          const m = level.mirrors[i];
+          const cx = (m.x + 0.5) * tile;
+          const cy = (m.y + 0.5) * tile;
+          const ang = (vis.mirrorAngles[i] ?? 0) - Math.PI / 4;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          // Pedestal ring
+          ctx.beginPath();
+          ctx.arc(0, 0, tile * 0.28, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(0, 240, 255, 0.08)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(0, 240, 255, 0.3)";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          // Reflective blade
+          ctx.rotate(ang);
+          ctx.strokeStyle = "#00f0ff";
+          ctx.lineWidth = Math.max(3.5, tile * 0.11);
+          ctx.lineCap = "round";
+          ctx.shadowColor = "#00f0ff";
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.moveTo(-tile * 0.34, 0);
+          ctx.lineTo(tile * 0.34, 0);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#e6ffff";
+          ctx.lineWidth = Math.max(1.4, tile * 0.04);
+          ctx.beginPath();
+          ctx.moveTo(-tile * 0.3, 0);
+          ctx.lineTo(tile * 0.3, 0);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 6. UNCOLLECTED DATA KEYS
+        for (let i = 0; i < level.keys.length; i++) {
+          if ((state.keysMask >> i) & 1) continue;
+          const [kx, ky] = level.keys[i];
+          const bob = Math.sin(time * 4.2 + i) * tile * 0.06;
+          const cx = (kx + 0.5) * tile;
+          const cy = (ky + 0.5) * tile + bob;
+          const r = tile * 0.22;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(Math.PI / 4);
+          ctx.fillStyle = "#ffb800";
+          ctx.shadowColor = "#ffb800";
+          ctx.shadowBlur = 14;
+          ctx.fillRect(-r, -r, r * 2, r * 2);
+          ctx.fillStyle = "#fff6d6";
+          ctx.fillRect(-r * 0.45, -r * 0.45, r * 0.9, r * 0.9);
+          ctx.restore();
+        }
+
+        // 7. PUSHABLE CRATES
+        for (let i = 0; i < vis.crates.length; i++) {
+          const c = vis.crates[i];
+          const gx = state.crates[i][0];
+          const gy = state.crates[i][1];
+          const onPlate = level.staticGrid[gy]?.[gx] === "P";
+          const px = c.x * tile;
+          const py = c.y * tile;
+          const pad = tile * 0.11;
+
+          ctx.save();
+          drawRoundedRect(px + pad, py + pad, tile - pad * 2, tile - pad * 2, tile * 0.14);
+          const cg = ctx.createLinearGradient(px, py, px + tile, py + tile);
+          if (onPlate) {
+            cg.addColorStop(0, "#14473c");
+            cg.addColorStop(1, "#0b2924");
+          } else {
+            cg.addColorStop(0, "#3b2c1a");
+            cg.addColorStop(1, "#21180e");
+          }
+          ctx.fillStyle = cg;
+          ctx.fill();
+          ctx.strokeStyle = onPlate ? "#00ff9d" : "#ffb800";
+          ctx.lineWidth = 2;
+          ctx.shadowColor = onPlate ? "#00ff9d" : "rgba(255, 184, 0, 0.5)";
+          ctx.shadowBlur = onPlate ? 10 : 6;
+          ctx.stroke();
+
+          // Tactical X-brace
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = onPlate ? "rgba(0, 255, 157, 0.45)" : "rgba(255, 184, 0, 0.42)";
+          ctx.lineWidth = 1.5;
+          const inPad = tile * 0.25;
+          ctx.beginPath();
+          ctx.moveTo(px + inPad, py + inPad);
+          ctx.lineTo(px + tile - inPad, py + tile - inPad);
+          ctx.moveTo(px + tile - inPad, py + inPad);
+          ctx.lineTo(px + inPad, py + tile - inPad);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 8. PATROL DRONES
+        for (let i = 0; i < vis.drones.length; i++) {
+          const d = vis.drones[i];
+          const cx = (d.x + 0.5) * tile;
+          const cy = (d.y + 0.5) * tile;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(d.angle);
+
+          // Scanner cone wedge
+          ctx.beginPath();
+          ctx.moveTo(tile * 0.15, 0);
+          ctx.arc(tile * 0.15, 0, tile * 0.62, -0.45, 0.45);
+          ctx.closePath();
+          const coneGrad = ctx.createRadialGradient(tile * 0.15, 0, 2, tile * 0.15, 0, tile * 0.62);
+          coneGrad.addColorStop(0, "rgba(255, 42, 109, 0.42)");
+          coneGrad.addColorStop(1, "rgba(255, 42, 109, 0.0)");
+          ctx.fillStyle = coneGrad;
+          ctx.fill();
+
+          // Drone chassis (sleek tactical arrow/diamond)
+          ctx.beginPath();
+          ctx.moveTo(tile * 0.34, 0);
+          ctx.lineTo(-tile * 0.24, -tile * 0.26);
+          ctx.lineTo(-tile * 0.12, 0);
+          ctx.lineTo(-tile * 0.24, tile * 0.26);
+          ctx.closePath();
+          ctx.fillStyle = "#2b0d1b";
+          ctx.fill();
+          ctx.strokeStyle = "#ff2a6d";
+          ctx.lineWidth = 2.2;
+          ctx.shadowColor = "#ff2a6d";
+          ctx.shadowBlur = 12;
+          ctx.stroke();
+
+          // Sensor eye
+          ctx.beginPath();
+          ctx.arc(tile * 0.08, 0, tile * 0.09, 0, Math.PI * 2);
+          ctx.fillStyle = "#ff9bb8";
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 9. PLAYER AGENT
+        {
+          const cx = (vis.px + vis.nudgeX + 0.5) * tile;
+          const cy = (vis.py + vis.nudgeY + 0.5) * tile;
+          const pulse = 0.5 + 0.5 * Math.sin(time * 5);
+
+          ctx.save();
+          ctx.translate(cx, cy);
+
+          // Outer aura ring
+          ctx.beginPath();
+          ctx.arc(0, 0, tile * (0.34 + pulse * 0.03), 0, Math.PI * 2);
+          ctx.strokeStyle = status === "dead" ? "rgba(255, 42, 109, 0.7)" : "rgba(0, 240, 255, 0.45)";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          // Core diamond-circle operative
+          ctx.beginPath();
+          ctx.arc(0, 0, tile * 0.26, 0, Math.PI * 2);
+          ctx.fillStyle = status === "dead" ? "#ff2a6d" : "#00f0ff";
+          ctx.shadowColor = status === "dead" ? "#ff2a6d" : "#00f0ff";
+          ctx.shadowBlur = 16;
+          ctx.fill();
+
+          // Inner bright prism core
+          ctx.rotate(Math.PI / 4);
+          const ir = tile * 0.11;
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(-ir, -ir, ir * 2, ir * 2);
+          ctx.restore();
+        }
+
+        // 10. PARTICLES
+        for (const p of particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(p.x * tile, p.y * tile, p.size * p.life, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore(); // end board translate
+
+        // Screen flash overlay
+        if (vis.flashAlpha > 0.005 && vis.flashColor) {
+          ctx.save();
+          ctx.globalAlpha = vis.flashAlpha;
+          ctx.fillStyle = vis.flashColor;
+          ctx.fillRect(0, 0, canvasW, canvasH);
+          ctx.restore();
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      // =========================================================================
+      // 8. BOOTSTRAP: FETCH ./levels.json
+      // =========================================================================
+      async function init() {
+        updateMuteUI();
+        requestAnimationFrame(render);
+        try {
+          const resp = await fetch("./levels.json", { cache: "no-store" });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          if (!data || !Array.isArray(data.levels) || data.levels.length === 0) {
+            throw new Error("Invalid levels.json schema");
+          }
+          levels = data.levels.map(parseLevel);
+          loadLevel(0);
+        } catch (err) {
+          console.error("PRISM VAULT load error:", err);
+          levelTitleEl.textContent = "Load Error";
+          showOverlay("error");
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

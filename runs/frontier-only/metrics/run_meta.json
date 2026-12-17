@@ -1,0 +1,7 @@
+{
+  "run": "frontier-only",
+  "elapsed_seconds": 673.0,
+  "started_at": "2026-12-12T12:51:25+00:00",
+  "finished_at": "2026-12-12T13:02:38+00:00",
+  "wall_time_note": "Continuous wall-clock duration across all 23 isolated Frontier turns."
+}

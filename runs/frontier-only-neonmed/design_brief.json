@@ -1,0 +1,109 @@
+{
+  "game": "PRISM VAULT",
+  "chapters": [
+    {
+      "id": 1,
+      "name": "Spatial Vaults"
+    },
+    {
+      "id": 2,
+      "name": "Optics & Portals"
+    },
+    {
+      "id": 3,
+      "name": "Patrol Synthesis"
+    }
+  ],
+  "levels": [
+    {
+      "id": 1,
+      "chapter": 1,
+      "title": "First Contact",
+      "concept": "The player pushes a single crate down a short corridor onto a pressure plate to unlock the energy gate guarding the vault exit. A dividing wall forces a brief detour around the crate so the player learns the crate-plate-gate loop without being able to walk straight to the exit."
+    },
+    {
+      "id": 2,
+      "chapter": 1,
+      "title": "Keystone",
+      "concept": "The player must maneuver a crate into a side alcove onto a pressure plate without pinning it against a wall, unlocking the gate to both a Data Key and the exit. A narrow choke point requires approaching the crate from the correct flank so the return path to the key stays open."
+    },
+    {
+      "id": 3,
+      "chapter": 1,
+      "title": "Counterweight",
+      "concept": "Two crates must be seated onto twin pressure plates in a compact chamber where pushing the nearer crate first blocks access to the second. Once both plates are depressed simultaneously, the energy gate opens to reveal a Data Key beside the vault exit."
+    },
+    {
+      "id": 4,
+      "chapter": 1,
+      "title": "Deadlock Alley",
+      "concept": "The player first retrieves an accessible Data Key in an upper wing, then threads a crate around a central pillar onto a pressure plate without trapping it in a dead-end corner. Opening the energy gate unlocks a lower corridor holding a second key and the exit."
+    },
+    {
+      "id": 5,
+      "chapter": 1,
+      "title": "Vault Locksmith",
+      "concept": "In this Chapter 1 capstone, the player seats a first crate on an outer plate and uses the remaining floor space to steer a second crate past a wall jut onto an inner plate. With both plates active and the gate open, the player sweeps through the inner vault to collect two Data Keys and reach the exit."
+    },
+    {
+      "id": 6,
+      "chapter": 2,
+      "title": "Refraction",
+      "concept": "A wall-mounted emitter fires across the chamber, and the player steps into a rotatable mirror to redirect the beam onto a laser receiver while staying clear of the live beam. Activating the receiver unlocks the energy gate blocking a Data Key and the exit corridor."
+    },
+    {
+      "id": 7,
+      "chapter": 2,
+      "title": "Shield Wall",
+      "concept": "The player pushes a crate into a lethal laser beam to shield a central crossing and land the crate on a pressure plate. From the far side, the player flips a rotatable mirror to route a second beam into the receiver, satisfying both lock conditions to open the exit gate."
+    },
+    {
+      "id": 8,
+      "chapter": 2,
+      "title": "Phase Shift",
+      "concept": "The player pushes a crate through Portal 1 so it teleports directly onto a pressure plate inside a sealed laser chamber, simultaneously blocking a lethal beam. Stepping through Portal 1 afterward lets the player safely collect the Data Key and pass through the newly opened gate to the exit."
+    },
+    {
+      "id": 9,
+      "chapter": 2,
+      "title": "Crossfire Prism",
+      "concept": "The player rotates two mirrors in sequence to bounce an emitter beam around a central partition into a laser receiver without cutting off their own position. Traversing Portal 1 bypasses the live beam line so the player can grab the Data Key and escape through the unlocked gate."
+    },
+    {
+      "id": 10,
+      "chapter": 2,
+      "title": "Dual Spectrum",
+      "concept": "The player shoves a crate through Portal 1 to shield a hallway and depress a pressure plate, then warps through Portal 2 onto a mirror balcony to aim an emitter beam into the receiver. With both plate and receiver active, the energy gate opens for a clean run past two Data Keys to the exit."
+    },
+    {
+      "id": 11,
+      "chapter": 3,
+      "title": "Sentry Beat",
+      "concept": "The player times a wait or side-step to slip past a pingpong patrol drone's one-tile frontal vision cone and push a crate onto a pressure plate. Parking the crate in the lane also blocks the drone's return sweep, creating a safe corridor through the unlocked gate to the exit."
+    },
+    {
+      "id": 12,
+      "chapter": 3,
+      "title": "Blind Spot",
+      "concept": "The player shadows a looping patrol drone around a central island, spending one turn to flip a rotatable mirror in-place and aim a laser into the receiver as the drone passes the far flank. Once the gate opens, the player collects a Data Key in the drone's wake and exits."
+    },
+    {
+      "id": 13,
+      "chapter": 3,
+      "title": "Roadblock",
+      "concept": "The player pushes a crate through Portal 1 so it lands on a pressure plate directly inside a drone's patrol loop, halting the drone and blocking its frontal vision. With the sentry pinned behind the crate and the gate unlocked, the player warps across to collect two Data Keys and reach the exit."
+    },
+    {
+      "id": 14,
+      "chapter": 3,
+      "title": "Laser Choreography",
+      "concept": "The player slides a crate to block a cross-room laser and shelter from a pingpong drone's vision, then times a dash into a side alcove to rotate a mirror onto the receiver. With the energy gate open, the player weaves around a second looping drone to grab two Data Keys and escape."
+    },
+    {
+      "id": 15,
+      "chapter": 3,
+      "title": "The Prism Vault",
+      "concept": "In the finale, the player pushes a crate through Portal 1 to jam a looping drone and hold the pressure plate, then warps via Portal 2 under a pingpong sentry's watch to align mirrors into the laser receiver. Once the master gate opens, the player threads the final laser-and-patrol corridor to collect all Data Keys and escape the Prism Vault."
+    }
+  ]
+}
